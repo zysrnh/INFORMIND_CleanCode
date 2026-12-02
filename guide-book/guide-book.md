@@ -8,8 +8,30 @@
 
 ---
 
+## Ringkasan Cepat
+
+> **Inti Lomba:** Mengembangkan aplikasi web modern dengan fokus utama pada **Clean Code**, kerapihan struktur proyek, *maintainability*, dan performa, selain tampilan UI/UX.
+
+- **Tema Utama:** *"Compile Your Future, Deploy Your Impact"*
+- **Pilih 1 Subtema:** `EKRAF` (UMKM/ekonomi kreatif), `STEM` (edu-tech/sains/matematika), `SOCIOTECH` (sosial/publik), atau `FINTECH` (keuangan/POS).
+- **Tim:** 2–3 orang (SMA/SMK/Sederajat atau Mahasiswa aktif, boleh beda instansi dalam jenjang yang sama).
+- **Tech Stack Wajib (pilih salah satu ekosistem):**
+  - **JS/TS:** Vanilla JS, React, Next.js, Vue, atau Nuxt
+  - **PHP:** Laravel atau CodeIgniter
+  - **CSS Framework:** Tailwind CSS atau Bootstrap diperbolehkan
+- **3 Tahap Seleksi & Bobot Nilai Akhir:**
+  1. **Tahap 1 — Laporan / Abstrak Ide (20%):** Pengerjaan `2–9 Des 2026`, Review `10–11 Des 2026` *(kumpul H-1 Review maks 23:59)*. Isi Google Drive: Surat Pernyataan Orisinalitas (materai Rp10.000) + Laporan Karya (latar belakang, nama & tema karya, tech stack, alur arsitektur web).
+  2. **Tahap 2 — Pengerjaan Code & Auto-Grader (40%):** Pengerjaan `12 Des 2026 – 4 Jan 2027`, Review Sistem `5–6 Jan 2027`. Wajib repo **GitHub publik** + `README.md` cara menjalankan proyek.
+  3. **Tahap 3 — Final Wawancara & Live Demo (40%):** `7–8 Jan 2027` (*Juri Cek Code* & tanya jawab teknis). Pengumuman pemenang: `10 Jan 2027`.
+- **Aspek Penilaian:** Clean Code & Arsitektur (**35%**), Inovasi & Kesesuaian Subtema (**25%**), UI/UX & Responsivitas (**20%**), Fungsionalitas & Performa (**20%**).
+- **Waspada Diskualifikasi:** Plagiarisme / skor **JSCPD > 50%**, manipulasi linter atau `// eslint-disable` agresif, telat kumpul, atau pelanggaran aturan lainnya.
+- **Narahubung:** Lucky Fauzi (`+62 895-6320-35020` / IG `@lckys_`).
+
+---
+
 ## Daftar Isi
 
+- [Ringkasan Cepat](#ringkasan-cepat)
 1. [Tema Kegiatan](#tema-kegiatan)
 2. [Timeline Kegiatan Lomba Clean Code](#timeline-kegiatan-lomba-clean-code)
 3. [Tata Cara Pendaftaran](#tata-cara-pendaftaran)
