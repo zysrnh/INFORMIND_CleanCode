@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Karya Tahap 1 — EduRig</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 18mm 18mm 18mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #18181b;
+      background-color: #ffffff;
+      font-size: 10.5pt;
+      line-height: 1.6;
+    }
+
+    .header {
+      border-bottom: 2px solid #18181b;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #52525b;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #09090b;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 10pt;
+      color: #3f3f46;
+    }
+
+    .meta-box {
+      background-color: #f4f4f5;
+      border: 1px solid #d4d4d8;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+    }
+
+    .meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .meta-grid td {
+      padding: 3px 6px;
+      vertical-align: top;
+      font-size: 9.5pt;
+    }
+
+    .meta-label {
+      width: 145px;
+      font-weight: 600;
+      color: #27272a;
+    }
+
+    .meta-sep {
+      width: 14px;
+      color: #52525b;
+    }
+
+    h2 {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #09090b;
+      border-left: 3px solid #18181b;
+      padding-left: 10px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin-bottom: 10px;
+      text-align: justify;
+      color: #27272a;
+    }
+
+    ol, ul {
+      margin-left: 20px;
+      margin-bottom: 12px;
+      color: #27272a;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    strong {
+      color: #09090b;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      background-color: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      padding: 1px 4px;
+      color: #18181b;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      border: 1px solid #d4d4d8;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background-color: #18181b;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background-color: #fafafa;
+    }
+
+    .arch-diagram {
+      border: 1px solid #d4d4d8;
+      background-color: #fafafa;
+      padding: 14px;
+      margin: 12px 0 14px 0;
+      page-break-inside: avoid;
+    }
+
+    .arch-title {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #3f3f46;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .arch-layer {
+      border: 1px solid #27272a;
+      background-color: #ffffff;
+      padding: 7px 10px;
+      margin: 0 auto;
+      width: 86%;
+      text-align: center;
+      font-size: 9.5pt;
+    }
+
+    .arch-arrow {
+      text-align: center;
+      font-size: 11pt;
+      font-weight: 700;
+      color: #3f3f46;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .arch-split {
+      display: table;
+      width: 86%;
+      margin: 0 auto;
+      border-collapse: separate;
+      border-spacing: 8px 0;
+    }
+
+    .arch-col {
+      display: table-cell;
+      width: 50%;
+      border: 1px solid #27272a;
+      background-color: #ffffff;
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 9pt;
+      vertical-align: top;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 10px;
+      border-top: 1px solid #d4d4d8;
+      font-size: 8.5pt;
+      color: #52525b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="eyebrow">INFORMIND FEST VOL. II (2026) · Lomba Clean Code Web Programming</div>
+    <h1>EduRig: Simulator Rakit PC Virtual Isometric 2.5D Berbasis Web</h1>
+    <div class="subtitle">Laporan Karya &amp; Abstrak Ide — Seleksi Tahap Kesatu</div>
+  </header>
+
+  <section class="meta-box">
+    <table class="meta-grid">
+      <tr>
+        <td class="meta-label">Nama Karya</td>
+        <td class="meta-sep">:</td>
+        <td><strong>EduRig</strong></td>
+      </tr>
+      <tr>
+        <td class="meta-label">Tema Utama</td>
+        <td class="meta-sep">:</td>
+        <td><em>Compile Your Future, Deploy Your Impact</em></td>
+      </tr>
+      <tr>
+        <td class="meta-label">Subtema Pilihan</td>
+        <td class="meta-sep">:</td>
+        <td><strong>STEM</strong> (Science, Technology, and Mathematics)</td>
+      </tr>
+      <tr>
+        <td class="meta-label">Nama Tim</td>
+        <td class="meta-sep">:</td>
+        <td>[ISI NAMA TIM]</td>
+      </tr>
+      <tr>
+        <td class="meta-label">Anggota Tim</td>
+        <td class="meta-sep">:</td>
+        <td>
+          1. [Nama Lengkap 1] — [Asal Instansi]<br />
+          2. [Nama Lengkap 2] — [Asal Instansi]<br />
+          3. [Nama Lengkap 3] — [Asal Instansi]
+        </td>
+      </tr>
+    </table>
+  </section>
+
+  <h2>1. Latar Belakang</h2>
+  <p>
+    Pemahaman perangkat keras komputer (<em>hardware</em>) dan keterampilan merakit PC merupakan kompetensi dasar yang sangat dibutuhkan oleh pelajar SMK (khususnya jurusan TKJ/RPL), mahasiswa bidang informatika, maupun pemula yang ingin mempelajari arsitektur komputer. Namun, proses pembelajaran praktik secara langsung masih menghadapi sejumlah kendala nyata:
+  </p>
+  <ol>
+    <li>
+      <strong>Keterbatasan Perangkat &amp; Biaya Tinggi:</strong> Tidak semua institusi pendidikan memiliki unit komputer praktik yang memadai dan mutakhir untuk seluruh siswa, sementara harga komponen PC asli (CPU, Motherboard, GPU, RAM, PSU) tergolong mahal.
+    </li>
+    <li>
+      <strong>Risiko Kerusakan Fisik:</strong> Kesalahan pemula saat praktik—seperti salah memasang soket prosesor (pin bengkok), keliru memilih tipe RAM (DDR4 vs DDR5), atau salah menghitung kebutuhan daya PSU—berisiko merusak komponen secara permanen.
+    </li>
+    <li>
+      <strong>Minimnya Media Simulasi Web yang Ringan &amp; Terarah:</strong> Simulator rakit PC yang tersedia umumnya berupa aplikasi desktop atau game 3D berat yang menuntut spesifikasi tinggi dan belum terintegrasi dengan validasi edukatif maupun skenario <em>troubleshooting</em>.
+    </li>
+  </ol>
+  <p>
+    Berdasarkan permasalahan tersebut, kami mengembangkan <strong>EduRig</strong>, platform web <em>edu-tech</em> interaktif berbasis <strong>Isometric 2.5D</strong> yang memungkinkan pengguna belajar merakit komputer secara aman, visual, dan terstruktur langsung melalui browser tanpa risiko kerusakan komponen maupun beban grafis 3D yang berat.
+  </p>
+
+  <h2>2. Nama dan Tema Karya</h2>
+  <p>
+    <strong>EduRig</strong> mengangkat subtema <strong>STEM</strong> dengan fokus pada simulasi teknologi dan alat bantu pembelajaran interaktif. Fitur utama yang dirancang meliputi:
+  </p>
+  <ul>
+    <li>
+      <strong>Workbench Rakit PC Isometric 2.5D:</strong> Kanvas interaktif berbasis <em>Layered SVG</em> yang ringan dan responsif, menampilkan slot komponen utama (Motherboard, CPU, RAM, GPU, Storage, dan PSU) dengan animasi pemasangan (<em>snap-to-socket</em>).
+    </li>
+    <li>
+      <strong>Real-Time Compatibility &amp; Wattage Engine:</strong> Sistem validasi otomatis yang mengecek kecocokan soket CPU–Motherboard, tipe memori RAM, serta kecukupan daya PSU terhadap total TDP komponen, lengkap dengan pesan edukatif saat terjadi ketidakcocokan.
+    </li>
+    <li>
+      <strong>Simulasi POST (<em>Power-On Self-Test</em>) &amp; Troubleshooting:</strong> Pengujian menyalakan PC virtual yang menampilkan urutan status booting tahap demi tahap beserta diagnosa masalah apabila komponen belum lengkap atau tidak kompatibel.
+    </li>
+    <li>
+      <strong>Mode Belajar &amp; Misi Terpandu:</strong> Skenario latihan terstruktur (seperti <em>Rakit PC Standar Kantor</em>, <em>Rakit PC Editing</em>, dan <em>Misi Perbaikan PC Gagal Booting</em>) yang progresnya tersimpan di database.
+    </li>
+  </ul>
+
+  <h2>3. Tech Stack</h2>
+  <p>
+    Pemilihan teknologi pada <strong>EduRig</strong> mengutamakan ekosistem modern dengan <em>type safety</em> penuh, kecepatan akses web optimal, serta standar <em>Clean Code</em> yang terukur untuk pengujian otomatis maupun tinjauan dewan juri:
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Layer</th>
+        <th style="width: 30%;">Teknologi</th>
+        <th>Alasan Pemilihan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Framework &amp; Runtime</strong></td>
+        <td>Next.js (App Router)</td>
+        <td>Mendukung Server &amp; Client Components secara terstruktur, routing bersih, dan performa rendering optimal.</td>
+      </tr>
+      <tr>
+        <td><strong>Bahasa Pemrograman</strong></td>
+        <td>TypeScript (<code>strict: true</code>)</td>
+        <td>Menjamin <em>type safety</em> penuh (tanpa <code>any</code>), mencegah bug runtime, dan memperjelas kontrak data antar modul.</td>
+      </tr>
+      <tr>
+        <td><strong>Styling &amp; UI</strong></td>
+        <td>Tailwind CSS</td>
+        <td>Desain antarmuka flat yang bersih, konsisten, responsif di desktop maupun mobile, dan mudah dirawat.</td>
+      </tr>
+      <tr>
+        <td><strong>Visual 2.5D &amp; Animasi</strong></td>
+        <td>Layered Interactive SVG + Framer Motion</td>
+        <td>Menghasilkan tampilan kedalaman isometrik 2.5D yang tajam di semua resolusi dengan ukuran aset jauh lebih ringan dibanding WebGL/3D.</td>
+      </tr>
+      <tr>
+        <td><strong>Database &amp; Backend</strong></td>
+        <td>Supabase (<code>@supabase/supabase-js</code>, <code>@supabase/ssr</code>)</td>
+        <td>Penyimpanan katalog komponen, skenario misi pembelajaran, autentikasi, dan riwayat rakitan berbasis PostgreSQL.</td>
+      </tr>
+      <tr>
+        <td><strong>Code Quality</strong></td>
+        <td>ESLint (<code>strictTypeChecked</code>), Prettier, JSCPD</td>
+        <td>Menjaga konsistensi kode, nol warning/error tanpa bypass linter, serta menjaga duplikasi kode tetap sangat rendah.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Alur Arsitektur Web</h2>
+  <p>
+    <strong>EduRig</strong> menerapkan arsitektur modular dengan <strong>ketergantungan satu arah (<em>Unidirectional Dependency</em>)</strong> dan pemisahan tanggung jawab (<em>Separation of Concerns</em>) agar kode mudah diuji, dirawat, dan bebas duplikasi:
+  </p>
+
+  <div class="arch-diagram">
+    <div class="arch-title">Diagram Alur Arsitektur Satu Arah — EduRig</div>
+    <div class="arch-layer">
+      <strong>app/</strong> (Next.js App Router: Routing, Layout, Server Composition)
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-layer">
+      <strong>components/</strong> (UI Generik, BuildCanvas 2.5D, IsometricSlot, ComponentCatalog)
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-layer">
+      <strong>hooks/</strong> (Orkestrasi State: <code>useBuild</code>, <code>useComponentCatalog</code>)
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-split">
+      <div class="arch-col">
+        <strong>engine/</strong> (Pure TypeScript)<br />
+        <code>evaluateBuild()</code> · <code>calculatePowerDraw()</code> · <code>simulatePost()</code>
+      </div>
+      <div class="arch-col">
+        <strong>services/</strong> (Supabase Layer)<br />
+        <code>components.service.ts</code> · <code>builds.service.ts</code> → <code>ServiceResult&lt;T&gt;</code>
+      </div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-layer">
+      <strong>types/</strong> · <strong>constants/</strong> (<code>SLOT_DEFINITIONS</code>) · <strong>lib/</strong> (Supabase Client &amp; Env Validator)
+    </div>
+  </div>
+
+  <p><strong>Alur Eksekusi &amp; Aliran Data Sistem:</strong></p>
+  <ol>
+    <li>
+      <strong>Inisialisasi Katalog &amp; Misi (<code>app/</code> → <code>services/</code> → Supabase):</strong> Saat halaman simulator diakses, layer <code>services/</code> mengambil daftar komponen dan misi dari PostgreSQL Supabase, lalu memetakan hasilnya menjadi tipe domain melalui <code>ServiceResult&lt;T&gt;</code> dengan penanganan error eksplisit.
+    </li>
+    <li>
+      <strong>Rendering Kanvas Isometric 2.5D (<code>components/</code> &amp; <code>constants/</code>):</strong> Posisi koordinat serta urutan layer slot komponen didefinisikan secara <em>data-driven</em> di <code>constants/slots.ts</code>. Satu komponen generik <code>IsometricSlot</code> merender seluruh slot tanpa duplikasi JSX.
+    </li>
+    <li>
+      <strong>Evaluasi Kompatibilitas &amp; Daya (<code>hooks/</code> → <code>engine/</code>):</strong> Setiap aksi pasang/lepas komponen ditangani oleh <code>useBuild</code> dan dievaluasi oleh fungsi murni di <code>engine/</code> (tanpa ketergantungan React/Supabase). <code>evaluateBuild()</code> mengeksekusi daftar aturan modular (<code>COMPATIBILITY_RULES</code>) dan <code>calculatePowerDraw()</code> menghitung total TDP terhadap kapasitas PSU.
+    </li>
+    <li>
+      <strong>Simulasi POST &amp; Penyimpanan (<code>engine/post/</code> → <code>services/</code>):</strong> Ketika pengguna menekan tombol <em>Power On</em>, <code>simulatePost()</code> memverifikasi kelengkapan dan validitas rakitan untuk menghasilkan log status booting. Rakitan yang selesai dapat disimpan ke Supabase melalui <code>builds.service.ts</code>.
+    </li>
+  </ol>
+
+  <div class="footer-note">
+    EduRig — INFORMIND FEST VOL. II (2026) · Subtema STEM · Clean Code Web Programming
+  </div>
+
+</body>
+</html>
