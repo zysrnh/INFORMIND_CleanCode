@@ -1,79 +1,81 @@
-# INFORMIND_CleanCode
-# <Nama Proyek>
+# EduRig — Simulator Rakit PC Virtual Isometric 2.5D
 
-Platform edukasi STEM berbasis web untuk mempelajari perakitan PC secara interaktif menggunakan visualisasi isometrik 2.5D (aset 2D berlapis bergaya 3D).
+Platform edukasi STEM berbasis web untuk mempelajari perakitan PC secara interaktif menggunakan visualisasi isometrik 2.5D (_Layered Interactive SVG_), validasi kompatibilitas perangkat keras, estimasi daya PSU, serta simulasi POST (_Power-On Self-Test_) dan _troubleshooting_.
 
-## Latar Belakang & Tujuan
-
-Pemula sering kesulitan memahami detail mekanisme pemasangan komponen PC (seperti arah takik RAM, penanda pin CPU, pengait slot, dan jalur kabel daya) hanya dari teks atau video pasif. Aplikasi ini menyediakan simulasi perakitan langkah demi langkah yang menuntut aksi pengguna di setiap tahap sekaligus menguji pemahaman kompatibilitas perangkat keras.
+Dikembangkan untuk **INFORMIND FEST VOL. II (2026) — Lomba Clean Code Web Programming (Subtema STEM)**.
 
 ## Fitur Utama
 
-- **Simulasi Perakitan 2.5D Terarah:** Visualisasi isometrik potong-silang (*cutaway*) agar komponen dan posisi soket terlihat jelas di layar desktop maupun ponsel.
-- **Interaksi Mekanis Per Langkah:** Pengguna membuka tuas pengait slot, mencocokkan orientasi atau takik komponen, lalu memasang komponen pada posisi yang tepat.
-- **Validasi Kompatibilitas & Daya:** Pemeriksaan kecocokan soket CPU dan motherboard, tipe memori (DDR4/DDR5), serta estimasi kebutuhan daya PSU.
-- **Simulasi Kesalahan & Troubleshooting:** Menampilkan konsekuensi kesalahan umum (misalnya RAM tidak terpasang dual-channel atau konektor daya CPU terlewat) agar pengguna memahami penyebab PC gagal menyala.
-- **Evaluasi Pemahaman:** Latihan atau kuis singkat setelah tahap perakitan selesai.
+- **Kanvas Perakitan Isometric 2.5D:** Visualisasi slot komponen berlapis berbasis SVG yang ringan, tajam di layar desktop maupun ponsel, dan bebas beban aset 3D berat.
+- **Interaksi Mekanis Per Langkah:** Membuka tuas pengait soket/slot, mencocokkan orientasi dan takik komponen, memasang komponen ke slot yang tepat, hingga menghubungkan kabel daya (`ATX 24-pin`, `EPS 8-pin`, `PCIe 8-pin`).
+- **Validasi Kompatibilitas & Daya:** Pemeriksaan kecocokan soket CPU dan motherboard (`AM4`, `AM5`, `LGA1700`), tipe memori (`DDR4`/`DDR5`), konfigurasi dual-channel, serta kalkulasi total TDP terhadap kapasitas PSU.
+- **Simulasi POST & Misi Troubleshooting:** Uji booting virtual tahap demi tahap untuk mendiagnosis kesalahan pemasangan.
 
 ## Tech Stack
 
-- **Frontend:** React + TypeScript
+- **Framework:** Next.js (App Router) + React + TypeScript (`strict: true`)
 - **Styling:** Tailwind CSS
-- **Grafis & Animasi:** SVG Isometrik (2.5D) + transisi CSS
-- **Linter & Formatter:** ESLint
+- **Grafis & Animasi:** Layered Interactive SVG + Framer Motion
+- **Backend / Database (Bertahap + Fallback Lokal):** Supabase (`@supabase/supabase-js`, `@supabase/ssr`)
+- **Code Quality:** ESLint (`strictTypeChecked`), Prettier, JSCPD
 
-## Struktur Folder (Rencana)
+## Struktur Folder
 
 ```text
 src/
-├── assets/        # Aset SVG isometrik tiap komponen dan layer status
-├── components/    # Komponen UI, kanvas simulasi, dan panel langkah
-├── data/          # Definisi skema langkah, aturan kompatibilitas, dan soal
-├── hooks/         # State management alur perakitan dan validasi
-├── types/         # Definisi tipe TypeScript (komponen, slot, step)
-└── utils/         # Fungsi bantu kalkulasi daya dan pengecekan aturan
+├── app/            # Routing Next.js (App Router), layout, dan halaman utama
+├── components/     # Komponen UI generik dan kanvas simulasi 2.5D
+├── engine/         # Pure TypeScript engine: validasi kompatibilitas, daya, dan POST
+├── services/       # Layer akses data Supabase + fallback lokal (ServiceResult<T>)
+├── hooks/          # Custom hooks orkestrasi state & progres belajar
+├── constants/      # Data statis: definisi slot, katalog komponen, misi, preset animasi
+├── types/          # Definisi tipe TypeScript (discriminated union & kontrak hasil)
+└── lib/            # Utilitas kecil lintas-layer (assertNever, ServiceResult helper)
+public/
+└── sprites/        # Aset SVG isometrik ringan
+supabase/
+└── migrations/     # Skema dan seed SQL Supabase
 ```
+
+Panduan standar pengkodean dan batasan dependensi antar-layer diatur lengkap di [CLEAN_CODE.md](./CLEAN_CODE.md).
+
+## Prasyarat & Variabel Lingkungan
+
+- Node.js versi 18 atau lebih baru (disarankan v20+)
+- npm
+
+Salin `.env.example` menjadi `.env.local` bila ingin menghubungkan Supabase:
+
+```bash
+cp .env.example .env.local
+```
+
+Variabel yang digunakan:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 ## Cara Menjalankan Proyek
 
-### Prasyarat
-
-- Node.js versi 18 atau lebih baru
-- npm (atau package manager sejenis)
-
-### Langkah Instalasi
-
-1. Clone repositori ini:
-
-```bash
-git clone <url-repositori-github>
-cd <nama-folder-proyek>
-```
-
-2. Pasang seluruh dependensi:
+1. Pasang seluruh dependensi:
 
 ```bash
 npm install
 ```
 
-3. Jalankan server development:
+2. Jalankan server development:
 
 ```bash
 npm run dev
 ```
 
-4. Buka alamat lokal yang muncul di terminal (umumnya `http://localhost:5173`).
+3. Buka `http://localhost:3000` di browser.
 
-### Build Produksi & Cek Linter
+## Perintah Build & Cek Kualitas Kode
 
-- Build untuk produksi:
-
-```bash
-npm run build
-```
-
-- Jalankan pengecekan linter:
-
-```bash
-npm run lint
-```
+- Cek linter (0 error & 0 warning): `npm run lint`
+- Cek tipe TypeScript: `npm run typecheck`
+- Cek format Prettier: `npm run format:check`
+- Cek duplikasi kode (target JSCPD ≤ 10%): `npm run dup`
+- Jalankan seluruh pemeriksaan sekaligus: `npm run check`
+- Build produksi: `npm run build`

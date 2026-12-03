@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+:root {
+  --bg-canvas: #f4f3ee;
+  --bg-surface: #ffffff;
+  --border-hairline: #d6d3c9;
+  --text-primary: #181b20;
+  --text-secondary: #4a525d;
+  --brand-pcb: #0f6e56;
+  --accent-copper: #c2410c;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+code,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
