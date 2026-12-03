@@ -295,6 +295,9 @@
     <li>
       <strong>Mode Belajar &amp; Misi Terpandu:</strong> Skenario latihan terstruktur (seperti <em>Rakit PC Standar Kantor</em>, <em>Rakit PC Editing</em>, dan <em>Misi Perbaikan PC Gagal Booting</em>) yang progresnya tersimpan di database.
     </li>
+    <li>
+      <strong>Manajemen Konten (Role Admin / Instruktur):</strong> Dashboard <code>/admin</code> terproteksi autentikasi &amp; otorisasi Supabase untuk mengelola katalog komponen <em>hardware</em> dan skenario misi pembelajaran secara dinamis.
+    </li>
   </ul>
 
   <h2>3. Tech Stack</h2>
@@ -352,11 +355,11 @@
   <div class="arch-diagram">
     <div class="arch-title">Diagram 4.1 — Alur Pengguna (User Flow) &amp; Arsitektur Modular EduRig</div>
     <div class="arch-layer" style="background-color: #f4f4f5;">
-      <strong>User Flow:</strong> Landing Page (<code>/</code>) → Pilih Mode Bebas / Misi (<code>/missions</code>) → Simulator 2.5D (<code>/simulator</code>) → Simulasi POST → Simpan Build (<code>/builds</code>)
+      <strong>User Flow:</strong> Landing Page (<code>/</code>) → Siswa/Tamu: Misi (<code>/missions</code>) · Simulator 2.5D (<code>/simulator</code>) · Build (<code>/builds</code>) | Admin: Kelola Katalog &amp; Misi (<code>/admin</code>)
     </div>
     <div class="arch-arrow">↓</div>
     <div class="arch-layer">
-      <strong>app/</strong> (Next.js App Router: <code>/</code>, <code>/missions</code>, <code>/simulator</code>, <code>/builds</code>)
+      <strong>app/</strong> (Next.js App Router: <code>/</code>, <code>/missions</code>, <code>/simulator</code>, <code>/builds</code>, <code>/admin</code>, <code>/login</code>)
     </div>
     <div class="arch-arrow">↓</div>
     <div class="arch-layer">
@@ -399,6 +402,9 @@
     </li>
     <li>
       <strong>Simulasi POST &amp; Penyimpanan Hasil Rakitan (<code>engine/post/</code> → <code>services/builds.service.ts</code>):</strong> Saat pengguna menekan tombol <em>Power On</em>, <code>simulatePost()</code> memverifikasi kelengkapan dan validitas rakitan untuk menghasilkan log <em>booting</em> pada <code>PostConsole</code>. Pengguna yang masuk melalui Supabase Auth dapat menyimpan hasil rakitannya ke database via <code>builds.service.ts</code>.
+    </li>
+    <li>
+      <strong>Otorisasi Role &amp; Dashboard Admin (<code>/admin</code> → Supabase Auth &amp; RLS):</strong> Pengguna dengan peran <em>Admin/Instruktur</em> dapat mengakses halaman <code>/admin</code> yang dilindungi middleware autentikasi dan <em>Row-Level Security</em> (RLS) Supabase untuk menambah, mengubah, atau menghapus data katalog komponen dan misi pembelajaran.
     </li>
   </ol>
 
