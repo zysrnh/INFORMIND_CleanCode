@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flowchart Alur Sistem — EduRig</title>
+  <title>Flowchart Standar Sistem — EduRig</title>
   <style>
     * {
       box-sizing: border-box;
@@ -15,22 +15,22 @@
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
       background-color: #ffffff;
       color: #18181b;
-      padding: 24px;
+      padding: 16px;
       width: 1120px;
       overflow: hidden;
     }
 
-    .canvas {
+    .frame {
       border: 1.5px solid #27272a;
-      background-color: #fafafa;
-      padding: 24px 28px;
+      background-color: #ffffff;
+      padding: 16px 18px 10px 18px;
     }
 
     .header {
       text-align: center;
-      margin-bottom: 22px;
-      padding-bottom: 14px;
-      border-bottom: 1.5px solid #d4d4d8;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid #e4e4e7;
     }
 
     .eyebrow {
@@ -39,7 +39,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #52525b;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     h1 {
@@ -48,426 +48,195 @@
       color: #09090b;
     }
 
-    /* Flowchart Nodes */
-    .node {
-      border: 1.5px solid #18181b;
-      background-color: #ffffff;
-      padding: 10px 14px;
-      text-align: center;
-      font-size: 12.5px;
-      line-height: 1.45;
-      margin: 0 auto;
-    }
-
-    .node-terminal {
-      border-radius: 999px;
-      background-color: #18181b;
-      color: #ffffff;
-      font-weight: 700;
-      padding: 8px 26px;
-      display: inline-block;
-      font-size: 12.5px;
-      letter-spacing: 0.03em;
-    }
-
-    .node-decision {
-      border: 1.5px solid #18181b;
-      background-color: #f4f4f5;
-      padding: 10px 18px;
-      position: relative;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 1px 6px;
-      border: 1px solid #27272a;
-      background-color: #ffffff;
-      color: #18181b;
-      margin-bottom: 4px;
-    }
-
-    .node-title {
-      font-weight: 700;
-      color: #09090b;
-      margin-bottom: 3px;
-    }
-
-    .node-sub {
-      font-size: 11.5px;
-      color: #3f3f46;
-    }
-
-    code {
-      font-family: Consolas, monospace;
-      font-size: 11px;
-      background-color: #f4f4f5;
-      border: 1px solid #d4d4d8;
-      padding: 0 4px;
-      color: #18181b;
-    }
-
-    .center {
-      text-align: center;
-    }
-
-    /* Connectors */
-    .v-line {
-      width: 2px;
-      height: 18px;
-      background-color: #18181b;
-      margin: 0 auto;
-    }
-
-    .arrow-down {
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 7px solid #18181b;
-      margin: 0 auto;
-    }
-
-    .split-bar {
-      position: relative;
-      height: 22px;
-      margin: 0 auto;
-    }
-
-    .split-bar::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: 2px;
-      height: 11px;
-      background-color: #18181b;
-      transform: translateX(-50%);
-    }
-
-    .split-bar-2::after {
-      content: "";
-      position: absolute;
-      top: 10px;
-      left: 20%;
-      right: 20%;
-      height: 2px;
-      background-color: #18181b;
-    }
-
-    /* Grid Layouts */
-    .cols-2 {
-      display: grid;
-      grid-template-columns: 34% 66%;
-      gap: 20px;
-      align-items: start;
-    }
-
-    .branch-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .branch-label {
-      font-size: 11px;
-      font-weight: 700;
-      background-color: #18181b;
-      color: #ffffff;
-      padding: 2px 10px;
-      margin-bottom: 6px;
-      letter-spacing: 0.03em;
-    }
-
-    .branch-label.outline {
-      background-color: #ffffff;
-      color: #18181b;
-      border: 1.5px solid #18181b;
-    }
-
-    .role-grid {
-      display: grid;
-      grid-template-columns: 62% 38%;
-      gap: 16px;
+    svg {
+      display: block;
       width: 100%;
-      align-items: start;
+      height: auto;
     }
 
-    .flow-box {
-      border: 1px dashed #71717a;
-      background-color: #ffffff;
-      padding: 14px;
-      width: 100%;
+    .lbl-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      fill: #09090b;
+      text-anchor: middle;
     }
 
-    .flow-box-title {
+    .lbl-sub {
+      font-size: 11px;
+      fill: #3f3f46;
+      text-anchor: middle;
+    }
+
+    .lbl-term {
+      font-size: 12.5px;
+      font-weight: 700;
+      fill: #ffffff;
+      text-anchor: middle;
+    }
+
+    .lbl-branch {
       font-size: 11px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #27272a;
-      margin-bottom: 10px;
-      text-align: center;
-      border-bottom: 1px solid #e4e4e7;
-      padding-bottom: 6px;
-    }
-
-    .loop-note {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #3f3f46;
-      background-color: #f4f4f5;
-      border: 1px solid #d4d4d8;
-      padding: 6px 10px;
-      text-align: center;
-    }
-
-    .legend {
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid #d4d4d8;
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      font-size: 11px;
-      color: #3f3f46;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .swatch-pill {
-      width: 24px;
-      height: 12px;
-      border-radius: 999px;
-      background-color: #18181b;
-    }
-
-    .swatch-proc {
-      width: 22px;
-      height: 12px;
-      border: 1.5px solid #18181b;
-      background-color: #ffffff;
-    }
-
-    .swatch-dec {
-      width: 22px;
-      height: 12px;
-      border: 1.5px solid #18181b;
-      background-color: #f4f4f5;
+      fill: #18181b;
     }
   </style>
 </head>
 <body>
-  <div class="canvas">
+  <div class="frame">
     <div class="header">
       <div class="eyebrow">INFORMIND FEST VOL. II (2026) · Subtema STEM · EduRig</div>
       <h1>Flowchart Alur Pengguna &amp; Sistem Aplikasi Web EduRig</h1>
     </div>
 
-    <!-- START -->
-    <div class="center">
-      <div class="node-terminal">MULAI</div>
-      <div class="v-line"></div>
-      <div class="arrow-down"></div>
-    </div>
+    <svg viewBox="0 0 1080 1235" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#18181b" />
+        </marker>
+      </defs>
 
-    <!-- LANDING PAGE -->
-    <div class="node" style="width: 78%;">
-      <div class="node-title">Halaman Landing Page (<code>/</code>)</div>
-      <div class="node-sub">
-        Navbar &amp; 5 Section: <strong>Beranda (Hero)</strong> · <strong>Tentang</strong> · <strong>Cara Kerja</strong> · <strong>Bantuan (Glosarium &amp; FAQ)</strong> · <strong>Kontak</strong>
-      </div>
-    </div>
+      <!-- 1. MULAI (Oval) -->
+      <rect x="465" y="18" width="150" height="42" rx="21" ry="21" fill="#18181b" />
+      <text x="540" y="44" class="lbl-term">MULAI</text>
+      <line x1="540" y1="60" x2="540" y2="92" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-    <div class="v-line"></div>
-    <div class="arrow-down"></div>
+      <!-- 2. LANDING PAGE (Process) -->
+      <rect x="315" y="95" width="450" height="58" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="540" y="120" class="lbl-title">Akses Landing Page (/)</text>
+      <text x="540" y="139" class="lbl-sub">Beranda · Tentang · Cara Kerja · Bantuan (FAQ) · Kontak</text>
+      <line x1="540" y1="153" x2="540" y2="184" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-    <!-- DECISION 1: GUEST OR LOGIN -->
-    <div class="node node-decision" style="width: 56%;">
-      <div class="badge">&#9671; Keputusan Akses</div>
-      <div class="node-title">Sudah Login atau Mode Tamu?</div>
-      <div class="node-sub">Pengguna memilih coba Preview atau masuk ke sistem</div>
-    </div>
+      <!-- 3. DECISION: SUDAH LOGIN? (Diamond) -->
+      <polygon points="540,188 640,236 540,284 440,236" fill="#f4f4f5" stroke="#18181b" stroke-width="1.8" />
+      <text x="540" y="233" class="lbl-title">Sudah Login</text>
+      <text x="540" y="249" class="lbl-title">/ Daftar?</text>
 
-    <!-- SPLIT 2 BRANCHES -->
-    <div class="split-bar split-bar-2" style="width: 100%;"></div>
+      <!-- BRANCH LEFT: TIDAK (TAMU) -->
+      <polyline points="440,236 185,236 185,322" fill="none" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
+      <rect x="275" y="224" width="110" height="22" fill="#ffffff" />
+      <text x="330" y="239" class="lbl-branch" text-anchor="middle">Tidak (Tamu)</text>
 
-    <div class="cols-2">
-      <!-- LEFT BRANCH: TAMU (PREVIEW ONLY) -->
-      <div class="branch-col">
-        <div class="arrow-down"></div>
-        <div class="branch-label outline">Tamu (Guest / Non-Login)</div>
+      <!-- TAMU: I/O PREVIEW -->
+      <polygon points="70,325 320,325 300,381 50,381" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="185" y="349" class="lbl-title">Tampil Preview 2.5D</text>
+      <text x="185" y="366" class="lbl-sub">Read-only tanpa simpan build</text>
+      <line x1="185" y1="381" x2="185" y2="416" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-        <div class="flow-box">
-          <div class="flow-box-title">Alur Tamu — Preview Only</div>
-          <div class="node">
-            <div class="node-title">Mode Preview Kanvas 2.5D</div>
-            <div class="node-sub">
-              Eksplorasi tampilan motherboard &amp; info komponen secara <em>read-only</em>
-            </div>
-          </div>
-          <div class="v-line"></div>
-          <div class="arrow-down"></div>
-          <div class="node">
-            <div class="node-title">Akses Penuh Terkunci</div>
-            <div class="node-sub">
-              Tidak bisa simpan build &amp; catat misi; diarahkan ke halaman <code>/login</code>
-            </div>
-          </div>
-          <div class="v-line"></div>
-          <div class="arrow-down"></div>
-          <div class="center">
-            <div class="node-terminal">SELESAI / LOGIN</div>
-          </div>
-        </div>
-      </div>
+      <!-- TAMU: PROSES TERKUNCI -->
+      <rect x="65" y="420" width="240" height="54" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="185" y="444" class="lbl-title">Fitur Penuh Terkunci</text>
+      <text x="185" y="461" class="lbl-sub">Arahkan user ke /login</text>
+      <line x1="185" y1="474" x2="185" y2="510" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-      <!-- RIGHT BRANCH: LOGIN FLOW -->
-      <div class="branch-col">
-        <div class="arrow-down"></div>
-        <div class="branch-label">Masuk / Daftar (/login)</div>
+      <!-- TAMU: SELESAI -->
+      <rect x="115" y="514" width="140" height="40" rx="20" ry="20" fill="#18181b" />
+      <text x="185" y="539" class="lbl-term">SELESAI</text>
 
-        <div class="node" style="width: 82%;">
-          <div class="node-title">Autentikasi Supabase Auth</div>
-          <div class="node-sub">Verifikasi akun &amp; pengecekan peran pengguna (<code>role</code>)</div>
-        </div>
+      <!-- BRANCH RIGHT: YA (LOGIN) -->
+      <polyline points="640,236 730,236 730,322" fill="none" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
+      <rect x="658" y="224" width="54" height="22" fill="#ffffff" />
+      <text x="685" y="239" class="lbl-branch" text-anchor="middle">Ya</text>
 
-        <div class="v-line"></div>
-        <div class="arrow-down"></div>
+      <!-- LOGIN: I/O INPUT -->
+      <polygon points="615,325 865,325 845,381 595,381" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="730" y="349" class="lbl-title">Input Login (/login)</text>
+      <text x="730" y="366" class="lbl-sub">Email &amp; Password pengguna</text>
+      <line x1="730" y1="381" x2="730" y2="416" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-        <div class="node node-decision" style="width: 72%;">
-          <div class="badge">&#9671; Cek Role</div>
-          <div class="node-title">Role Pengguna?</div>
-        </div>
+      <!-- LOGIN: PROSES AUTH -->
+      <rect x="595" y="420" width="270" height="54" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="730" y="444" class="lbl-title">Verifikasi Supabase Auth</text>
+      <text x="730" y="461" class="lbl-sub">Validasi sesi &amp; cek role akun</text>
+      <line x1="730" y1="474" x2="730" y2="510" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-        <div class="split-bar split-bar-2" style="width: 100%;"></div>
+      <!-- DECISION: ROLE = ADMIN? (Diamond) -->
+      <polygon points="730,514 825,562 730,610 635,562" fill="#f4f4f5" stroke="#18181b" stroke-width="1.8" />
+      <text x="730" y="559" class="lbl-title">Role =</text>
+      <text x="730" y="575" class="lbl-title">Admin?</text>
 
-        <div class="role-grid">
-          <!-- SISWA FLOW -->
-          <div class="branch-col">
-            <div class="arrow-down"></div>
-            <div class="branch-label">Siswa / Pengguna</div>
-            <div class="flow-box">
-              <div class="flow-box-title">Alur Belajar &amp; Rakit PC</div>
+      <!-- ADMIN BRANCH: YA (RIGHT) -->
+      <polyline points="825,562 935,562 935,648" fill="none" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
+      <rect x="858" y="550" width="38" height="22" fill="#ffffff" />
+      <text x="877" y="565" class="lbl-branch" text-anchor="middle">Ya</text>
 
-              <div class="node">
-                <div class="node-title">Pilih Mode Rakit</div>
-                <div class="node-sub">
-                  <strong>Misi Terpandu</strong> (<code>/missions</code>) atau <strong>Rakit Bebas</strong> (<code>/simulator</code>)
-                </div>
-              </div>
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
+      <rect x="820" y="652" width="230" height="56" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="935" y="676" class="lbl-title">Dashboard Admin (/admin)</text>
+      <text x="935" y="693" class="lbl-sub">Proteksi middleware &amp; RLS</text>
+      <line x1="935" y1="708" x2="935" y2="746" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-              <div class="node">
-                <div class="node-title">Pasang Komponen Isometric 2.5D</div>
-                <div class="node-sub">
-                  CPU, Motherboard, RAM, GPU, Storage, PSU (<code>SLOT_DEFINITIONS</code>)
-                </div>
-              </div>
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
+      <rect x="820" y="750" width="230" height="58" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="935" y="775" class="lbl-title">Kelola Katalog &amp; Misi</text>
+      <text x="935" y="792" class="lbl-sub">CRUD komponen &amp; skenario</text>
+      <line x1="935" y1="808" x2="935" y2="846" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-              <div class="node">
-                <div class="node-title">Validasi Real-Time (<code>engine/</code>)</div>
-                <div class="node-sub">
-                  <code>evaluateBuild()</code> cek soket/RAM &amp; <code>calculatePowerDraw()</code> cek Watt PSU
-                </div>
-              </div>
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
+      <rect x="865" y="850" width="140" height="40" rx="20" ry="20" fill="#18181b" />
+      <text x="935" y="875" class="lbl-term">SELESAI</text>
 
-              <div class="node node-decision">
-                <div class="badge">&#9671; Power On</div>
-                <div class="node-title">Simulasi POST Berhasil?</div>
-                <div class="node-sub">Evaluasi via <code>simulatePost()</code> di <code>PostConsole</code></div>
-              </div>
+      <!-- SISWA BRANCH: TIDAK (LEFT-DOWN) -->
+      <polyline points="635,562 540,562 540,648" fill="none" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
+      <rect x="545" y="550" width="82" height="22" fill="#ffffff" />
+      <text x="586" y="565" class="lbl-branch" text-anchor="middle">Tidak (Siswa)</text>
 
-              <div class="loop-note">
-                <strong>Jika Gagal:</strong> Tampilkan diagnosa error &rarr; kembali perbaiki komponen di Simulator
-              </div>
+      <!-- SISWA: I/O PILIH MODE -->
+      <polygon points="415,652 685,652 665,708 395,708" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="540" y="676" class="lbl-title">Pilih Mode Belajar</text>
+      <text x="540" y="693" class="lbl-sub">/missions atau /simulator</text>
+      <line x1="540" y1="708" x2="540" y2="746" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
+      <!-- SISWA: PASANG KOMPONEN -->
+      <rect x="405" y="750" width="270" height="58" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="540" y="775" class="lbl-title">Pasang Komponen 2.5D</text>
+      <text x="540" y="792" class="lbl-sub">CPU, Mobo, RAM, GPU, Storage, PSU</text>
+      <line x1="540" y1="808" x2="540" y2="846" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-              <div class="node">
-                <div class="node-title">Simpan Rakitan (<code>/builds</code>)</div>
-                <div class="node-sub">
-                  <code>builds.service.ts</code> simpan ke PostgreSQL Supabase
-                </div>
-              </div>
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
-              <div class="center">
-                <div class="node-terminal">SELESAI</div>
-              </div>
-            </div>
-          </div>
+      <!-- SISWA: VALIDASI ENGINE -->
+      <rect x="405" y="850" width="270" height="58" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="540" y="875" class="lbl-title">Validasi Real-Time (engine/)</text>
+      <text x="540" y="892" class="lbl-sub">Cek soket, tipe RAM, &amp; Watt PSU</text>
+      <line x1="540" y1="908" x2="540" y2="942" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-          <!-- ADMIN FLOW -->
-          <div class="branch-col">
-            <div class="arrow-down"></div>
-            <div class="branch-label">Admin / Instruktur</div>
-            <div class="flow-box">
-              <div class="flow-box-title">Alur Manajemen Konten</div>
+      <!-- DECISION: SIMULASI POST OK? (Diamond) -->
+      <polygon points="540,946 635,994 540,1042 445,994" fill="#f4f4f5" stroke="#18181b" stroke-width="1.8" />
+      <text x="540" y="990" class="lbl-title">Simulasi</text>
+      <text x="540" y="1006" class="lbl-title">POST OK?</text>
 
-              <div class="node">
-                <div class="node-title">Dashboard Admin (<code>/admin</code>)</div>
-                <div class="node-sub">
-                  Proteksi middleware &amp; Supabase RLS khusus role Admin
-                </div>
-              </div>
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
+      <!-- LOOP BACK IF POST FAILS -->
+      <polyline points="445,994 315,994 315,779 401,779" fill="none" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
+      <rect x="242" y="872" width="146" height="36" fill="#ffffff" stroke="#d4d4d8" stroke-width="1" />
+      <text x="315" y="888" class="lbl-branch" text-anchor="middle">Tidak (Diagnosa Error)</text>
+      <text x="315" y="902" class="lbl-sub">Perbaiki komponen</text>
 
-              <div class="node">
-                <div class="node-title">Kelola Katalog &amp; Misi</div>
-                <div class="node-sub">
-                  Tambah, ubah, atau hapus data komponen hardware &amp; skenario misi
-                </div>
-              </div>
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
+      <!-- POST OK: YA -->
+      <line x1="540" y1="1042" x2="540" y2="1078" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
+      <rect x="548" y="1048" width="28" height="20" fill="#ffffff" />
+      <text x="562" y="1062" class="lbl-branch" text-anchor="middle">Ya</text>
 
-              <div class="node">
-                <div class="node-title">Sinkron ke Database</div>
-                <div class="node-sub">
-                  Data terbaru langsung tampil di <code>/simulator</code> &amp; <code>/missions</code>
-                </div>
-              </div>
-              <div class="v-line"></div>
-              <div class="arrow-down"></div>
-              <div class="center">
-                <div class="node-terminal">SELESAI</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <!-- SIMPAN BUILD -->
+      <rect x="405" y="1082" width="270" height="56" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+      <text x="540" y="1106" class="lbl-title">Simpan Rakitan (/builds)</text>
+      <text x="540" y="1123" class="lbl-sub">Simpan ke PostgreSQL Supabase</text>
+      <line x1="540" y1="1138" x2="540" y2="1172" stroke="#18181b" stroke-width="1.8" marker-end="url(#arrow)" />
 
-    <!-- LEGEND -->
-    <div class="legend">
-      <div class="legend-item">
-        <span class="swatch-pill"></span>
-        <span>Terminal (Mulai / Selesai)</span>
-      </div>
-      <div class="legend-item">
-        <span class="swatch-proc"></span>
-        <span>Proses / Halaman</span>
-      </div>
-      <div class="legend-item">
-        <span class="swatch-dec"></span>
-        <span>Keputusan / Percabangan</span>
-      </div>
-    </div>
+      <!-- SISWA: SELESAI -->
+      <rect x="470" y="1176" width="140" height="40" rx="20" ry="20" fill="#18181b" />
+      <text x="540" y="1201" class="lbl-term">SELESAI</text>
+
+      <!-- LEGEND BOX -->
+      <rect x="40" y="1060" width="245" height="155" fill="#fafafa" stroke="#d4d4d8" stroke-width="1.2" />
+      <text x="162" y="1082" class="lbl-title">Keterangan Simbol</text>
+
+      <rect x="56" y="1098" width="38" height="18" rx="9" ry="9" fill="#18181b" />
+      <text x="106" y="1111" class="lbl-sub" style="text-anchor: start;">Terminal (Mulai / Selesai)</text>
+
+      <polygon points="62,1128 96,1128 90,1146 56,1146" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+      <text x="106" y="1141" class="lbl-sub" style="text-anchor: start;">Input / Output Data</text>
+
+      <rect x="58" y="1156" width="34" height="18" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+      <text x="106" y="1169" class="lbl-sub" style="text-anchor: start;">Proses Sistem</text>
+
+      <polygon points="75,1182 93,1194 75,1206 57,1194" fill="#f4f4f5" stroke="#18181b" stroke-width="1.5" />
+      <text x="106" y="1198" class="lbl-sub" style="text-anchor: start;">Keputusan (Ya / Tidak)</text>
+    </svg>
   </div>
 </body>
 </html>
