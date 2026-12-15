@@ -3,43 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prototipe Isometric 2.5D — EduRig</title>
+  <title>EDURIG.EXE — Prototipe Isometric Retro</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: #f4f4f5;
-      color: #18181b;
-      padding: 20px;
+    :root {
+      --ink: #2b2118;
+      --paper: #e8dcc0;
+      --beige: #d9cfb4;
+      --accent: #c4573a;
     }
 
-    .app {
+    body {
+      font-family: "Courier New", Consolas, monospace;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 24px;
+    }
+
+    .window {
       max-width: 1000px;
       margin: 0 auto;
-      border: 1.5px solid #18181b;
-      background: #ffffff;
+      border: 3px solid var(--ink);
+      background: var(--beige);
+      box-shadow: 6px 6px 0 var(--ink);
     }
 
-    .bar {
-      padding: 12px 16px;
-      border-bottom: 1.5px solid #18181b;
+    .titlebar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      background: var(--ink);
+      color: var(--beige);
+      padding: 6px 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+      text-transform: uppercase;
     }
 
-    .bar h1 { font-size: 15px; }
-    .bar p { font-size: 12px; color: #52525b; }
+    .titlebar span:last-child { letter-spacing: 0.2em; }
 
-    .layout { display: grid; grid-template-columns: 1fr 210px; }
+    .layout { display: grid; grid-template-columns: 1fr 220px; }
 
-    #stage { background: #fafafa; border-right: 1.5px solid #18181b; }
+    #stage { border-right: 3px solid var(--ink); background: var(--paper); }
     #stage svg { display: block; width: 100%; height: auto; }
 
-    .panel { padding: 14px; }
-    .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+    .panel { padding: 14px; background: var(--beige); }
+
+    .panel h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 6px;
+    }
 
     .part-btn {
       display: flex;
@@ -47,37 +66,53 @@
       gap: 8px;
       width: 100%;
       padding: 8px 10px;
-      margin-bottom: 6px;
-      border: 1.5px solid #18181b;
-      background: #ffffff;
-      font-size: 12.5px;
+      margin-bottom: 10px;
+      border: 3px solid var(--ink);
+      background: #f4ecd6;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
       cursor: pointer;
       text-align: left;
+      box-shadow: 3px 3px 0 var(--ink);
     }
 
-    .part-btn.on { background: #18181b; color: #ffffff; }
-    .swatch { width: 12px; height: 12px; border: 1px solid #18181b; flex: none; }
+    .part-btn.on { background: var(--accent); color: #f4ecd6; }
 
-    .hint { margin-top: 10px; font-size: 11.5px; color: #52525b; line-height: 1.5; }
+    .part-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .swatch { width: 14px; height: 14px; border: 2px solid var(--ink); flex: none; }
+
+    .status {
+      margin-top: 6px;
+      padding: 8px;
+      border: 3px solid var(--ink);
+      background: var(--ink);
+      color: #9be37a;
+      font-size: 12px;
+      line-height: 1.5;
+    }
 
     .part { cursor: pointer; }
-    .ghost { opacity: 0.22; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="bar">
-      <h1>EduRig — Prototipe Isometric 2.5D (Procedural SVG)</h1>
-      <p>Klik komponen / tombol untuk pasang &amp; lepas</p>
+  <div class="window">
+    <div class="titlebar">
+      <span>EDURIG.EXE — Simulator Rakit PC</span>
+      <span>[ _ ][ X ]</span>
     </div>
     <div class="layout">
       <div id="stage"></div>
       <aside class="panel">
         <h2>Komponen</h2>
         <div id="buttons"></div>
-        <p class="hint">
-          Semua bentuk digenerate dari data balok (x, y, z, lebar, dalam, tinggi) lewat satu fungsi proyeksi.
-        </p>
+        <div class="status" id="status"></div>
       </aside>
     </div>
   </div>
@@ -87,7 +122,9 @@
     const TILE_W = 48;
     const TILE_H = 24;
     const UNIT_Z = 24;
-    const ORIGIN = { x: 430, y: 150 };
+    const ORIGIN = { x: 310, y: 175 };
+    const OUTLINE = '#2b2118';
+    const SQRT2 = Math.SQRT2;
 
     function project(x, y, z) {
       return {
@@ -99,7 +136,7 @@
     // ---- Warna: 3 tingkat solid per balok (tanpa gradient) ----
     function shade(hex, factor) {
       const n = parseInt(hex.slice(1), 16);
-      const channel = (shift) => Math.round(((n >> shift) & 255) * factor);
+      const channel = (shift) => Math.min(255, Math.round(((n >> shift) & 255) * factor));
       return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
     }
 
@@ -112,53 +149,124 @@
       const top = [project(x, y, z + h), project(x + w, y, z + h), project(x + w, y + d, z + h), project(x, y + d, z + h)];
       const left = [project(x, y + d, z + h), project(x + w, y + d, z + h), project(x + w, y + d, z), project(x, y + d, z)];
       const right = [project(x + w, y, z + h), project(x + w, y + d, z + h), project(x + w, y + d, z), project(x + w, y, z)];
-      const stroke = 'stroke="#18181b" stroke-width="1" stroke-linejoin="round"';
+      const stroke = `stroke="${OUTLINE}" stroke-width="2" stroke-linejoin="round"`;
 
       return `
-        <polygon points="${toPoints(left)}" fill="${shade(color, 0.78)}" ${stroke} />
-        <polygon points="${toPoints(right)}" fill="${shade(color, 0.58)}" ${stroke} />
+        <polygon points="${toPoints(left)}" fill="${shade(color, 0.8)}" ${stroke} />
+        <polygon points="${toPoints(right)}" fill="${shade(color, 0.6)}" ${stroke} />
         <polygon points="${toPoints(top)}" fill="${color}" ${stroke} />`;
     }
 
-    // ---- Data komponen (semua bentuk didefinisikan sebagai data) ----
+    // ---- Dekorasi di permukaan atas (kipas, jalur sirkuit, grill) ----
+    function renderFan({ cx, cy, z, r }) {
+      const c = project(cx, cy, z);
+      const rx = r * SQRT2 * (TILE_W / 2);
+      const ry = r * SQRT2 * (TILE_H / 2);
+      const blades = [0, 1, 2, 3, 4, 5].map((k) => {
+        const angle = (k * Math.PI) / 3;
+        const tip = project(cx + r * 0.92 * Math.cos(angle), cy + r * 0.92 * Math.sin(angle), z);
+        return `<line x1="${c.x}" y1="${c.y}" x2="${tip.x}" y2="${tip.y}" stroke="#d9cfb4" stroke-width="3" stroke-linecap="square" />`;
+      }).join('');
+
+      return `
+        <ellipse cx="${c.x}" cy="${c.y}" rx="${rx}" ry="${ry}" fill="#3b2f25" stroke="${OUTLINE}" stroke-width="2" />
+        ${blades}
+        <ellipse cx="${c.x}" cy="${c.y}" rx="${rx * 0.28}" ry="${ry * 0.28}" fill="#c4573a" stroke="${OUTLINE}" stroke-width="2" />`;
+    }
+
+    function renderLines({ segments, z, color, width }) {
+      return segments.map(([[x1, y1], [x2, y2]]) => {
+        const a = project(x1, y1, z);
+        const b = project(x2, y2, z);
+        return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${color}" stroke-width="${width}" stroke-linecap="square" />`;
+      }).join('');
+    }
+
+    const DECOR_RENDERERS = { fan: renderFan, lines: renderLines };
+
+    function renderDecor(item) {
+      return DECOR_RENDERERS[item.type](item);
+    }
+
+    // ---- Data komponen: semua bentuk didefinisikan sebagai data ----
+    const CASE_BOXES = [
+      { x: -0.5, y: -0.5, z: -0.5, w: 15.5, d: 9.7, h: 0.5, color: '#cfc3a1' },
+      { x: -0.5, y: -0.5, z: 0, w: 15.5, d: 0.4, h: 5.2, color: '#d9cfb4' },
+      { x: -0.5, y: -0.1, z: 0, w: 0.4, d: 9.3, h: 5.2, color: '#d9cfb4' },
+    ];
+
+    const FINS = Array.from({ length: 7 }, (_, i) => ({
+      x: 3.0 + i * 0.36, y: 1.65, z: 0.74, w: 0.18, d: 2.2, h: 1.1, color: '#c9c9bd',
+    }));
+
+    const RAM_CHIPS = [1.3, 2.3, 3.3, 4.3].flatMap((y) => [6.4, 7.0].map((x) => (
+      { x: x - 0.02, y, z: 1.86, w: 0.39, d: 0.7, h: 0.06, color: '#2a2f33' }
+    )));
+
     const PARTS = [
       {
-        id: 'motherboard', label: 'Motherboard', color: '#3f6b4a', fixed: true,
+        id: 'motherboard', label: 'Motherboard', color: '#4f8a3c', fixed: true,
         boxes: [
-          { x: 0, y: 0, z: 0, w: 10, d: 8, h: 0.35, color: '#3f6b4a' },
-          { x: 3, y: 1.6, z: 0.35, w: 2.2, d: 2.2, h: 0.12, color: '#a1a1aa' },
-          { x: 6.4, y: 0.8, z: 0.35, w: 0.35, d: 5.2, h: 0.1, color: '#27272a' },
-          { x: 7.0, y: 0.8, z: 0.35, w: 0.35, d: 5.2, h: 0.1, color: '#27272a' },
-          { x: 0.5, y: 0.7, z: 0.35, w: 2.2, d: 0.5, h: 0.08, color: '#27272a' },
+          { x: 0, y: 0, z: 0, w: 10, d: 8, h: 0.35, color: '#4f8a3c' },
+          { x: 2.8, y: 1.45, z: 0.35, w: 2.6, d: 2.6, h: 0.12, color: '#2b2118' },
+          { x: 6.4, y: 0.8, z: 0.35, w: 0.4, d: 5.2, h: 0.1, color: '#2b2118' },
+          { x: 7.0, y: 0.8, z: 0.35, w: 0.4, d: 5.2, h: 0.1, color: '#2b2118' },
+          { x: 0.5, y: 0.7, z: 0.35, w: 2.2, d: 0.5, h: 0.08, color: '#2b2118' },
+          { x: 1.0, y: 5.0, z: 0.35, w: 7.6, d: 0.5, h: 0.08, color: '#2b2118' },
+        ],
+        decor: [
+          {
+            type: 'lines', z: 0.36, color: '#d4a62a', width: 2,
+            segments: [
+              [[5.4, 2.4], [6.3, 2.4]], [[5.4, 3.2], [6.3, 3.2]], [[4.0, 4.1], [4.0, 5.0]],
+              [[2.0, 1.3], [2.8, 2.1]], [[8.2, 1.0], [8.2, 6.6]], [[8.2, 6.6], [9.4, 6.6]],
+              [[1.0, 3.0], [1.0, 4.6]], [[1.0, 4.6], [3.0, 4.6]],
+            ],
+          },
         ],
       },
       {
-        id: 'cpu', label: 'CPU', color: '#d97706',
-        boxes: [{ x: 3.25, y: 1.85, z: 0.47, w: 1.7, d: 1.7, h: 0.28, color: '#d97706' }],
-      },
-      {
-        id: 'ram', label: 'RAM', color: '#0f766e',
+        id: 'cpu', label: 'CPU', color: '#e0a030',
         boxes: [
-          { x: 6.4, y: 0.9, z: 0.45, w: 0.35, d: 5.0, h: 1.4, color: '#0f766e' },
-          { x: 7.0, y: 0.9, z: 0.45, w: 0.35, d: 5.0, h: 1.4, color: '#0f766e' },
+          { x: 3.0, y: 1.65, z: 0.47, w: 2.2, d: 2.2, h: 0.27, color: '#e0a030' },
+          ...FINS,
         ],
       },
       {
-        id: 'gpu', label: 'GPU', color: '#52525b',
+        id: 'ram', label: 'RAM', color: '#2f8f83',
         boxes: [
-          { x: 0.8, y: 5.2, z: 0.6, w: 7.4, d: 1.9, h: 0.9, color: '#52525b' },
-          { x: 1.4, y: 5.5, z: 1.5, w: 1.3, d: 1.3, h: 0.08, color: '#18181b' },
-          { x: 3.4, y: 5.5, z: 1.5, w: 1.3, d: 1.3, h: 0.08, color: '#18181b' },
-          { x: 5.4, y: 5.5, z: 1.5, w: 1.3, d: 1.3, h: 0.08, color: '#18181b' },
+          { x: 6.4, y: 0.9, z: 0.45, w: 0.4, d: 5.0, h: 1.4, color: '#2f8f83' },
+          { x: 7.0, y: 0.9, z: 0.45, w: 0.4, d: 5.0, h: 1.4, color: '#2f8f83' },
+        ],
+        decor: [
+          {
+            type: 'lines', z: 1.86, color: '#d4a62a', width: 2,
+            segments: [[[6.6, 1.0], [6.6, 5.8]], [[7.2, 1.0], [7.2, 5.8]]],
+          },
         ],
       },
       {
-        id: 'ssd', label: 'SSD M.2', color: '#7c3aed',
-        boxes: [{ x: 0.6, y: 0.75, z: 0.43, w: 2.0, d: 0.4, h: 0.1, color: '#7c3aed' }],
+        id: 'gpu', label: 'GPU', color: '#c4573a',
+        boxes: [{ x: 0.8, y: 5.4, z: 0.6, w: 7.6, d: 2.0, h: 0.9, color: '#c4573a' }],
+        decor: [
+          { type: 'fan', cx: 2.3, cy: 6.4, z: 1.5, r: 0.7 },
+          { type: 'fan', cx: 4.6, cy: 6.4, z: 1.5, r: 0.7 },
+          { type: 'fan', cx: 6.9, cy: 6.4, z: 1.5, r: 0.7 },
+        ],
       },
       {
-        id: 'psu', label: 'PSU', color: '#b91c1c',
-        boxes: [{ x: 10.8, y: 2.2, z: 0, w: 3.2, d: 3.4, h: 2.4, color: '#b91c1c' }],
+        id: 'ssd', label: 'SSD M.2', color: '#8a5fb8',
+        boxes: [{ x: 0.6, y: 0.75, z: 0.43, w: 2.0, d: 0.4, h: 0.1, color: '#8a5fb8' }],
+      },
+      {
+        id: 'psu', label: 'PSU', color: '#7a6a55',
+        boxes: [{ x: 10.8, y: 2.0, z: 0, w: 3.4, d: 3.6, h: 2.6, color: '#7a6a55' }],
+        decor: [
+          {
+            type: 'lines', z: 2.6, color: '#2b2118', width: 2,
+            segments: [0.3, 0.8, 1.3, 1.8, 2.3, 2.8, 3.3].map((o) => [[11.0, 2.0 + o], [14.0, 2.0 + o]]),
+          },
+        ],
       },
     ];
 
@@ -169,11 +277,19 @@
       return box.x + box.w + box.y + box.d + box.z;
     }
 
+    function renderGhost(part) {
+      const { x, y, z, w, d } = part.boxes[0];
+      const outline = [project(x, y, z), project(x + w, y, z), project(x + w, y + d, z), project(x, y + d, z)];
+      return `<polygon points="${toPoints(outline)}" fill="none" stroke="#c4573a" stroke-width="3" stroke-dasharray="6 5" />`;
+    }
+
     function renderPart(part) {
-      const isOn = installed.has(part.id);
-      const boxes = [...part.boxes].sort((a, b) => depthOf(a) - depthOf(b));
-      const cls = `part${isOn ? '' : ' ghost'}`;
-      return `<g class="${cls}" data-id="${part.id}">${boxes.map(renderBox).join('')}</g>`;
+      if (!installed.has(part.id)) {
+        return `<g class="part" data-id="${part.id}">${renderGhost(part)}</g>`;
+      }
+      const boxes = [...part.boxes].sort((a, b) => depthOf(a) - depthOf(b)).map(renderBox).join('');
+      const decor = (part.decor ?? []).map(renderDecor).join('');
+      return `<g class="part" data-id="${part.id}">${boxes}${decor}</g>`;
     }
 
     function partDepth(part) {
@@ -182,8 +298,18 @@
 
     function renderStage() {
       const ordered = [...PARTS].sort((a, b) => partDepth(a) - partDepth(b));
-      document.getElementById('stage').innerHTML =
-        `<svg viewBox="0 0 860 520" role="img" aria-label="Simulasi rakit PC isometrik">${ordered.map(renderPart).join('')}</svg>`;
+      const room = CASE_BOXES.map(renderBox).join('');
+      document.getElementById('stage').innerHTML = `
+        <svg viewBox="0 0 860 520" shape-rendering="crispEdges" role="img" aria-label="Simulasi rakit PC isometrik retro">
+          <defs>
+            <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+              <rect width="2" height="2" fill="#c9bb98" />
+            </pattern>
+          </defs>
+          <rect width="860" height="520" fill="url(#dots)" />
+          ${room}
+          ${ordered.map(renderPart).join('')}
+        </svg>`;
       document.querySelectorAll('.part').forEach((el) => {
         el.addEventListener('click', () => toggle(el.dataset.id));
       });
@@ -200,15 +326,26 @@
       });
     }
 
+    function renderStatus() {
+      const total = PARTS.filter((p) => !p.fixed).length;
+      const count = [...installed].filter((id) => id !== 'motherboard').length;
+      document.getElementById('status').innerHTML =
+        `&gt; TERPASANG: ${count}/${total}<br>&gt; ${count === total ? 'SIAP BOOT_' : 'RAKITAN BELUM LENGKAP_'}`;
+    }
+
     function toggle(id) {
       if (id === 'motherboard') return;
       installed.has(id) ? installed.delete(id) : installed.add(id);
-      renderStage();
-      renderButtons();
+      renderAll();
     }
 
-    renderStage();
-    renderButtons();
+    function renderAll() {
+      renderStage();
+      renderButtons();
+      renderStatus();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
