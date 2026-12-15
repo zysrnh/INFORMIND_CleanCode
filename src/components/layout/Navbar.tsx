@@ -1,118 +1,124 @@
 'use client';
 
 import { useState } from 'react';
-import { NAV_ITEMS, type SlideId } from '@/constants/landing';
+import { Button } from '@/components/ui/Button';
+import { NAV_ITEMS, NAVBAR_COPY, type SectionId } from '@/constants/landing';
 
-interface NavbarProps {
-  activeSlide: SlideId;
-  onNavigate: (slide: SlideId) => void;
-}
+export function Navbar() {
+  const [activeId, setActiveId] = useState<SectionId>('beranda');
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-export function Navbar({ activeSlide, onNavigate }: NavbarProps) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const handleSelect = (slide: SlideId): void => {
-    onNavigate(slide);
-    setIsOpen(false);
+  const handleSelect = (id: SectionId): void => {
+    setActiveId(id);
+    setIsDrawerOpen(false);
   };
 
   return (
-    <header className="shrink-0 border-b-2 border-[#231B15] bg-[#FAF8F3]">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 items-center px-4 py-3 sm:px-6 md:grid-cols-3">
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-5 md:flex">
+    <header className="sticky top-0 z-30 h-16 border-b-2 border-ink bg-bg">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <a
+          href="#beranda"
+          onClick={() => {
+            handleSelect('beranda');
+          }}
+          className="nb-focus flex items-center gap-2.5 rounded-[8px] py-1"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-[8px] border-2 border-ink bg-ink font-mono text-xs font-bold text-bg">
+            ER
+          </span>
+          <span className="text-xl font-bold tracking-tight text-ink">{NAVBAR_COPY.brand}</span>
+        </a>
+
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-7 md:flex">
           {NAV_ITEMS.map((item) => {
-            const isActive = item.id === activeSlide;
+            const isActive = item.id === activeId;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
+                href={item.href}
                 onClick={() => {
                   handleSelect(item.id);
                 }}
-                className={`cursor-pointer text-xs font-bold tracking-wide uppercase transition-colors ${
+                className={`nb-focus rounded-[4px] py-1 text-[15px] font-semibold text-ink transition-colors ${
                   isActive
-                    ? 'text-[#D95D24] underline decoration-2 underline-offset-4'
-                    : 'text-[#231B15] hover:text-[#D95D24]'
+                    ? 'underline decoration-accent decoration-[3px] underline-offset-8'
+                    : 'hover:underline hover:decoration-ink hover:decoration-2 hover:underline-offset-8'
                 }`}
               >
                 {item.label}
-              </button>
+              </a>
             );
           })}
         </nav>
 
-        <div className="flex items-center md:justify-center">
-          <button
-            type="button"
-            onClick={() => {
-              handleSelect('beranda');
-            }}
-            className="flex cursor-pointer items-center gap-2"
-          >
-            <span className="flex h-7 w-7 items-center justify-center border-2 border-[#231B15] bg-[#D95D24] font-mono text-xs font-bold text-[#FAF8F3] shadow-[2px_2px_0_#231B15]">
-              ER
-            </span>
-            <span className="text-lg font-bold tracking-tight text-[#231B15]">edurig</span>
-          </button>
+        <div className="hidden items-center gap-3 md:flex">
+          <Button variant="compactSecondary" href="#helper">
+            {NAVBAR_COPY.glossaryCta}
+          </Button>
+          <Button variant="compactPrimary" href="#alur">
+            {NAVBAR_COPY.startCta}
+          </Button>
         </div>
 
-        <div className="hidden items-center justify-end gap-2.5 md:flex">
-          <button
-            type="button"
-            onClick={() => {
-              handleSelect('helper');
-            }}
-            className="nb-btn cursor-pointer bg-[#EFECE4] px-3 py-1.5 text-xs font-bold tracking-wide text-[#231B15] uppercase"
-          >
-            Glosarium
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              handleSelect('alur');
-            }}
-            className="nb-btn cursor-pointer bg-[#231B15] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#FAF8F3] uppercase"
-          >
-            Mulai Belajar
-          </button>
-        </div>
-
-        <div className="flex justify-end md:hidden">
-          <button
-            type="button"
-            onClick={() => {
-              setIsOpen((prev) => !prev);
-            }}
-            aria-expanded={isOpen}
-            aria-label="Buka menu navigasi"
-            className="nb-btn bg-[#FFFFFF] px-3 py-1.5 font-mono text-xs font-bold text-[#231B15] uppercase"
-          >
-            {isOpen ? 'Tutup' : 'Menu'}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setIsDrawerOpen((prev) => !prev);
+          }}
+          aria-expanded={isDrawerOpen}
+          aria-label={isDrawerOpen ? NAVBAR_COPY.closeMenuLabel : NAVBAR_COPY.openMenuLabel}
+          className="nb-interactive nb-focus flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center bg-surface px-3 text-sm font-semibold text-ink md:hidden"
+        >
+          {isDrawerOpen ? 'Tutup' : 'Menu'}
+        </button>
       </div>
 
-      {isOpen && (
-        <div className="border-t-2 border-[#231B15] bg-[#FFFFFF] px-4 py-3 md:hidden">
-          <nav aria-label="Navigasi seluler" className="flex flex-wrap gap-2">
+      {isDrawerOpen && (
+        <div className="border-b-2 border-ink bg-surface px-4 py-5 shadow-[0_4px_0_var(--ink)] md:hidden">
+          <nav aria-label="Navigasi seluler" className="flex flex-col gap-3">
             {NAV_ITEMS.map((item) => {
-              const isActive = item.id === activeSlide;
+              const isActive = item.id === activeId;
               return (
-                <button
+                <a
                   key={item.id}
-                  type="button"
+                  href={item.href}
                   onClick={() => {
                     handleSelect(item.id);
                   }}
-                  className={`border-2 border-[#231B15] px-3 py-1.5 text-xs font-bold uppercase ${
-                    isActive ? 'bg-[#231B15] text-[#FAF8F3]' : 'bg-[#FAF8F3] text-[#231B15]'
+                  className={`nb-focus flex min-h-[44px] items-center rounded-[8px] px-2 text-base font-semibold text-ink ${
+                    isActive
+                      ? 'underline decoration-accent decoration-[3px] underline-offset-4'
+                      : ''
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
           </nav>
+
+          <div className="mt-4 flex flex-col gap-3">
+            <Button
+              variant="secondary"
+              href="#helper"
+              className="w-full"
+              onClick={() => {
+                setIsDrawerOpen(false);
+              }}
+            >
+              {NAVBAR_COPY.glossaryCta}
+            </Button>
+            <Button
+              variant="primary"
+              href="#alur"
+              className="w-full"
+              onClick={() => {
+                setIsDrawerOpen(false);
+              }}
+            >
+              {NAVBAR_COPY.startCta}
+            </Button>
+          </div>
         </div>
       )}
     </header>

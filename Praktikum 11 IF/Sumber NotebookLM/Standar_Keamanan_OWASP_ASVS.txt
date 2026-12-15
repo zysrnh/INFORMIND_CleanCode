@@ -1,5 +1,0 @@
-RINGKASAN STANDAR KEAMANAN AUTENTIKASI BERBASIS OWASP ASVS (APPLICATION SECURITY VERIFICATION STANDARD)
-1. Password Hashing (ASVS V2.4): Password wajib disimpan menggunakan algoritma key-stretching yang tahan terhadap serangan brute-force GPU seperti Argon2id, bcrypt, atau PBKDF2, serta wajib menggunakan unique cryptographic salt untuk setiap pengguna. Hash cepat seperti MD5 atau SHA-256 tanpa salt dilarang.
-2. Masa Berlaku & Siklus Hidup Token (ASVS V3.5): Access token (seperti JWT) harus memiliki masa berlaku singkat (misalnya 15 hingga 60 menit) yang dipasangkan dengan mekanisme refresh token rotasi serta daftar hitam (revocation) saat pengguna melakukan logout.
-3. Transmisi Token Aman (ASVS V3.4): Token sesi dilarang keras dikirimkan melalui URL query string karena berisiko bocor melalui browser history, server access logs, dan header Referer. Token wajib dikirim melalui HTTP Authorization Bearer header atau HttpOnly Secure Cookie.
-4. Mitigasi Automated Attack (ASVS V2.2): Endpoint autentikasi wajib menerapkan rate limiting, exponential backoff, atau CAPTCHA setelah beberapa kali kegagalan login untuk mencegah serangan credential stuffing dan brute-force.

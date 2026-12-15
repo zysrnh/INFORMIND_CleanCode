@@ -1,5 +1,0 @@
-TECHNICAL SPECIFICATION DOCUMENT - MODUL AUTENTIKASI & SESI PENGGUNA (AUTH-SERVICE v1.2)
-1. Penyimpanan Kredensial (SEC-01): Password pengguna yang mendaftar akan di-hash menggunakan algoritma SHA-256 standar secara langsung tanpa penambahan nilai acak (salt) sebelum disimpan ke tabel users.
-2. Manajemen Token Sesi (SEC-02): Setelah login berhasil, server menghasilkan JSON Web Token (JWT) dengan masa berlaku (expiration time) selama 30 hari tanpa mekanisme refresh token ataupun fitur pencabutan token (token revocation/blacklist) saat user logout.
-3. Pengiriman Token (SEC-03): Untuk mempermudah integrasi aplikasi mobile dan web, client mengirimkan JWT melalui parameter URL query string (contoh: GET /api/v1/profile?access_token=eyJhbGci...).
-4. Perlindungan Endpoint Login (SEC-04): Endpoint POST /api/v1/login tidak menerapkan pembatasan jumlah percobaan (rate limiting) maupun penguncian akun sementara agar pengguna yang lupa password tidak terganggu.

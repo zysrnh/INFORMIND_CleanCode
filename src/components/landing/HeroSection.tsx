@@ -1,75 +1,69 @@
 'use client';
 
-import { HERO_METRICS, LANDING_TAGLINE, type SlideId } from '@/constants/landing';
-import { HeroPreview } from './HeroPreview';
+import { Button } from '@/components/ui/Button';
+import { SlotTab } from '@/components/ui/SlotTab';
+import { HERO_COPY, SLOT_SHORT_LABELS } from '@/constants/landing';
+import { SLOT_DEFINITIONS } from '@/constants/slots';
+import { useActiveSlot } from '@/hooks/useActiveSlot';
+import { HeroIllustration } from './iso/HeroIllustration';
 
-interface HeroSectionProps {
-  onNavigate: (slide: SlideId) => void;
-}
+export function HeroSection() {
+  const { activeCategory, activeSlot, selectCategory, handleTabKeyDown } = useActiveSlot('cpu');
 
-export function HeroSection({ onNavigate }: HeroSectionProps) {
   return (
-    <section
-      id="beranda"
-      className="flex h-full w-full items-center overflow-y-auto bg-[#FAF8F3] py-6 md:overflow-hidden md:py-0"
-    >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <span className="inline-block border-2 border-[#231B15] bg-[#EFECE4] px-3 py-1 font-mono text-xs font-bold tracking-wider text-[#D95D24] uppercase shadow-[2px_2px_0_#231B15]">
-            STEM · Simulator Rakit PC 2.5D
-          </span>
-
-          <h1 className="mt-4 text-3xl leading-[1.12] font-bold tracking-tight text-[#231B15] sm:text-5xl">
-            Rakit PC Secara Visual, Tanpa Takut Komponen Rusak.
+    <section id="beranda" className="border-b-2 border-ink bg-bg py-12 sm:py-16 lg:py-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        <div className="order-2 lg:order-1 lg:col-span-5">
+          <h1 className="text-[clamp(2.5rem,5vw,4rem)] leading-[1.05] font-bold tracking-tight text-ink">
+            {HERO_COPY.title}
           </h1>
 
-          <p className="mt-3 font-mono text-xs font-semibold text-[#3D6B58] sm:text-sm">
-            &ldquo;{LANDING_TAGLINE}&rdquo;
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
+            {HERO_COPY.description}
           </p>
 
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#5C534A] sm:text-base">
-            Meja kerja isometrik 2.5D langsung di browser lengkap dengan validasi soket, pengecekan
-            daya PSU, serta simulasi POST untuk pelajar SMK dan mahasiswa IT.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                onNavigate('alur');
-              }}
-              className="nb-btn cursor-pointer bg-[#231B15] px-5 py-2.5 text-xs font-bold tracking-wide text-[#FAF8F3] uppercase sm:text-sm"
-            >
-              Lihat Cara Kerja →
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onNavigate('about');
-              }}
-              className="nb-btn cursor-pointer bg-[#EFECE4] px-5 py-2.5 text-xs font-bold tracking-wide text-[#231B15] uppercase sm:text-sm"
-            >
-              Tentang EduRig
-            </button>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button variant="primary" href="#alur" className="w-full sm:w-auto">
+              {HERO_COPY.primaryCta}
+            </Button>
+            <Button variant="secondary" href="#about" className="w-full sm:w-auto">
+              {HERO_COPY.secondaryCta}
+            </Button>
           </div>
-
-          <dl className="mt-7 grid grid-cols-3 gap-3">
-            {HERO_METRICS.map((metric) => (
-              <div
-                key={metric.label}
-                className="border-2 border-[#231B15] bg-[#FFFFFF] p-3 shadow-[3px_3px_0_#231B15]"
-              >
-                <dt className="font-mono text-[10px] font-semibold text-[#5C534A] uppercase">
-                  {metric.label}
-                </dt>
-                <dd className="mt-1 text-xs font-bold text-[#231B15] sm:text-sm">{metric.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
-        <div className="lg:col-span-6">
-          <HeroPreview />
+        <div className="order-1 lg:order-2 lg:col-span-7">
+          <HeroIllustration activeCategory={activeCategory} onSelectCategory={selectCategory} />
+
+          <div
+            role="tablist"
+            aria-label="Pilih komponen PC"
+            className="no-scrollbar mt-4 flex snap-x flex-nowrap gap-2 overflow-x-auto pb-1 lg:justify-center"
+          >
+            {SLOT_DEFINITIONS.map((slot, index) => (
+              <SlotTab
+                key={slot.category}
+                stepNumber={slot.stepOrder}
+                label={SLOT_SHORT_LABELS[slot.category] ?? slot.label}
+                isActive={slot.category === activeCategory}
+                onSelect={() => {
+                  selectCategory(slot.category);
+                }}
+                onKeyDown={(event) => {
+                  handleTabKeyDown(event, index);
+                }}
+              />
+            ))}
+          </div>
+
+          {activeSlot && (
+            <p className="mt-3 text-sm leading-relaxed text-muted lg:text-center">
+              <span className="font-mono font-semibold text-ink">
+                0{String(activeSlot.stepOrder)}
+              </span>{' '}
+              — {activeSlot.instruction}
+            </p>
+          )}
         </div>
       </div>
     </section>

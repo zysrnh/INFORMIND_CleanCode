@@ -1,0 +1,50 @@
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'compactPrimary' | 'compactSecondary';
+
+const VARIANT_CLASSES: Readonly<Record<ButtonVariant, string>> = {
+  primary: 'bg-ink text-bg px-5 py-3 text-[15px]',
+  secondary: 'bg-surface text-ink px-5 py-3 text-[15px]',
+  compactPrimary: 'bg-ink text-bg px-4 py-2 text-sm',
+  compactSecondary: 'bg-surface text-ink px-4 py-2 text-sm',
+};
+
+const BASE_CLASSES =
+  'nb-interactive nb-focus inline-flex min-h-[44px] cursor-pointer items-center justify-center font-semibold tracking-tight';
+
+interface BaseProps {
+  variant?: ButtonVariant;
+  className?: string;
+  children: ReactNode;
+}
+
+type ButtonAsButton = BaseProps &
+  ButtonHTMLAttributes<HTMLButtonElement> & {
+    href?: undefined;
+  };
+
+type ButtonAsLink = BaseProps &
+  AnchorHTMLAttributes<HTMLAnchorElement> & {
+    href: string;
+  };
+
+export type ButtonProps = ButtonAsButton | ButtonAsLink;
+
+export function Button({ variant = 'primary', className = '', children, ...rest }: ButtonProps) {
+  const classes = `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${className}`.trim();
+
+  if ('href' in rest && typeof rest.href === 'string') {
+    const { href, ...anchorProps } = rest;
+    return (
+      <a href={href} className={classes} {...anchorProps}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <button type="button" className={classes} {...rest}>
+      {children}
+    </button>
+  );
+}

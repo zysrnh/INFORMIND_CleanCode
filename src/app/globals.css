@@ -1,19 +1,38 @@
 @import 'tailwindcss';
 
 :root {
-  --bg-canvas: #faf8f3;
-  --bg-surface: #ffffff;
-  --bg-sand: #efece4;
-  --border-ink: #231b15;
-  --text-primary: #231b15;
-  --text-secondary: #5c534a;
-  --accent-orange: #d95d24;
-  --brand-pcb: #3d6b58;
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --ink: #1f1a17;
+  --muted: #6b625b;
+  --accent: #d95a24;
+  --accent-soft: #f6d9c8;
+  --success: #2f5d50;
+  --cream-top: #fdfbf7;
+  --cream-left: #ede6da;
+  --cream-right: #dcd2c2;
+  --radius: 8px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
@@ -23,25 +42,41 @@ code,
 }
 
 .nb-card {
-  border: 2px solid var(--border-ink);
-  background-color: var(--bg-surface);
-  box-shadow: 4px 4px 0 var(--border-ink);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
-.nb-btn {
-  border: 2px solid var(--border-ink);
-  box-shadow: 3px 3px 0 var(--border-ink);
+.nb-interactive {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
   transition:
     transform 120ms ease,
-    box-shadow 120ms ease;
+    box-shadow 120ms ease,
+    background-color 120ms ease;
 }
 
-.nb-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--border-ink);
+.nb-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
-.nb-btn:active {
+.nb-interactive:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--border-ink);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.nb-focus:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
