@@ -8,6 +8,17 @@
   --text-secondary: #4a525d;
   --brand-pcb: #0f6e56;
   --accent-copper: #c2410c;
+  --brand-pcb-strong: #085041;
+  --accent-focus: #185fa5;
+  --accent-focus-soft: #e6f1fb;
+  --status-success: #3b6d11;
+  --status-error: #a32d2d;
+  --status-warning: #854f0b;
+  --console-bg: #181b20;
+  --console-text: #f1efe8;
+  --console-muted: #b4b2a9;
+  --console-ok: #97c459;
+  --console-fail: #f09595;
 }
 
 body {

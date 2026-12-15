@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { SLOT_DEFINITIONS } from '@/constants/slots';
 
 export default function HomePage() {
@@ -14,6 +15,12 @@ export default function HomePage() {
           Fondasi proyek EduRig siap dikembangkan. Skema tipe perangkat keras, definisi slot
           mekanis, dan katalog komponen awal telah tersusun sesuai standar arsitektur Clean Code.
         </p>
+        <Link
+          href="/simulator"
+          className="mt-6 inline-flex min-h-11 items-center rounded-md bg-[var(--brand-pcb)] px-5 text-sm font-medium text-white hover:bg-[var(--brand-pcb-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-focus)]"
+        >
+          Mulai simulasi rakit PC
+        </Link>
       </header>
 
       <section className="mt-8 rounded-lg border border-[#D6D3C9] bg-white p-6">
