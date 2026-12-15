@@ -3,11 +3,16 @@
 :root {
   --bg-canvas: #f4f3ee;
   --bg-surface: #ffffff;
-  --border-hairline: #d6d3c9;
+  --border-ink: #181b20;
   --text-primary: #181b20;
   --text-secondary: #4a525d;
   --brand-pcb: #0f6e56;
+  --accent-amber: #d97706;
   --accent-copper: #c2410c;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -19,4 +24,28 @@ body {
 code,
 .font-mono {
   font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.nb-card {
+  border: 2px solid var(--border-ink);
+  background-color: var(--bg-surface);
+  box-shadow: 4px 4px 0 var(--border-ink);
+}
+
+.nb-btn {
+  border: 2px solid var(--border-ink);
+  box-shadow: 3px 3px 0 var(--border-ink);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.nb-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--border-ink);
+}
+
+.nb-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--border-ink);
 }
