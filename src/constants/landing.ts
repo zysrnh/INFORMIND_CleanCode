@@ -1,6 +1,8 @@
+export type SlideId = 'beranda' | 'about' | 'alur' | 'helper' | 'kontak';
+
 export interface NavItem {
+  id: SlideId;
   label: string;
-  href: string;
 }
 
 export interface FeatureItem {
@@ -31,11 +33,11 @@ export interface ContactChannel {
 export const LANDING_TAGLINE = 'Build with Logic, Test with Care, Master Hardware Anywhere.';
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Beranda', href: '#beranda' },
-  { label: 'Tentang', href: '#about' },
-  { label: 'Cara Kerja', href: '#alur' },
-  { label: 'Bantuan', href: '#helper' },
-  { label: 'Kontak', href: '#kontak' },
+  { id: 'beranda', label: 'Beranda' },
+  { id: 'about', label: 'Tentang' },
+  { id: 'alur', label: 'Cara Kerja' },
+  { id: 'helper', label: 'Bantuan' },
+  { id: 'kontak', label: 'Kontak' },
 ];
 
 export const HERO_METRICS: readonly { label: string; value: string }[] = [
@@ -50,28 +52,28 @@ export const LANDING_FEATURES: readonly FeatureItem[] = [
     title: 'Kanvas Isometric 2.5D',
     description:
       'Visualisasi papan motherboard dan komponen PC berlapis berbasis SVG yang ringan, tajam, dan responsif tanpa beban grafis 3D berat.',
-    accentClass: 'bg-[#0F6E56] text-white',
+    accentClass: 'bg-[#231B15] text-[#FAF8F3]',
   },
   {
     code: '02 · ENGINE',
     title: 'Cek Kompatibilitas & Daya',
     description:
       'Deteksi otomatis kecocokan soket CPU (AM4/AM5/LGA1700), tipe RAM (DDR4/DDR5), dan total TDP terhadap kapasitas watt PSU.',
-    accentClass: 'bg-[#D97706] text-[#181B20]',
+    accentClass: 'bg-[#D95D24] text-[#FAF8F3]',
   },
   {
     code: '03 · POST',
     title: 'Simulasi POST & Troubleshooting',
     description:
       'Uji menyalakan PC virtual tahap demi tahap lengkap dengan diagnosa kesalahan apabila ada kabel daya atau komponen yang belum tepat.',
-    accentClass: 'bg-[#C2410C] text-white',
+    accentClass: 'bg-[#3D6B58] text-[#FAF8F3]',
   },
   {
     code: '04 · MISI',
     title: 'Misi Belajar Terpandu',
     description:
       'Skenario rakitan nyata—mulai dari PC kantor, workstation editing 4K, hingga misi perbaikan PC gagal booting.',
-    accentClass: 'bg-[#181B20] text-white',
+    accentClass: 'bg-[#EFECE4] text-[#231B15]',
   },
 ];
 

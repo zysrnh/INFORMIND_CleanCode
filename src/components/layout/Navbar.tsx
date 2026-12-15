@@ -1,85 +1,117 @@
 'use client';
 
 import { useState } from 'react';
-import { NAV_ITEMS } from '@/constants/landing';
+import { NAV_ITEMS, type SlideId } from '@/constants/landing';
 
-export function Navbar() {
+interface NavbarProps {
+  activeSlide: SlideId;
+  onNavigate: (slide: SlideId) => void;
+}
+
+export function Navbar({ activeSlide, onNavigate }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  return (
-    <header className="sticky top-0 z-30 border-b-2 border-[#181B20] bg-[#F4F3EE]">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="#beranda" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center border-2 border-[#181B20] bg-[#0F6E56] font-mono text-sm font-bold text-white shadow-[2px_2px_0_#181B20]">
-            ER
-          </span>
-          <span className="text-lg font-bold tracking-tight text-[#181B20]">EduRig</span>
-        </a>
+  const handleSelect = (slide: SlideId): void => {
+    onNavigate(slide);
+    setIsOpen(false);
+  };
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-6 md:flex">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="text-sm font-semibold text-[#181B20] underline-offset-4 hover:text-[#0F6E56] hover:underline"
-            >
-              {item.label}
-            </a>
-          ))}
+  return (
+    <header className="shrink-0 border-b-2 border-[#231B15] bg-[#FAF8F3]">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 items-center px-4 py-3 sm:px-6 md:grid-cols-3">
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-5 md:flex">
+          {NAV_ITEMS.map((item) => {
+            const isActive = item.id === activeSlide;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  handleSelect(item.id);
+                }}
+                className={`cursor-pointer text-xs font-bold tracking-wide uppercase transition-colors ${
+                  isActive
+                    ? 'text-[#D95D24] underline decoration-2 underline-offset-4'
+                    : 'text-[#231B15] hover:text-[#D95D24]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <a
-            href="#preview-board"
-            className="nb-btn bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#181B20] uppercase"
+        <div className="flex items-center md:justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              handleSelect('beranda');
+            }}
+            className="flex cursor-pointer items-center gap-2"
           >
-            Preview 2.5D
-          </a>
-          <a
-            href="#alur"
-            className="nb-btn bg-[#0F6E56] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white uppercase"
-          >
-            Mulai Belajar
-          </a>
+            <span className="flex h-7 w-7 items-center justify-center border-2 border-[#231B15] bg-[#D95D24] font-mono text-xs font-bold text-[#FAF8F3] shadow-[2px_2px_0_#231B15]">
+              ER
+            </span>
+            <span className="text-lg font-bold tracking-tight text-[#231B15]">edurig</span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setIsOpen((prev) => !prev);
-          }}
-          aria-expanded={isOpen}
-          aria-label="Buka menu navigasi"
-          className="nb-btn bg-[#FFFFFF] px-3 py-1.5 font-mono text-xs font-bold text-[#181B20] uppercase md:hidden"
-        >
-          {isOpen ? 'Tutup' : 'Menu'}
-        </button>
+        <div className="hidden items-center justify-end gap-2.5 md:flex">
+          <button
+            type="button"
+            onClick={() => {
+              handleSelect('helper');
+            }}
+            className="nb-btn cursor-pointer bg-[#EFECE4] px-3 py-1.5 text-xs font-bold tracking-wide text-[#231B15] uppercase"
+          >
+            Glosarium
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              handleSelect('alur');
+            }}
+            className="nb-btn cursor-pointer bg-[#231B15] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#FAF8F3] uppercase"
+          >
+            Mulai Belajar
+          </button>
+        </div>
+
+        <div className="flex justify-end md:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setIsOpen((prev) => !prev);
+            }}
+            aria-expanded={isOpen}
+            aria-label="Buka menu navigasi"
+            className="nb-btn bg-[#FFFFFF] px-3 py-1.5 font-mono text-xs font-bold text-[#231B15] uppercase"
+          >
+            {isOpen ? 'Tutup' : 'Menu'}
+          </button>
+        </div>
       </div>
 
       {isOpen && (
-        <div className="border-t-2 border-[#181B20] bg-[#FFFFFF] px-4 py-4 md:hidden">
-          <nav aria-label="Navigasi seluler" className="flex flex-col gap-3">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => {
-                  setIsOpen(false);
-                }}
-                className="border-b border-[#D6D3C9] pb-2 text-sm font-semibold text-[#181B20]"
-              >
-                {item.label}
-              </a>
-            ))}
-            <a
-              href="#preview-board"
-              onClick={() => {
-                setIsOpen(false);
-              }}
-              className="nb-btn mt-1 bg-[#0F6E56] px-4 py-2 text-center text-xs font-bold tracking-wide text-white uppercase"
-            >
-              Coba Preview 2.5D
-            </a>
+        <div className="border-t-2 border-[#231B15] bg-[#FFFFFF] px-4 py-3 md:hidden">
+          <nav aria-label="Navigasi seluler" className="flex flex-wrap gap-2">
+            {NAV_ITEMS.map((item) => {
+              const isActive = item.id === activeSlide;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    handleSelect(item.id);
+                  }}
+                  className={`border-2 border-[#231B15] px-3 py-1.5 text-xs font-bold uppercase ${
+                    isActive ? 'bg-[#231B15] text-[#FAF8F3]' : 'bg-[#FAF8F3] text-[#231B15]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
         </div>
       )}

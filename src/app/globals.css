@@ -1,18 +1,14 @@
 @import 'tailwindcss';
 
 :root {
-  --bg-canvas: #f4f3ee;
+  --bg-canvas: #faf8f3;
   --bg-surface: #ffffff;
-  --border-ink: #181b20;
-  --text-primary: #181b20;
-  --text-secondary: #4a525d;
-  --brand-pcb: #0f6e56;
-  --accent-amber: #d97706;
-  --accent-copper: #c2410c;
-}
-
-html {
-  scroll-behavior: smooth;
+  --bg-sand: #efece4;
+  --border-ink: #231b15;
+  --text-primary: #231b15;
+  --text-secondary: #5c534a;
+  --accent-orange: #d95d24;
+  --brand-pcb: #3d6b58;
 }
 
 body {
