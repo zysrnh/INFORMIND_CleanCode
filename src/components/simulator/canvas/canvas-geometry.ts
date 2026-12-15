@@ -7,9 +7,8 @@ import {
   TARGET_LIFT_Z,
 } from '@/constants/canvas';
 import type { PowerConnectorDefinition, SlotDefinition } from '@/constants/slots';
-import { getBoxFaces, projectPoint, toPathData } from '@/lib/isometric';
+import { DEGREES_TO_RADIANS, getBoxFaces, projectPoint, toPathData } from '@/lib/board-projection';
 import type { BoardPoint, IsoBoxSpec, LatchSpec } from '@/types/canvas';
-import { DEGREES_TO_RADIANS } from '@/lib/isometric';
 
 export type FlatArea = Pick<IsoBoxSpec, 'x' | 'y' | 'width' | 'depth' | 'z'>;
 

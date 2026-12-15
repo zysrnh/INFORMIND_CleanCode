@@ -1,6 +1,6 @@
 import { motion, useTransform } from 'framer-motion';
 import { useAnimatedNumber } from '@/hooks/useAnimatedNumber';
-import { projectPoint, rotatePoint, toPathData, toPointList } from '@/lib/isometric';
+import { projectPoint, rotatePoint, toPathData, toPointList } from '@/lib/board-projection';
 import type { IsoMarkerSpec } from '@/types/canvas';
 
 interface IsoMarkerProps {

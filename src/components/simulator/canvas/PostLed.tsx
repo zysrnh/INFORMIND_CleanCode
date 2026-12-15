@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { FADE_IN_TRANSITION, PULSE_TRANSITION } from '@/constants/animation';
 import { POST_LED, POST_LED_COLORS, PULSE_OPACITY_KEYFRAMES } from '@/constants/canvas';
-import { projectPoint } from '@/lib/isometric';
+import { projectPoint } from '@/lib/board-projection';
 
 export type PostStatus = 'idle' | 'running' | 'passed' | 'failed';
 

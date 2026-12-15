@@ -1,64 +1,78 @@
-import { ISO_PROJECTION } from '@/constants/canvas';
-import type { BoardPoint, IsoBoxSpec, ScreenPoint } from '@/types/canvas';
-
-export const DEGREES_TO_RADIANS = Math.PI / 180;
-
-export function projectPoint(point: BoardPoint, z: number): ScreenPoint {
-  const [x, y] = point;
-  const { scaleX, scaleY, originX, originY } = ISO_PROJECTION;
-  return [scaleX * (x - y) + originX, scaleY * (x + y) + originY - z];
+export interface IsoPoint {
+  x: number;
+  y: number;
 }
 
-const formatPoint = ([x, y]: ScreenPoint): string => `${x.toFixed(1)},${y.toFixed(1)}`;
-
-/** Value for an SVG `points` attribute. */
-export function toPointList(points: readonly ScreenPoint[]): string {
-  return points.map(formatPoint).join(' ');
+export interface IsoBoxSpec {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  d: number;
+  h: number;
+  color: string;
 }
 
-/** Closed SVG path, usable as an animatable `d` value. */
-export function toPathData(points: readonly ScreenPoint[]): string {
-  return `M${points.map(formatPoint).join(' L')} Z`;
-}
-
-export function rotatePoint(point: BoardPoint, center: BoardPoint, deg: number): BoardPoint {
-  const angle = deg * DEGREES_TO_RADIANS;
-  const dx = point[0] - center[0];
-  const dy = point[1] - center[1];
-  return [
-    center[0] + dx * Math.cos(angle) - dy * Math.sin(angle),
-    center[1] + dx * Math.sin(angle) + dy * Math.cos(angle),
-  ];
-}
-
-export interface BoxFaces {
+export interface ProjectedFaces {
   top: string;
   left: string;
   right: string;
+  topFill: string;
+  leftFill: string;
+  rightFill: string;
 }
 
-/** Faces at max-y (left) and max-x (right) are the ones facing the viewer. */
-export function getBoxFaces({ x, y, width, depth, z, height }: IsoBoxSpec): BoxFaces {
-  const topZ = z + height;
-  const corner = (cx: number, cy: number, cz: number) => projectPoint([cx, cy], cz);
+const TILE_W = 42;
+const TILE_H = 21;
+const UNIT_Z = 20;
+const ORIGIN_X = 210;
+const ORIGIN_Y = 95;
+
+export function projectIso(x: number, y: number, z: number): IsoPoint {
   return {
-    top: toPointList([
-      corner(x, y, topZ),
-      corner(x + width, y, topZ),
-      corner(x + width, y + depth, topZ),
-      corner(x, y + depth, topZ),
-    ]),
-    left: toPointList([
-      corner(x, y + depth, z),
-      corner(x + width, y + depth, z),
-      corner(x + width, y + depth, topZ),
-      corner(x, y + depth, topZ),
-    ]),
-    right: toPointList([
-      corner(x + width, y, z),
-      corner(x + width, y + depth, z),
-      corner(x + width, y + depth, topZ),
-      corner(x + width, y, topZ),
-    ]),
+    x: ORIGIN_X + (x - y) * (TILE_W / 2),
+    y: ORIGIN_Y + (x + y) * (TILE_H / 2) - z * UNIT_Z,
+  };
+}
+
+function toPolygonPoints(points: readonly IsoPoint[]): string {
+  return points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+}
+
+function shadeHex(hex: string, factor: number): string {
+  const num = parseInt(hex.slice(1), 16);
+  const channel = (shift: number): number =>
+    Math.min(255, Math.round(((num >> shift) & 255) * factor));
+  return `rgb(${String(channel(16))}, ${String(channel(8))}, ${String(channel(0))})`;
+}
+
+export function buildIsoBoxFaces(box: IsoBoxSpec): ProjectedFaces {
+  const { x, y, z, w, d, h, color } = box;
+  const top = [
+    projectIso(x, y, z + h),
+    projectIso(x + w, y, z + h),
+    projectIso(x + w, y + d, z + h),
+    projectIso(x, y + d, z + h),
+  ];
+  const left = [
+    projectIso(x, y + d, z + h),
+    projectIso(x + w, y + d, z + h),
+    projectIso(x + w, y + d, z),
+    projectIso(x, y + d, z),
+  ];
+  const right = [
+    projectIso(x + w, y, z + h),
+    projectIso(x + w, y + d, z + h),
+    projectIso(x + w, y + d, z),
+    projectIso(x + w, y, z),
+  ];
+
+  return {
+    top: toPolygonPoints(top),
+    left: toPolygonPoints(left),
+    right: toPolygonPoints(right),
+    topFill: color,
+    leftFill: shadeHex(color, 0.8),
+    rightFill: shadeHex(color, 0.62),
   };
 }

@@ -8,7 +8,7 @@ import {
   TARGET_STROKE_WIDTH,
 } from '@/constants/canvas';
 import type { SlotDefinition } from '@/constants/slots';
-import { projectPoint } from '@/lib/isometric';
+import { projectPoint } from '@/lib/board-projection';
 import { getFlatAreaPoints, getSlotArea } from './canvas-geometry';
 import { IsoBox } from './IsoBox';
 
