@@ -1,0 +1,31 @@
+Praktikum 11 • Informatika
+Panduan dan prompt untuk Google NotebookLM
+
+Buat satu notebook di https://notebooklm.google.com dan unggah kedua berkas di folder “Sumber NotebookLM”. Centang keduanya. Simpan panduan ini di luar notebook agar jawaban hanya mengacu pada dua sumber dari modul.
+
+1. Ekstraksi fakta
+
+Salin paragraf di bawah ini ke kolom chat, lalu simpan tangkapan layar jawabannya. Usahakan panel Sources dan kedua tanda centangnya terlihat.
+
+Gunakan hanya TechSpec_Auth_Service_v1 sebagai Sumber 1. Rangkum empat ketentuan utama dalam daftar bernomor, masing-masing satu untuk SEC-01, SEC-02, SEC-03, dan SEC-04. Pertahankan angka serta parameter teknis yang tertulis. Untuk setiap poin, cantumkan kode bagian dan sitasi NotebookLM yang bisa diklik. Jangan menambahkan informasi dari luar Sumber 1.
+
+2. Analisis kesenjangan
+
+Kirim paragraf berikut sebagai pesan baru di notebook yang sama. Simpan seluruh tabel beserta angka sitasinya. Ambil beberapa tangkapan layar jika tabel terlalu panjang.
+
+Bertindaklah sebagai Security Architect. Bandingkan seluruh ketentuan SEC-01 sampai SEC-04 dalam TechSpec_Auth_Service_v1 (Sumber 1) dengan ringkasan Standar_Keamanan_OWASP_ASVS (Sumber 2). Gunakan hanya kedua dokumen tersebut. Identifikasi setiap ketidaksesuaian dan tampilkan tabel dengan empat kolom berjudul “Spesifikasi di Sumber 1”, “Aturan terkait di Sumber 2”, “Analisis pelanggaran dan risiko”, serta “Rekomendasi perbaikan konkret”. Cantumkan kode SEC dan bagian ASVS sesuai dokumen. Beri sitasi NotebookLM yang bisa diklik untuk masing-masing sumber di setiap baris. Bedakan isi dokumen dari rekomendasimu. Jika ada informasi yang tidak ditemukan, nyatakan dengan jelas.
+
+3. Ringkasan dan pemeriksaan sitasi
+
+Di panel Studio, buat Study Guide atau Briefing Doc dari kedua sumber. Buka hasilnya dan ambil tangkapan layar yang memperlihatkan isinya.
+
+Kembali ke tabel di chat. Klik minimal tiga nomor sitasi yang berbeda. Catat nomor yang muncul, klaim yang diperiksa, kode bagian dan teks yang disorot, lalu nilai apakah bukti itu mendukung klaim. Jika salah, tulis rujukan atau kesimpulan yang tepat. Nomor sitasi di layar berbeda fungsinya dari kode bagian seperti SEC-03.
+
+Contoh cara memeriksa bukti
+Jika tabel menyatakan bahwa JWT dikirim lewat URL, cek apakah sorotan di Sumber 1 menunjukkan cara pengiriman tersebut. Untuk menilai rekomendasi perbaikannya, periksa juga bagian “Transmisi Token Aman” di Sumber 2. Gunakan nomor sitasi yang benar-benar muncul pada jawabanmu.
+
+4. Laporan
+
+Ganti teks petunjuk dalam kurung siku di templat Word dengan identitas, tangkapan layar, dan hasil pemeriksaanmu. Tulis evaluasi dalam 1–2 paragraf dan jelaskan satu perbaikan teknis dengan kata-katamu sendiri. Untuk SEC-03, kamu bisa menunjukkan cara mengirim permintaan profil memakai header Authorization dengan token contoh. Hindari mencantumkan token asli.
+
+Periksa keterbacaan tabel dan sitasi, lalu ekspor laporan sebagai satu PDF atau kumpulkan dalam format Google Docs sebelum pertemuan berikutnya.

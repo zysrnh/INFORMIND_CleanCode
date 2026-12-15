@@ -1,4 +1,4 @@
-import { getBoxFaces } from '@/lib/isometric';
+import { getBoxFaces } from '@/lib/board-projection';
 import type { IsoBoxSpec } from '@/types/canvas';
 
 interface IsoBoxProps {

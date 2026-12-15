@@ -1,20 +1,23 @@
 @import 'tailwindcss';
 
 :root {
-  --bg-canvas: #f4f3ee;
+  --bg-canvas: #faf8f3;
   --bg-surface: #ffffff;
-  --border-hairline: #d6d3c9;
-  --text-primary: #181b20;
-  --text-secondary: #4a525d;
-  --brand-pcb: #0f6e56;
-  --accent-copper: #c2410c;
-  --brand-pcb-strong: #085041;
+  --bg-sand: #efece4;
+  --border-ink: #231b15;
+  --text-primary: #231b15;
+  --text-secondary: #5c534a;
+  --accent-orange: #d95d24;
+  --brand-pcb: #3d6b58;
+  /* Simulator tokens, tuned to the warm landing palette. */
+  --border-hairline: #ddd6c8;
+  --brand-pcb-strong: #2a4c3e;
   --accent-focus: #185fa5;
   --accent-focus-soft: #e6f1fb;
   --status-success: #3b6d11;
   --status-error: #a32d2d;
   --status-warning: #854f0b;
-  --console-bg: #181b20;
+  --console-bg: #231b15;
   --console-text: #f1efe8;
   --console-muted: #b4b2a9;
   --console-ok: #97c459;
@@ -30,4 +33,28 @@ body {
 code,
 .font-mono {
   font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.nb-card {
+  border: 2px solid var(--border-ink);
+  background-color: var(--bg-surface);
+  box-shadow: 4px 4px 0 var(--border-ink);
+}
+
+.nb-btn {
+  border: 2px solid var(--border-ink);
+  box-shadow: 3px 3px 0 var(--border-ink);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.nb-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--border-ink);
+}
+
+.nb-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--border-ink);
 }
