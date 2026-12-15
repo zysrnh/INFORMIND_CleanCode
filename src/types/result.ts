@@ -30,10 +30,13 @@ export interface CompatibilityIssue {
   remediation: string;
 }
 
+export type PostStepId =
+  'power_rails' | 'cpu_socket' | 'dram_training' | 'pcie_bus' | 'storage_boot';
+
 export type PostStepStatus = 'pending' | 'running' | 'passed' | 'failed';
 
 export interface PostStepResult {
-  id: string;
+  id: PostStepId;
   label: string;
   status: PostStepStatus;
   detail: string;
