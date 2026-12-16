@@ -12,6 +12,28 @@
   --cream-left: #ede6da;
   --cream-right: #dcd2c2;
   --radius: 8px;
+
+  /* Simulator tokens, aligned with the warm cream palette. */
+  --bg-canvas: #faf8f3;
+  --bg-surface: #ffffff;
+  --bg-sand: #efece4;
+  --border-ink: #1f1a17;
+  --border-hairline: #ddd6c8;
+  --text-primary: #1f1a17;
+  --text-secondary: #6b625b;
+  --accent-orange: #d95a24;
+  --brand-pcb: #2f5d50;
+  --brand-pcb-strong: #23473d;
+  --accent-focus: #d95a24;
+  --accent-focus-soft: #f6d9c8;
+  --status-success: #2f5d50;
+  --status-error: #a32d2d;
+  --status-warning: #854f0b;
+  --console-bg: #1f1a17;
+  --console-text: #f1efe8;
+  --console-muted: #b4b2a9;
+  --console-ok: #97c459;
+  --console-fail: #f09595;
 }
 
 @theme inline {

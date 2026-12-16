@@ -30,20 +30,14 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button
-              variant="primary"
-              className="w-full sm:w-auto"
-              onClick={() => {
-                onNavigate('alur');
-              }}
-            >
+            <Button variant="primary" href="/simulator" className="w-full sm:w-auto">
               {HERO_COPY.primaryCta}
             </Button>
             <Button
               variant="secondary"
               className="w-full sm:w-auto"
               onClick={() => {
-                onNavigate('about');
+                onNavigate('alur');
               }}
             >
               {HERO_COPY.secondaryCta}

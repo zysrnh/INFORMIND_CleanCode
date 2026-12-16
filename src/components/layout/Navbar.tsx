@@ -90,12 +90,7 @@ export function Navbar({ activeId, onNavigate }: NavbarProps) {
           >
             {NAVBAR_COPY.glossaryCta}
           </Button>
-          <Button
-            variant="compactPrimary"
-            onClick={() => {
-              handleSelect('alur');
-            }}
-          >
+          <Button variant="compactPrimary" href="/simulator">
             {NAVBAR_COPY.startCta}
           </Button>
         </div>
@@ -131,9 +126,10 @@ export function Navbar({ activeId, onNavigate }: NavbarProps) {
             </Button>
             <Button
               variant="primary"
+              href="/simulator"
               className="w-full"
               onClick={() => {
-                handleSelect('alur');
+                setIsDrawerOpen(false);
               }}
             >
               {NAVBAR_COPY.startCta}
