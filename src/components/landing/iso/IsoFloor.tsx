@@ -29,8 +29,8 @@ export function IsoFloor({ activeCategory }: IsoFloorProps) {
         strokeDasharray="4 4"
         opacity={0.55}
       />
-      <IsoBox geometry={FLOOR_GEOMETRY} tone="soft" strokeWidth={1.3} />
-      <polygon points={activeShadow} fill={ISO_COLORS.ink} opacity={0.14} />
+      <IsoBox geometry={FLOOR_GEOMETRY} tone="cream" strokeWidth={1.6} />
+      <polygon points={activeShadow} fill={ISO_COLORS.ink} opacity={0.18} />
     </g>
   );
 }
