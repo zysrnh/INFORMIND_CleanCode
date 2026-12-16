@@ -22,7 +22,7 @@ export function GpuModel({ isHighlighted }: GpuModelProps) {
       <IsoBox
         position={{ x: 0.8, y: 4.85, z: 0.52 }}
         size={{ w: 5.7, d: 1.5, h: 0.88 }}
-        tone="tan"
+        tone="cobalt"
         highlighted={isHighlighted}
       />
 
@@ -44,7 +44,7 @@ export function GpuModel({ isHighlighted }: GpuModelProps) {
         )}
         fill={THEME_COLORS.orange}
         stroke={THEME_COLORS.ink}
-        strokeWidth={1.1}
+        strokeWidth={1.2}
       />
 
       {/* Dual Spinning Fans */}
@@ -54,7 +54,7 @@ export function GpuModel({ isHighlighted }: GpuModelProps) {
           <g key={fx}>
             <polygon
               points={isoCircle(fx, fanY, topZ, 0.58, 20)}
-              fill={THEME_COLORS.tanTint}
+              fill={THEME_COLORS.yellow}
               stroke={THEME_COLORS.ink}
               strokeWidth={ISO_STROKE.thin}
             />
@@ -81,7 +81,7 @@ export function GpuModel({ isHighlighted }: GpuModelProps) {
                     x2={tip.x}
                     y2={tip.y}
                     stroke={THEME_COLORS.ink}
-                    strokeWidth={1.6}
+                    strokeWidth={1.8}
                   />
                 );
               })}

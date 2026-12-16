@@ -1,41 +1,58 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5
+ * genre: playful-brutal · theme: custom (Pop-Tech Flat STEM)
+ * paper: #FAF7F0 · ink: #141210 · accents: #4B8BFF #FFE14D #FF6B2B #2EE09A #C7A6FF
+ */
 @import 'tailwindcss';
 
 :root {
-  --bg: #f9f7f2;
-  --paper: #f9f7f2;
-  --grid-line: #ede9e0;
+  --bg: #faf7f0;
+  --paper: #faf7f0;
+  --grid-line: #d6e4ff;
   --surface: #ffffff;
-  --ink: #1f1a17;
-  --muted: #6b625b;
-  --accent: #e0875b;
-  --accent-soft: #f5dccb;
-  --success: #5e9c85;
-  --cream-top: #fdfbf7;
-  --cream-left: #ede6da;
-  --cream-right: #dcd2c2;
-  --radius: 8px;
+  --ink: #141210;
+  --muted: #524b45;
+  --accent: #ff6b2b;
+  --accent-soft: #ffe2d4;
+  --success: #2ee09a;
 
-  /* Simulator tokens, aligned with the warm cream palette. */
-  --bg-canvas: #faf8f3;
+  /* Pop-tech flat neo-brutalist accents (solid, zero gradients). */
+  --pop-blue: #4b8bff;
+  --pop-blue-soft: #dbe8ff;
+  --pop-yellow: #ffe14d;
+  --pop-yellow-soft: #fff4b8;
+  --pop-orange: #ff6b2b;
+  --pop-orange-soft: #ffe2d4;
+  --pop-mint: #2ee09a;
+  --pop-mint-soft: #cff9e6;
+  --pop-lilac: #c7a6ff;
+  --pop-lilac-soft: #eee4ff;
+
+  --cream-top: #ffffff;
+  --cream-left: #ebe4d5;
+  --cream-right: #d8ceba;
+  --radius: 6px;
+
+  /* Simulator tokens, aligned with the crisp warm-paper & ink palette. */
+  --bg-canvas: #faf7f0;
   --bg-surface: #ffffff;
-  --bg-sand: #efece4;
-  --border-ink: #1f1a17;
-  --border-hairline: #ddd6c8;
-  --text-primary: #1f1a17;
-  --text-secondary: #6b625b;
-  --accent-orange: #d95a24;
-  --brand-pcb: #2f5d50;
-  --brand-pcb-strong: #23473d;
-  --accent-focus: #d95a24;
-  --accent-focus-soft: #f6d9c8;
-  --status-success: #2f5d50;
-  --status-error: #a32d2d;
-  --status-warning: #854f0b;
-  --console-bg: #1f1a17;
-  --console-text: #f1efe8;
-  --console-muted: #b4b2a9;
-  --console-ok: #97c459;
-  --console-fail: #f09595;
+  --bg-sand: #efeae0;
+  --border-ink: #141210;
+  --border-hairline: #d6cfc2;
+  --text-primary: #141210;
+  --text-secondary: #524b45;
+  --accent-orange: #ff6b2b;
+  --brand-pcb: #1d6b56;
+  --brand-pcb-strong: #154f3f;
+  --accent-focus: #ff6b2b;
+  --accent-focus-soft: #ffe2d4;
+  --status-success: #1d6b56;
+  --status-error: #c92a2a;
+  --status-warning: #9c5a00;
+  --console-bg: #141210;
+  --console-text: #f5f2eb;
+  --console-muted: #b5afa6;
+  --console-ok: #7ce695;
+  --console-fail: #ff8c8c;
 }
 
 @theme inline {
@@ -46,18 +63,30 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
+  --color-pop-blue: var(--pop-blue);
+  --color-pop-blue-soft: var(--pop-blue-soft);
+  --color-pop-yellow: var(--pop-yellow);
+  --color-pop-yellow-soft: var(--pop-yellow-soft);
+  --color-pop-orange: var(--pop-orange);
+  --color-pop-orange-soft: var(--pop-orange-soft);
+  --color-pop-mint: var(--pop-mint);
+  --color-pop-mint-soft: var(--pop-mint-soft);
+  --color-pop-lilac: var(--pop-lilac);
+  --color-pop-lilac-soft: var(--pop-lilac-soft);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: clip;
 }
 
 code,
@@ -72,6 +101,19 @@ code,
   box-shadow: 4px 4px 0 var(--ink);
 }
 
+.nb-card-lg {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.nb-pill {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
 .nb-interactive {
   border: 2px solid var(--ink);
   border-radius: var(--radius);
@@ -79,7 +121,8 @@ code,
   transition:
     transform 120ms ease,
     box-shadow 120ms ease,
-    background-color 120ms ease;
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .nb-interactive:hover {
@@ -93,8 +136,20 @@ code,
 }
 
 .nb-focus:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--pop-blue);
   outline-offset: 2px;
+}
+
+.bg-blueprint-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(var(--ink) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 .no-scrollbar {

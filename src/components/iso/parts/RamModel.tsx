@@ -25,14 +25,14 @@ export function RamModel({ isHighlighted }: RamModelProps) {
             <IsoBox
               position={{ x: sx, y: 0.92, z: 0.52 }}
               size={{ w: 0.24, d: 3.2, h: 1.25 }}
-              tone="teal"
+              tone="lilac"
               highlighted={isHighlighted}
             />
             <polygon
               points={goldPins}
               fill={THEME_COLORS.gold}
               stroke={THEME_COLORS.ink}
-              strokeWidth={0.9}
+              strokeWidth={1}
             />
             {CHIP_YS.map((cy) => (
               <polygon

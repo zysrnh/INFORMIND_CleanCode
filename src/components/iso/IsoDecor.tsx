@@ -63,24 +63,24 @@ const STAIR_STEPS: readonly number[] = [0, 1, 2];
 
 export function IsoDecor() {
   return (
-    <g className="hidden md:inline">
+    <g className="hidden sm:inline">
       {STAIR_STEPS.map((step) => (
         <IsoBox
           key={step}
           position={{ x: -3.2 + step * 0.55, y: 4.9, z: -0.4 + step * 0.2 }}
           size={{ w: 0.55, d: 1.5, h: 0.2 + step * 0.12 }}
-          tone={step === 2 ? 'tan' : 'paper'}
+          tone={step === 2 ? 'orange' : step === 1 ? 'yellow' : 'cobalt'}
           strokeWidth={ISO_STROKE.thin}
         />
       ))}
 
-      <IsoPyramid pos={{ x: -3.9, y: 1.2, z: 0.35 }} base={0.85} height={1.45} tone="orange" />
-      <IsoPyramid pos={{ x: 11.4, y: -0.8, z: 0.35 }} base={0.85} height={1.5} tone="teal" />
-      <IsoPyramid pos={{ x: 9.8, y: 6.4, z: -0.1 }} base={0.7} height={1.15} tone="tan" />
+      <IsoPyramid pos={{ x: -3.9, y: 1.2, z: 0.35 }} base={0.9} height={1.55} tone="orange" />
+      <IsoPyramid pos={{ x: 11.4, y: -0.8, z: 0.35 }} base={0.9} height={1.6} tone="mint" />
+      <IsoPyramid pos={{ x: 9.8, y: 6.4, z: -0.1 }} base={0.75} height={1.25} tone="cobalt" />
 
-      <IsoSphere pos={{ x: -2.4, y: 3.1, z: 0.75 }} radius={9} color={THEME_COLORS.orangeTint} />
-      <IsoSphere pos={{ x: 10.6, y: 0.8, z: 0.75 }} radius={8} color={THEME_COLORS.tealTint} />
-      <IsoSphere pos={{ x: -1.1, y: 7.4, z: 0.25 }} radius={7} color={THEME_COLORS.tanTint} />
+      <IsoSphere pos={{ x: -2.4, y: 3.1, z: 0.75 }} radius={10} color={THEME_COLORS.cobalt} />
+      <IsoSphere pos={{ x: 10.6, y: 0.8, z: 0.75 }} radius={9} color={THEME_COLORS.orange} />
+      <IsoSphere pos={{ x: -1.1, y: 7.4, z: 0.25 }} radius={8} color={THEME_COLORS.mint} />
     </g>
   );
 }
