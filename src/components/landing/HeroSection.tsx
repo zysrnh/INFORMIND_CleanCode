@@ -17,19 +17,60 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
   return (
     <section
       id="beranda"
-      className="landing-section border-b-2 border-ink bg-bg py-12 sm:py-16 lg:border-b-0 lg:py-10"
+      className="landing-section border-b-2 border-ink bg-bg py-8 sm:py-10 lg:border-b-0 lg:py-6"
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-        <div className="order-2 lg:order-1 lg:col-span-5">
-          <h1 className="text-[clamp(2.5rem,5vw,4rem)] leading-[1.05] font-bold tracking-tight text-ink">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 sm:px-6 lg:px-8">
+        <div
+          role="tablist"
+          aria-label="Pilih komponen PC"
+          className="no-scrollbar flex max-w-full snap-x flex-nowrap gap-2 overflow-x-auto pb-1 sm:justify-center"
+        >
+          {SLOT_DEFINITIONS.map((slot, index) => (
+            <SlotTab
+              key={slot.category}
+              stepNumber={slot.stepOrder}
+              label={SLOT_SHORT_LABELS[slot.category] ?? slot.label}
+              isActive={slot.category === activeCategory}
+              onSelect={() => {
+                selectCategory(slot.category);
+              }}
+              onKeyDown={(event) => {
+                handleTabKeyDown(event, index);
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="relative mt-4 flex w-full items-center justify-center sm:mt-2">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
+          >
+            <span className="text-[clamp(4.5rem,18vw,14.5rem)] leading-none font-bold tracking-[-0.06em] text-ink">
+              {HERO_COPY.backdropBrand}
+            </span>
+          </div>
+
+          <div className="relative z-10 w-full max-w-[540px] lg:max-w-[560px]">
+            <HeroIllustration activeCategory={activeCategory} onSelectCategory={selectCategory} />
+          </div>
+        </div>
+
+        <div className="mt-2 flex max-w-2xl flex-col items-center text-center">
+          <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
             {HERO_COPY.title}
           </h1>
 
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
-            {HERO_COPY.description}
-          </p>
+          {activeSlot && (
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              <span className="font-mono font-semibold text-ink">
+                0{String(activeSlot.stepOrder)}
+              </span>{' '}
+              — {activeSlot.instruction}
+            </p>
+          )}
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-5 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
             <Button variant="primary" href="/simulator" className="w-full sm:w-auto">
               {HERO_COPY.primaryCta}
             </Button>
@@ -43,40 +84,6 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               {HERO_COPY.secondaryCta}
             </Button>
           </div>
-        </div>
-
-        <div className="order-1 lg:order-2 lg:col-span-7">
-          <HeroIllustration activeCategory={activeCategory} onSelectCategory={selectCategory} />
-
-          <div
-            role="tablist"
-            aria-label="Pilih komponen PC"
-            className="no-scrollbar mt-4 flex snap-x flex-nowrap gap-2 overflow-x-auto pb-1 lg:justify-center"
-          >
-            {SLOT_DEFINITIONS.map((slot, index) => (
-              <SlotTab
-                key={slot.category}
-                stepNumber={slot.stepOrder}
-                label={SLOT_SHORT_LABELS[slot.category] ?? slot.label}
-                isActive={slot.category === activeCategory}
-                onSelect={() => {
-                  selectCategory(slot.category);
-                }}
-                onKeyDown={(event) => {
-                  handleTabKeyDown(event, index);
-                }}
-              />
-            ))}
-          </div>
-
-          {activeSlot && (
-            <p className="mt-3 text-sm leading-relaxed text-muted lg:text-center">
-              <span className="font-mono font-semibold text-ink">
-                0{String(activeSlot.stepOrder)}
-              </span>{' '}
-              — {activeSlot.instruction}
-            </p>
-          )}
         </div>
       </div>
     </section>

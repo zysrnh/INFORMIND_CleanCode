@@ -36,6 +36,7 @@ export interface ContactChannel {
 }
 
 export const HERO_COPY = {
+  backdropBrand: 'EDURIG',
   title: 'Rakit PC Secara Visual, Tanpa Takut Komponen Rusak.',
   description:
     'Validasi soket, daya PSU, dan simulasi POST secara interaktif untuk pelajar SMK dan mahasiswa IT.',
