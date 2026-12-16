@@ -63,15 +63,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'kontak', label: 'Kontak', href: '#kontak' },
 ];
 
-export const SLOT_SHORT_LABELS: Readonly<Record<string, string>> = {
-  motherboard: 'Motherboard',
-  cpu: 'CPU',
-  ram: 'RAM',
-  storage: 'Storage',
-  gpu: 'GPU',
-  psu: 'PSU',
-};
-
 export const LANDING_FEATURES: readonly FeatureItem[] = [
   {
     code: '01',
