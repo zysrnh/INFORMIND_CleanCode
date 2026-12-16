@@ -38,16 +38,6 @@ export interface ContactChannel {
   note: string;
 }
 
-export interface HeroCardSpec {
-  category: HardwareCategory;
-  code: string;
-  label: string;
-  spec: string;
-  rotateClass: string;
-  outerBgClass: string;
-  innerBgClass: string;
-}
-
 export const HERO_COPY = {
   title: 'Mau rakit PC apa?',
   subPrefix: 'Rakit PC',
@@ -58,47 +48,8 @@ export const HERO_COPY = {
   secondaryCta: 'Lihat Cara Kerja',
   illustrationTitle: 'Ilustrasi Isometrik 2.5D Komponen PC EduRig',
   illustrationAriaLabel:
-    'Diagram isometrik 6 komponen komputer interaktif: Motherboard, CPU, RAM, Storage, GPU, dan PSU',
+    'Diagram isometrik diorama perakitan PC interaktif: Motherboard, CPU, RAM, GPU, PSU, SSD NVMe, dan CPU Cooler',
 } as const;
-
-export const HERO_CARDS: readonly HeroCardSpec[] = [
-  {
-    category: 'cpu',
-    code: '01',
-    label: 'CPU',
-    spec: 'AM5 · LGA1700',
-    rotateClass: '-rotate-6 translate-y-2',
-    outerBgClass: 'bg-[#F6D9C8]',
-    innerBgClass: 'bg-[#E38B5F]',
-  },
-  {
-    category: 'ram',
-    code: '02',
-    label: 'RAM',
-    spec: 'DDR4 · DDR5',
-    rotateClass: '-rotate-2 -translate-y-1',
-    outerBgClass: 'bg-[#D7EBE3]',
-    innerBgClass: 'bg-[#5E9A84]',
-  },
-  {
-    category: 'gpu',
-    code: '03',
-    label: 'GPU',
-    spec: 'PCIe x16',
-    rotateClass: 'rotate-3 -translate-y-1',
-    outerBgClass: 'bg-[#EFE6D5]',
-    innerBgClass: 'bg-[#D4B98C]',
-  },
-  {
-    category: 'psu',
-    code: '04',
-    label: 'PSU',
-    spec: '80+ Gold',
-    rotateClass: 'rotate-6 translate-y-2',
-    outerBgClass: 'bg-[#F4DFD0]',
-    innerBgClass: 'bg-[#D95A24]/65',
-  },
-];
 
 export const NAVBAR_COPY = {
   brand: 'edurig',
