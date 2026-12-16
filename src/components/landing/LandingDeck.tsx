@@ -2,12 +2,12 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type WheelEvent } from 'react';
+import { HeroSection } from '@/components/hero/HeroSection';
 import { Navbar } from '@/components/layout/Navbar';
 import { NAV_ITEMS, type SectionId } from '@/constants/landing';
 import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
 import { HelperSection } from './HelperSection';
-import { HeroSection } from './HeroSection';
 import { WorkflowSection } from './WorkflowSection';
 
 const DESKTOP_BREAKPOINT_PX = 1024;
