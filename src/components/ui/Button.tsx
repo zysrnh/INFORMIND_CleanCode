@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'compactPrimary' | 'compactSecondary';
@@ -10,12 +11,12 @@ const VARIANT_CLASSES: Readonly<Record<ButtonVariant, string>> = {
 };
 
 const BASE_CLASSES =
-  'nb-interactive nb-focus inline-flex min-h-[44px] cursor-pointer items-center justify-center font-semibold tracking-tight';
+  'nb-interactive nb-focus inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 font-semibold tracking-tight disabled:cursor-not-allowed disabled:opacity-50';
 
 interface BaseProps {
   variant?: ButtonVariant;
   className?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 type ButtonAsButton = BaseProps &
@@ -35,6 +36,13 @@ export function Button({ variant = 'primary', className = '', children, ...rest 
 
   if ('href' in rest && typeof rest.href === 'string') {
     const { href, ...anchorProps } = rest;
+    if (href.startsWith('/')) {
+      return (
+        <Link href={href} className={classes} {...anchorProps}>
+          {children}
+        </Link>
+      );
+    }
     return (
       <a href={href} className={classes} {...anchorProps}>
         {children}
@@ -42,8 +50,9 @@ export function Button({ variant = 'primary', className = '', children, ...rest 
     );
   }
 
+  const { type, ...buttonProps } = rest;
   return (
-    <button type="button" className={classes} {...rest}>
+    <button type={type === 'submit' ? 'submit' : 'button'} className={classes} {...buttonProps}>
       {children}
     </button>
   );
