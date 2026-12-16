@@ -5,7 +5,7 @@ export function WorkflowSection() {
   return (
     <section
       id="alur"
-      className="landing-section border-b-2 border-ink bg-bg py-16 sm:py-20 lg:py-12"
+      className="landing-section border-b-2 border-ink bg-bg py-16 sm:py-20 lg:border-b-0 lg:py-12"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader

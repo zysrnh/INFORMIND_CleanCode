@@ -2,18 +2,22 @@
 
 import { Button } from '@/components/ui/Button';
 import { SlotTab } from '@/components/ui/SlotTab';
-import { HERO_COPY, SLOT_SHORT_LABELS } from '@/constants/landing';
+import { HERO_COPY, SLOT_SHORT_LABELS, type SectionId } from '@/constants/landing';
 import { SLOT_DEFINITIONS } from '@/constants/slots';
 import { useActiveSlot } from '@/hooks/useActiveSlot';
 import { HeroIllustration } from './iso/HeroIllustration';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onNavigate: (id: SectionId) => void;
+}
+
+export function HeroSection({ onNavigate }: HeroSectionProps) {
   const { activeCategory, activeSlot, selectCategory, handleTabKeyDown } = useActiveSlot('cpu');
 
   return (
     <section
       id="beranda"
-      className="landing-section border-b-2 border-ink bg-bg py-12 sm:py-16 lg:py-10"
+      className="landing-section border-b-2 border-ink bg-bg py-12 sm:py-16 lg:border-b-0 lg:py-10"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         <div className="order-2 lg:order-1 lg:col-span-5">
@@ -26,10 +30,22 @@ export function HeroSection() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button variant="primary" href="#alur" className="w-full sm:w-auto">
+            <Button
+              variant="primary"
+              className="w-full sm:w-auto"
+              onClick={() => {
+                onNavigate('alur');
+              }}
+            >
               {HERO_COPY.primaryCta}
             </Button>
-            <Button variant="secondary" href="#about" className="w-full sm:w-auto">
+            <Button
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => {
+                onNavigate('about');
+              }}
+            >
               {HERO_COPY.secondaryCta}
             </Button>
           </div>
