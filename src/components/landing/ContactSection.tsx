@@ -11,11 +11,9 @@ interface ContactSectionProps {
 
 export function ContactSection({ onNavigate }: ContactSectionProps) {
   return (
-    <section id="kontak" className="landing-section bg-blueprint-grid bg-bg py-12 sm:py-16 lg:py-8">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="kontak" className="landing-section bg-soft-dots bg-surface py-12 sm:py-16 lg:py-4">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-7 lg:px-8">
         <SectionHeader
-          eyebrow={SECTION_COPY.contact.eyebrow}
-          accent="lilac"
           title={SECTION_COPY.contact.title}
           description={SECTION_COPY.contact.description}
         />
@@ -25,13 +23,8 @@ export function ContactSection({ onNavigate }: ContactSectionProps) {
             const accent = POP_ACCENT_STYLES[channel.accent];
             return (
               <div key={channel.label} className="nb-card flex flex-col overflow-hidden">
-                <div
-                  className={`flex items-center justify-between border-b-2 border-ink px-4 py-2 ${accent.bg}`}
-                >
-                  <span className="text-xs font-bold tracking-wide text-ink uppercase">
-                    {channel.label}
-                  </span>
-                  <span className="font-mono text-[11px] font-bold text-ink">{channel.code}</span>
+                <div className={`border-b-2 border-ink px-4 py-2.5 ${accent.bg}`}>
+                  <span className="text-xs font-bold tracking-wide text-ink">{channel.label}</span>
                 </div>
                 <div className="flex-1 bg-surface p-5">
                   <p className="text-sm font-bold break-all text-ink sm:text-base">
@@ -46,16 +39,13 @@ export function ContactSection({ onNavigate }: ContactSectionProps) {
           })}
         </div>
 
-        {/* Bold Closing CTA Banner */}
-        <div className="nb-card-lg mt-7 flex flex-col items-start justify-between gap-5 overflow-hidden bg-ink p-6 text-bg sm:flex-row sm:items-center">
+        {/* Soft Neo-Brutalist Closing CTA Banner */}
+        <div className="nb-card-lg mt-6 flex flex-col items-start justify-between gap-5 overflow-hidden bg-pop-lilac p-6 text-ink sm:flex-row sm:items-center">
           <div>
-            <p className="font-mono text-xs font-bold tracking-wider text-pop-yellow uppercase">
-              {SECTION_COPY.contact.footerTag}
-            </p>
-            <h3 className="mt-1.5 text-xl font-bold tracking-tight text-bg sm:text-2xl">
+            <h3 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
               {SECTION_COPY.contact.bannerTitle}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-bg/80 sm:text-sm">
+            <p className="mt-1.5 text-xs leading-relaxed text-ink/80 sm:text-sm">
               {SECTION_COPY.contact.bannerSubtitle}
             </p>
           </div>

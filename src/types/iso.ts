@@ -43,7 +43,6 @@ export interface HeroStep {
   partId: HeroPartId;
   label: string;
   shortLabel: string;
-  specTag: string;
   accent: PopAccentKey;
   instruction: string;
   slotCenter: Vec3;

@@ -4,14 +4,9 @@ import { POP_ACCENT_STYLES } from '@/constants/theme';
 
 export function WorkflowSection() {
   return (
-    <section
-      id="alur"
-      className="landing-section bg-blueprint-grid border-b-2 border-ink bg-bg py-12 sm:py-16 lg:border-b-0 lg:py-8"
-    >
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="alur" className="landing-section bg-soft-dots bg-surface py-12 sm:py-16 lg:py-4">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-7 lg:px-8">
         <SectionHeader
-          eyebrow={SECTION_COPY.workflow.eyebrow}
-          accent="orange"
           title={SECTION_COPY.workflow.title}
           description={SECTION_COPY.workflow.description}
         />
@@ -21,14 +16,9 @@ export function WorkflowSection() {
             const accent = POP_ACCENT_STYLES[item.accent];
             return (
               <li key={item.step} className="nb-card flex flex-col overflow-hidden">
-                <div
-                  className={`flex items-center justify-between border-b-2 border-ink px-4 py-2.5 ${accent.bg}`}
-                >
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border-2 border-ink bg-ink font-mono text-xs font-bold text-bg">
+                <div className={`border-b-2 border-ink px-4 py-2.5 ${accent.bg}`}>
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-surface font-mono text-xs font-bold text-ink">
                     {item.step}
-                  </span>
-                  <span className="font-mono text-[11px] font-bold tracking-wider text-ink">
-                    {item.badge}
                   </span>
                 </div>
                 <div className="flex-1 bg-surface p-4">
@@ -40,20 +30,18 @@ export function WorkflowSection() {
           })}
         </ol>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 md:grid-cols-3">
           {ROLE_SUMMARIES.map((item) => {
             const accent = POP_ACCENT_STYLES[item.accent];
             return (
-              <div key={item.role} className="nb-card flex flex-col gap-2 bg-surface p-4">
-                <div className="flex items-center justify-between gap-2">
+              <div key={item.role} className="nb-card overflow-hidden bg-bg">
+                <div className={`h-2.5 w-full border-b-2 border-ink ${accent.bg}`} />
+                <div className="p-4">
                   <p className="text-sm font-bold text-ink">{item.role}</p>
-                  <span
-                    className={`rounded-[4px] border-2 border-ink px-2 py-0.5 font-mono text-[10px] font-bold text-ink ${accent.bg}`}
-                  >
-                    {item.tag}
-                  </span>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted sm:text-sm">
+                    {item.access}
+                  </p>
                 </div>
-                <p className="text-xs leading-relaxed text-muted sm:text-sm">{item.access}</p>
               </div>
             );
           })}

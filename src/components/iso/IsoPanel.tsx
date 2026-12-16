@@ -12,13 +12,13 @@ interface IsoPanelProps {
 export function IsoPanel({ x, y, skewDeg, header, lines, accentColor }: IsoPanelProps) {
   return (
     <g transform={`translate(${String(x)}, ${String(y)}) skewY(${String(skewDeg)})`}>
-      <rect x={6} y={6} width={174} height={78} rx={6} fill={THEME_COLORS.ink} />
+      <rect x={4} y={4} width={174} height={80} rx={12} fill={THEME_COLORS.ink} />
       <rect
         x={0}
         y={0}
         width={174}
-        height={78}
-        rx={6}
+        height={80}
+        rx={12}
         fill={THEME_COLORS.white}
         stroke={THEME_COLORS.ink}
         strokeWidth={ISO_STROKE.width}
@@ -27,15 +27,15 @@ export function IsoPanel({ x, y, skewDeg, header, lines, accentColor }: IsoPanel
         x={0}
         y={0}
         width={174}
-        height={24}
-        rx={4}
+        height={26}
+        rx={10}
         fill={accentColor}
         stroke={THEME_COLORS.ink}
         strokeWidth={ISO_STROKE.width}
       />
       <text
-        x={10}
-        y={16}
+        x={12}
+        y={17}
         fill={THEME_COLORS.ink}
         fontSize={10}
         fontWeight={700}
@@ -46,8 +46,8 @@ export function IsoPanel({ x, y, skewDeg, header, lines, accentColor }: IsoPanel
       {lines.map((line, index) => (
         <text
           key={line}
-          x={10}
-          y={44 + index * 18}
+          x={12}
+          y={46 + index * 18}
           fill={index === 0 ? THEME_COLORS.ink : THEME_COLORS.muted}
           fontSize={index === 0 ? 10.5 : 9.5}
           fontWeight={index === 0 ? 700 : 600}
