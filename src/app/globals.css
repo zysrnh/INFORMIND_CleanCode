@@ -1,58 +1,60 @@
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5
- * genre: playful-brutal · theme: custom (Pop-Tech Flat STEM)
- * paper: #FAF7F0 · ink: #141210 · accents: #4B8BFF #FFE14D #FF6B2B #2EE09A #C7A6FF
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5
+ * genre: playful-brutal · theme: custom (Soft Neo-Brutalism)
+ * paper: #FDF9F3 · ink: #1C1917 · accents: #FFE566 #A68BFF #4FD1B5 #FF7A6B #7BB8FF #FFD6D6
  */
 @import 'tailwindcss';
 
 :root {
-  --bg: #faf7f0;
-  --paper: #faf7f0;
-  --grid-line: #d6e4ff;
+  --bg: #fdf9f3;
+  --paper: #fdf9f3;
+  --grid-line: #ede5d8;
   --surface: #ffffff;
-  --ink: #141210;
-  --muted: #524b45;
-  --accent: #ff6b2b;
-  --accent-soft: #ffe2d4;
-  --success: #2ee09a;
+  --ink: #1c1917;
+  --muted: #5f5852;
+  --accent: #ff7a6b;
+  --accent-soft: #ffe3df;
+  --success: #4fd1b5;
 
-  /* Pop-tech flat neo-brutalist accents (solid, zero gradients). */
-  --pop-blue: #4b8bff;
-  --pop-blue-soft: #dbe8ff;
-  --pop-yellow: #ffe14d;
-  --pop-yellow-soft: #fff4b8;
-  --pop-orange: #ff6b2b;
-  --pop-orange-soft: #ffe2d4;
-  --pop-mint: #2ee09a;
-  --pop-mint-soft: #cff9e6;
-  --pop-lilac: #c7a6ff;
-  --pop-lilac-soft: #eee4ff;
+  /* Soft Neo-Brutalist flat palette (solid colors, zero gradients). */
+  --pop-blue: #7bb8ff;
+  --pop-blue-soft: #e3f0ff;
+  --pop-yellow: #ffe566;
+  --pop-yellow-soft: #fff6c9;
+  --pop-orange: #ff7a6b;
+  --pop-orange-soft: #ffe3df;
+  --pop-mint: #4fd1b5;
+  --pop-mint-soft: #d6f7ef;
+  --pop-lilac: #a68bff;
+  --pop-lilac-soft: #ede6ff;
+  --pop-blush: #ffd6d6;
 
   --cream-top: #ffffff;
-  --cream-left: #ebe4d5;
-  --cream-right: #d8ceba;
-  --radius: 6px;
+  --cream-left: #efe8dc;
+  --cream-right: #dfd5c5;
+  --radius: 14px;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Simulator tokens, aligned with the crisp warm-paper & ink palette. */
-  --bg-canvas: #faf7f0;
+  /* Simulator tokens, harmonized with warm ivory & soft charcoal ink. */
+  --bg-canvas: #fdf9f3;
   --bg-surface: #ffffff;
-  --bg-sand: #efeae0;
-  --border-ink: #141210;
-  --border-hairline: #d6cfc2;
-  --text-primary: #141210;
-  --text-secondary: #524b45;
-  --accent-orange: #ff6b2b;
-  --brand-pcb: #1d6b56;
-  --brand-pcb-strong: #154f3f;
-  --accent-focus: #ff6b2b;
-  --accent-focus-soft: #ffe2d4;
-  --status-success: #1d6b56;
-  --status-error: #c92a2a;
-  --status-warning: #9c5a00;
-  --console-bg: #141210;
-  --console-text: #f5f2eb;
-  --console-muted: #b5afa6;
-  --console-ok: #7ce695;
-  --console-fail: #ff8c8c;
+  --bg-sand: #f2ece1;
+  --border-ink: #1c1917;
+  --border-hairline: #dfd7ca;
+  --text-primary: #1c1917;
+  --text-secondary: #5f5852;
+  --accent-orange: #ff7a6b;
+  --brand-pcb: #287a68;
+  --brand-pcb-strong: #1f5f51;
+  --accent-focus: #a68bff;
+  --accent-focus-soft: #ede6ff;
+  --status-success: #287a68;
+  --status-error: #c93838;
+  --status-warning: #a06210;
+  --console-bg: #1c1917;
+  --console-text: #f7f4ee;
+  --console-muted: #b8b1a8;
+  --console-ok: #7ce6b5;
+  --console-fail: #ff9c94;
 }
 
 @theme inline {
@@ -73,6 +75,7 @@
   --color-pop-mint-soft: var(--pop-mint-soft);
   --color-pop-lilac: var(--pop-lilac);
   --color-pop-lilac-soft: var(--pop-lilac-soft);
+  --color-pop-blush: var(--pop-blush);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
@@ -98,58 +101,49 @@ code,
   border: 2px solid var(--ink);
   border-radius: var(--radius);
   background-color: var(--surface);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    transform 220ms var(--ease-smooth),
+    box-shadow 220ms var(--ease-smooth),
+    background-color 220ms ease;
 }
 
 .nb-card-lg {
   border: 2px solid var(--ink);
-  border-radius: var(--radius);
+  border-radius: 20px;
   background-color: var(--surface);
-  box-shadow: 6px 6px 0 var(--ink);
-}
-
-.nb-pill {
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .nb-interactive {
   border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 4px 4px 0 var(--ink);
+  border-radius: 9999px;
+  box-shadow: 3px 3px 0 var(--ink);
   transition:
-    transform 120ms ease,
-    box-shadow 120ms ease,
-    background-color 120ms ease,
-    color 120ms ease;
+    transform 220ms var(--ease-smooth),
+    box-shadow 220ms var(--ease-smooth),
+    background-color 220ms ease,
+    color 220ms ease;
 }
 
 .nb-interactive:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 var(--ink);
 }
 
 .nb-interactive:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 var(--ink);
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .nb-focus:focus-visible {
-  outline: 3px solid var(--pop-blue);
+  outline: 3px solid var(--pop-lilac);
   outline-offset: 2px;
 }
 
-.bg-blueprint-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-.bg-dot-grid {
-  background-image: radial-gradient(var(--ink) 1px, transparent 1px);
-  background-size: 18px 18px;
+.bg-soft-dots {
+  background-image: radial-gradient(var(--grid-line) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
 }
 
 .no-scrollbar {

@@ -2,13 +2,14 @@ import Link from 'next/link';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 
 export type ButtonVariant =
-  'primary' | 'accent' | 'secondary' | 'compactPrimary' | 'compactSecondary';
+  'primary' | 'accent' | 'lilac' | 'secondary' | 'compactPrimary' | 'compactSecondary';
 
 const VARIANT_CLASSES: Readonly<Record<ButtonVariant, string>> = {
-  primary: 'bg-ink text-bg px-5 py-3 text-[15px]',
-  accent: 'bg-pop-yellow text-ink px-5 py-3 text-[15px]',
-  secondary: 'bg-surface text-ink px-5 py-3 text-[15px]',
-  compactPrimary: 'bg-ink text-bg px-4 py-2 text-sm',
+  primary: 'bg-ink text-bg px-6 py-3 text-[15px]',
+  accent: 'bg-pop-yellow text-ink px-6 py-3 text-[15px]',
+  lilac: 'bg-pop-lilac text-ink px-6 py-3 text-[15px]',
+  secondary: 'bg-surface text-ink px-6 py-3 text-[15px]',
+  compactPrimary: 'bg-pop-lilac text-ink px-4 py-2 text-sm',
   compactSecondary: 'bg-surface text-ink px-4 py-2 text-sm',
 };
 

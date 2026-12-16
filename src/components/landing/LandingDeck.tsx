@@ -6,6 +6,7 @@ import { HeroSection } from '@/components/hero/HeroSection';
 import { DeckBottomRail } from '@/components/layout/DeckBottomRail';
 import { Navbar } from '@/components/layout/Navbar';
 import { NAV_ITEMS, type SectionId } from '@/constants/landing';
+import { HERO_MOTION } from '@/constants/theme';
 import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
 import { HelperSection } from './HelperSection';
@@ -14,9 +15,8 @@ import { WorkflowSection } from './WorkflowSection';
 const DESKTOP_BREAKPOINT_PX = 1024;
 const WHEEL_COOLDOWN_MS = 520;
 const WHEEL_THRESHOLD = 20;
-
-const WIPE_EASE = [0.22, 1, 0.36, 1] as const;
-const WIPE_DURATION = 0.48;
+const SLIDE_OFFSET_PX = 28;
+const SLIDE_DURATION = 0.36;
 
 interface SlideState {
   index: number;
@@ -100,46 +100,39 @@ export function LandingDeck() {
     [isDesktop, totalSlides],
   );
 
-  const wipeEnterClip = slide.direction === 1 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)';
-  const scanStartLeft = slide.direction === 1 ? '100%' : '0%';
-  const scanEndLeft = slide.direction === 1 ? '0%' : '100%';
-
   return (
     <div
       onWheel={handleWheel}
-      className="min-h-screen bg-bg text-ink lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden lg:bg-pop-blue lg:p-3.5"
+      className="min-h-screen bg-bg text-ink lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden lg:p-4"
     >
-      <div className="flex min-h-screen flex-col bg-bg lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-[10px] lg:border-2 lg:border-ink lg:shadow-[6px_6px_0_var(--ink)]">
+      <div className="relative flex min-h-screen flex-col bg-bg lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-[26px] lg:border-2 lg:border-ink lg:bg-surface lg:shadow-[4px_4px_0_var(--ink)]">
         <Navbar activeId={activeId} onNavigate={handleNavigate} />
 
         {isDesktop ? (
           <main className="relative flex-1 overflow-hidden">
-            <AnimatePresence initial={false} mode="sync">
+            <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={activeId}
-                initial={prefersReducedMotion ? { opacity: 0 } : { clipPath: wipeEnterClip }}
-                animate={prefersReducedMotion ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)' }}
-                exit={{ opacity: 1 }}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: slide.direction * SLIDE_OFFSET_PX }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: slide.direction * -SLIDE_OFFSET_PX }
+                }
                 transition={{
-                  duration: prefersReducedMotion ? 0.15 : WIPE_DURATION,
-                  ease: WIPE_EASE,
+                  duration: prefersReducedMotion ? 0.14 : SLIDE_DURATION,
+                  ease: HERO_MOTION.smoothEase,
                 }}
                 className="absolute inset-0 h-full w-full"
               >
                 {renderSection(activeId, handleNavigate)}
               </motion.div>
             </AnimatePresence>
-
-            {!prefersReducedMotion && (
-              <motion.div
-                key={`deck-scan-${activeId}-${String(slide.direction)}`}
-                aria-hidden="true"
-                initial={{ left: scanStartLeft, opacity: 1 }}
-                animate={{ left: scanEndLeft, opacity: 0 }}
-                transition={{ duration: WIPE_DURATION, ease: WIPE_EASE }}
-                className="pointer-events-none absolute top-0 bottom-0 z-30 w-[2px] bg-ink"
-              />
-            )}
           </main>
         ) : (
           <main>

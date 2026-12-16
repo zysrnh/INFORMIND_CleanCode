@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { HERO_QUICK_PILLS } from '@/constants/heroSteps';
 import { HERO_COPY, type SectionId } from '@/constants/landing';
-import { POP_ACCENT_STYLES } from '@/constants/theme';
+import { HERO_MOTION, POP_ACCENT_STYLES } from '@/constants/theme';
 import type { HeroPartId, HeroStep } from '@/types/iso';
 import { StepCycler } from './StepCycler';
 
@@ -15,16 +15,18 @@ interface HeroCopyProps {
 }
 
 export function HeroCopy({ activeStep, onSelectPart, onNavigate }: HeroCopyProps) {
-  return (
-    <div className="relative z-10 flex w-full flex-col items-start text-left">
-      <span className="nb-pill inline-flex items-center gap-2 bg-pop-yellow px-3 py-1 font-mono text-xs font-bold tracking-wider text-ink uppercase">
-        <span aria-hidden="true" className="h-2 w-2 rounded-full border border-ink bg-pop-orange" />
-        {HERO_COPY.eyebrow}
-      </span>
+  const prefersReducedMotion = useReducedMotion();
 
-      <h1 className="mt-4 text-[clamp(2.35rem,4.6vw,4.15rem)] leading-[0.98] font-bold tracking-[-0.04em] text-ink uppercase [overflow-wrap:anywhere]">
+  return (
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: HERO_MOTION.smoothEase }}
+      className="relative z-10 flex w-full flex-col items-start text-left"
+    >
+      <h1 className="text-[clamp(2.35rem,4.4vw,3.9rem)] leading-[1.04] font-bold tracking-[-0.035em] text-ink [overflow-wrap:anywhere]">
         <span className="block">{HERO_COPY.titleTop}</span>
-        <span className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="mt-2.5 flex flex-wrap items-center gap-2">
           {HERO_QUICK_PILLS.map((pill) => {
             const isSelected = activeStep?.partId === pill.partId;
             const style = POP_ACCENT_STYLES[pill.accent];
@@ -35,39 +37,36 @@ export function HeroCopy({ activeStep, onSelectPart, onNavigate }: HeroCopyProps
                 onClick={() => {
                   onSelectPart(pill.partId);
                 }}
-                className={`nb-focus cursor-pointer rounded-[6px] border-2 border-ink px-2.5 py-1 font-mono text-xs font-bold tracking-normal text-ink transition-transform hover:-translate-y-0.5 sm:text-sm ${
+                className={`nb-focus cursor-pointer rounded-full border-2 border-ink px-3.5 py-1 font-mono text-xs font-bold tracking-normal text-ink transition-all duration-200 hover:-translate-y-0.5 sm:text-sm ${
                   style.bg
-                } ${isSelected ? 'shadow-[3px_3px_0_var(--ink)]' : 'opacity-90'}`}
+                } ${isSelected ? 'shadow-[3px_3px_0_var(--ink)]' : 'opacity-85 hover:opacity-100'}`}
               >
                 {pill.label}
               </button>
             );
           })}
         </span>
-        <span className="mt-2 block">{HERO_COPY.titleBottom}</span>
+        <span className="relative mt-2.5 inline-block">
+          <span className="relative z-10">{HERO_COPY.titleBottom}</span>
+          <span
+            aria-hidden="true"
+            className="absolute right-0 bottom-1 left-0 z-0 h-3 rounded-full bg-pop-yellow"
+          />
+        </span>
       </h1>
 
-      <p className="mt-4 max-w-lg text-sm leading-relaxed font-medium text-muted sm:text-base">
+      <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
         <strong className="font-bold text-ink">{HERO_COPY.subPrefix}</strong> —{' '}
         {HERO_COPY.subSuffix}.
       </p>
 
       <div className="mt-5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <Link
-          href="/simulator"
-          className="nb-interactive nb-focus inline-flex min-h-[46px] items-stretch overflow-hidden bg-ink text-sm font-bold whitespace-nowrap text-bg"
-        >
-          <span className="flex items-center px-5 py-2.5">{HERO_COPY.primaryCta}</span>
-          <span
-            aria-hidden="true"
-            className="flex items-center border-l-2 border-ink bg-pop-blue px-3.5 text-base font-bold text-ink"
-          >
-            ↗
-          </span>
-        </Link>
+        <Button variant="lilac" href="/simulator" className="w-full sm:w-auto">
+          {HERO_COPY.primaryCta} ↗
+        </Button>
 
         <Button
-          variant="accent"
+          variant="secondary"
           className="w-full sm:w-auto"
           onClick={() => {
             onNavigate('alur');
@@ -78,6 +77,6 @@ export function HeroCopy({ activeStep, onSelectPart, onNavigate }: HeroCopyProps
       </div>
 
       <StepCycler activeStep={activeStep} onSelectPart={onSelectPart} />
-    </div>
+    </motion.div>
   );
 }
