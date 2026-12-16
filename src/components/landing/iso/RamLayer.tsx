@@ -1,3 +1,4 @@
+import { ISO_COLORS } from '@/constants/iso-palette';
 import { buildIsoQuad } from '@/engine/isometric/iso-point';
 import { RAM_STICKS } from '@/engine/isometric/rig-geometry';
 import { IsoBox } from './IsoBox';
@@ -22,7 +23,12 @@ export function RamLayer({ isActive }: RamLayerProps) {
         return (
           <g key={stickIndex}>
             <IsoBox geometry={stick} tone={isActive ? 'accent' : 'cream'} />
-            <polygon points={pinStrip.points} fill="#D4A62A" stroke="#1F1A17" strokeWidth={0.9} />
+            <polygon
+              points={pinStrip.points}
+              fill={ISO_COLORS.goldPin}
+              stroke={ISO_COLORS.ink}
+              strokeWidth={0.9}
+            />
             {CHIP_OFFSETS.map((offset, chipIndex) => {
               const chip = buildIsoQuad(
                 [stick.x + stick.w, stick.y + offset, stick.z + 0.45],
@@ -34,7 +40,7 @@ export function RamLayer({ isActive }: RamLayerProps) {
                 <polygon
                   key={chipIndex}
                   points={chip.points}
-                  fill={isActive ? '#FAF8F3' : '#1F1A17'}
+                  fill={isActive ? ISO_COLORS.bg : ISO_COLORS.ink}
                   opacity={isActive ? 0.85 : 0.72}
                 />
               );

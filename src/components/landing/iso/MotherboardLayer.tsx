@@ -1,3 +1,4 @@
+import { ISO_COLORS } from '@/constants/iso-palette';
 import { buildIsoCirclePath, isoPoint } from '@/engine/isometric/iso-point';
 import { CPU_SOCKET_BOX, MOTHERBOARD_BOX } from '@/engine/isometric/rig-geometry';
 import { IsoBox } from './IsoBox';
@@ -59,7 +60,7 @@ export function MotherboardLayer({ isActive }: MotherboardLayerProps) {
             y1={a.y}
             x2={b.x}
             y2={b.y}
-            stroke={isActive ? '#FAF8F3' : '#6B625B'}
+            stroke={isActive ? ISO_COLORS.bg : ISO_COLORS.muted}
             strokeWidth={1.1}
             strokeLinecap="round"
           />
@@ -70,8 +71,8 @@ export function MotherboardLayer({ isActive }: MotherboardLayerProps) {
         <polygon
           key={index}
           points={buildIsoCirclePath(sx, sy, topZ + 0.01, 0.16, 12)}
-          fill="#EDE6DA"
-          stroke="#1F1A17"
+          fill={ISO_COLORS.creamLeft}
+          stroke={ISO_COLORS.ink}
           strokeWidth={1.2}
         />
       ))}

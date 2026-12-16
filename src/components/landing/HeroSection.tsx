@@ -11,8 +11,11 @@ export function HeroSection() {
   const { activeCategory, activeSlot, selectCategory, handleTabKeyDown } = useActiveSlot('cpu');
 
   return (
-    <section id="beranda" className="border-b-2 border-ink bg-bg py-12 sm:py-16 lg:py-20">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+    <section
+      id="beranda"
+      className="landing-section border-b-2 border-ink bg-bg py-12 sm:py-16 lg:py-10"
+    >
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         <div className="order-2 lg:order-1 lg:col-span-5">
           <h1 className="text-[clamp(2.5rem,5vw,4rem)] leading-[1.05] font-bold tracking-tight text-ink">
             {HERO_COPY.title}

@@ -1,3 +1,4 @@
+import { ISO_COLORS } from '@/constants/iso-palette';
 import { buildIsoCirclePath, isoPoint } from '@/engine/isometric/iso-point';
 import { PSU_BOX } from '@/engine/isometric/rig-geometry';
 import { IsoBox } from './IsoBox';
@@ -20,15 +21,15 @@ export function PsuLayer({ isActive }: PsuLayerProps) {
       <path
         d={`M ${cableStart.x.toFixed(1)} ${cableStart.y.toFixed(1)} Q ${cableCtrl.x.toFixed(1)} ${cableCtrl.y.toFixed(1)} ${cableEnd.x.toFixed(1)} ${cableEnd.y.toFixed(1)}`}
         fill="none"
-        stroke="#1F1A17"
+        stroke={ISO_COLORS.ink}
         strokeWidth={3.2}
         strokeLinecap="round"
       />
       <IsoBox geometry={PSU_BOX} tone={isActive ? 'accent' : 'cream'} />
       <polygon
         points={buildIsoCirclePath(x + w / 2, y + d / 2, topZ, 0.85, 20)}
-        fill={isActive ? '#F6D9C8' : '#EDE6DA'}
-        stroke="#1F1A17"
+        fill={isActive ? ISO_COLORS.accentSoft : ISO_COLORS.creamLeft}
+        stroke={ISO_COLORS.ink}
         strokeWidth={1.3}
       />
       {GRILL_OFFSETS.map((offset, index) => {
@@ -41,7 +42,7 @@ export function PsuLayer({ isActive }: PsuLayerProps) {
             y1={a.y}
             x2={b.x}
             y2={b.y}
-            stroke="#1F1A17"
+            stroke={ISO_COLORS.ink}
             strokeWidth={1.1}
           />
         );

@@ -4,6 +4,50 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { NAV_ITEMS, NAVBAR_COPY, type SectionId } from '@/constants/landing';
 
+interface NavLinksProps {
+  activeId: SectionId;
+  layout: 'desktop' | 'mobile';
+  onSelect: (id: SectionId) => void;
+}
+
+const LINK_CLASSES = {
+  desktop: {
+    base: 'nb-focus rounded-[4px] py-1 text-[15px] font-semibold text-ink transition-colors',
+    active: 'underline decoration-accent decoration-[3px] underline-offset-8',
+    inactive: 'hover:underline hover:decoration-ink hover:decoration-2 hover:underline-offset-8',
+  },
+  mobile: {
+    base: 'nb-focus flex min-h-[44px] items-center rounded-[8px] px-2 text-base font-semibold text-ink',
+    active: 'underline decoration-accent decoration-[3px] underline-offset-4',
+    inactive: '',
+  },
+} as const;
+
+function NavLinks({ activeId, layout, onSelect }: NavLinksProps) {
+  const styles = LINK_CLASSES[layout];
+
+  return (
+    <>
+      {NAV_ITEMS.map((item) => {
+        const isActive = item.id === activeId;
+        const stateClass = isActive ? styles.active : styles.inactive;
+        return (
+          <a
+            key={item.id}
+            href={item.href}
+            onClick={() => {
+              onSelect(item.id);
+            }}
+            className={`${styles.base} ${stateClass}`.trim()}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
 export function Navbar() {
   const [activeId, setActiveId] = useState<SectionId>('beranda');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -30,25 +74,7 @@ export function Navbar() {
         </a>
 
         <nav aria-label="Navigasi utama" className="hidden items-center gap-7 md:flex">
-          {NAV_ITEMS.map((item) => {
-            const isActive = item.id === activeId;
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => {
-                  handleSelect(item.id);
-                }}
-                className={`nb-focus rounded-[4px] py-1 text-[15px] font-semibold text-ink transition-colors ${
-                  isActive
-                    ? 'underline decoration-accent decoration-[3px] underline-offset-8'
-                    : 'hover:underline hover:decoration-ink hover:decoration-2 hover:underline-offset-8'
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
+          <NavLinks activeId={activeId} layout="desktop" onSelect={handleSelect} />
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -76,25 +102,7 @@ export function Navbar() {
       {isDrawerOpen && (
         <div className="border-b-2 border-ink bg-surface px-4 py-5 shadow-[0_4px_0_var(--ink)] md:hidden">
           <nav aria-label="Navigasi seluler" className="flex flex-col gap-3">
-            {NAV_ITEMS.map((item) => {
-              const isActive = item.id === activeId;
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => {
-                    handleSelect(item.id);
-                  }}
-                  className={`nb-focus flex min-h-[44px] items-center rounded-[8px] px-2 text-base font-semibold text-ink ${
-                    isActive
-                      ? 'underline decoration-accent decoration-[3px] underline-offset-4'
-                      : ''
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
+            <NavLinks activeId={activeId} layout="mobile" onSelect={handleSelect} />
           </nav>
 
           <div className="mt-4 flex flex-col gap-3">

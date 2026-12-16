@@ -1,3 +1,4 @@
+import { ISO_COLORS } from '@/constants/iso-palette';
 import { buildIsoCirclePath, buildIsoQuad } from '@/engine/isometric/iso-point';
 import { STORAGE_BOX } from '@/engine/isometric/rig-geometry';
 import { IsoBox } from './IsoBox';
@@ -22,14 +23,14 @@ export function StorageLayer({ isActive }: StorageLayerProps) {
       <IsoBox geometry={STORAGE_BOX} tone={isActive ? 'accent' : 'cream'} />
       <polygon
         points={accentStripe.points}
-        fill={isActive ? '#F6D9C8' : '#D95A24'}
-        stroke="#1F1A17"
+        fill={isActive ? ISO_COLORS.accentSoft : ISO_COLORS.accent}
+        stroke={ISO_COLORS.ink}
         strokeWidth={1.1}
       />
       <polygon
         points={buildIsoCirclePath(x + w - 0.28, y + d / 2, topZ + 0.01, 0.12, 12)}
-        fill="#EDE6DA"
-        stroke="#1F1A17"
+        fill={ISO_COLORS.creamLeft}
+        stroke={ISO_COLORS.ink}
         strokeWidth={1.1}
       />
     </g>

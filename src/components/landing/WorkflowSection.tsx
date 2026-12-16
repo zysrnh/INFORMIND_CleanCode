@@ -3,8 +3,11 @@ import { ROLE_SUMMARIES, WORKFLOW_STEPS } from '@/constants/landing';
 
 export function WorkflowSection() {
   return (
-    <section id="alur" className="border-b-2 border-ink bg-bg py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="alur"
+      className="landing-section border-b-2 border-ink bg-bg py-16 sm:py-20 lg:py-12"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           title="Empat Langkah dari Pemilihan Komponen Hingga Uji POST"
           description="Alur terstruktur yang memandu urutan perakitan komputer sekaligus memvalidasi setiap koneksi secara otomatis."

@@ -1,3 +1,4 @@
+import { ISO_COLORS } from '@/constants/iso-palette';
 import { buildIsoCirclePath, buildIsoQuad, isoPoint } from '@/engine/isometric/iso-point';
 import { GPU_BOX } from '@/engine/isometric/rig-geometry';
 import { IsoBox } from './IsoBox';
@@ -27,8 +28,8 @@ export function GpuLayer({ isActive }: GpuLayerProps) {
           <g key={index}>
             <polygon
               points={buildIsoCirclePath(cx, fanCy, topZ, 0.62, 20)}
-              fill={isActive ? '#F6D9C8' : '#EDE6DA'}
-              stroke="#1F1A17"
+              fill={isActive ? ISO_COLORS.accentSoft : ISO_COLORS.creamLeft}
+              stroke={ISO_COLORS.ink}
               strokeWidth={1.3}
             />
             {bladeAngles.map((angle, bladeIdx) => {
@@ -44,12 +45,15 @@ export function GpuLayer({ isActive }: GpuLayerProps) {
                   y1={center.y}
                   x2={tip.x}
                   y2={tip.y}
-                  stroke="#1F1A17"
+                  stroke={ISO_COLORS.ink}
                   strokeWidth={1.2}
                 />
               );
             })}
-            <polygon points={buildIsoCirclePath(cx, fanCy, topZ + 0.02, 0.18, 12)} fill="#1F1A17" />
+            <polygon
+              points={buildIsoCirclePath(cx, fanCy, topZ + 0.02, 0.18, 12)}
+              fill={ISO_COLORS.ink}
+            />
           </g>
         );
       })}
@@ -65,7 +69,7 @@ export function GpuLayer({ isActive }: GpuLayerProps) {
           <polygon
             key={index}
             points={vent.points}
-            fill="#1F1A17"
+            fill={ISO_COLORS.ink}
             opacity={isActive ? 0.78 : 0.65}
           />
         );

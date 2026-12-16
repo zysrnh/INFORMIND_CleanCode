@@ -80,3 +80,15 @@ code,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+.landing-section {
+  scroll-margin-top: 4rem;
+}
+
+@media (min-width: 1024px) {
+  .landing-section {
+    min-height: calc(100dvh - 4rem);
+    display: flex;
+    align-items: center;
+  }
+}

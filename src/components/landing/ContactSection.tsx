@@ -4,8 +4,8 @@ import { CONTACT_CHANNELS } from '@/constants/landing';
 
 export function ContactSection() {
   return (
-    <section id="kontak" className="bg-bg py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="kontak" className="landing-section bg-bg py-16 sm:py-20 lg:py-12">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           title="Hubungi Tim Pengembang"
           description="Untuk masukan fitur, kolaborasi pembelajaran sekolah atau kampus, maupun tinjauan arsitektur kode proyek ini."

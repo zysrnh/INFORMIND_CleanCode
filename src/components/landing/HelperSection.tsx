@@ -9,8 +9,11 @@ export function HelperSection() {
   const [openFaqId, setOpenFaqId] = useState<string>(LANDING_FAQS[0]?.id ?? '');
 
   return (
-    <section id="helper" className="border-b-2 border-ink bg-surface py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="helper"
+      className="landing-section border-b-2 border-ink bg-surface py-16 sm:py-20 lg:py-12"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           title="Kenali 6 Komponen Inti & Pertanyaan Umum"
           description="Panduan singkat urutan pemasangan komponen PC beserta jawaban atas pertanyaan yang paling sering diajukan."

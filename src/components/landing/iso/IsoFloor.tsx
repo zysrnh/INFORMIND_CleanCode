@@ -1,3 +1,4 @@
+import { ISO_COLORS } from '@/constants/iso-palette';
 import { buildIsoFaces, formatPoints, isoPoint } from '@/engine/isometric/iso-point';
 import { COMPONENT_FOOTPRINTS, FLOOR_GEOMETRY } from '@/engine/isometric/rig-geometry';
 import type { HardwareCategory } from '@/types/hardware';
@@ -23,13 +24,13 @@ export function IsoFloor({ activeCategory }: IsoFloorProps) {
       <polygon
         points={edgeOutline}
         fill="none"
-        stroke="#6B625B"
+        stroke={ISO_COLORS.muted}
         strokeWidth={1}
         strokeDasharray="4 4"
         opacity={0.55}
       />
       <IsoBox geometry={FLOOR_GEOMETRY} tone="soft" strokeWidth={1.3} />
-      <polygon points={activeShadow} fill="#1F1A17" opacity={0.14} />
+      <polygon points={activeShadow} fill={ISO_COLORS.ink} opacity={0.14} />
     </g>
   );
 }

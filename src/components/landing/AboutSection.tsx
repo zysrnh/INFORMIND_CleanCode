@@ -3,8 +3,11 @@ import { LANDING_FEATURES } from '@/constants/landing';
 
 export function AboutSection() {
   return (
-    <section id="about" className="border-b-2 border-ink bg-surface py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="about"
+      className="landing-section border-b-2 border-ink bg-surface py-16 sm:py-20 lg:py-12"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           title="Media Praktik Hardware yang Aman, Ringan, dan Terarah"
           description="Dirancang untuk mengatasi keterbatasan unit PC praktik dan risiko kerusakan fisik bagi pemula—langsung dari browser."
