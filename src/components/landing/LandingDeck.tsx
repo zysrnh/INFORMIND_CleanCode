@@ -11,11 +11,17 @@ import { HeroSection } from './HeroSection';
 import { WorkflowSection } from './WorkflowSection';
 
 const DESKTOP_BREAKPOINT_PX = 1024;
-const WHEEL_COOLDOWN_MS = 520;
+const WHEEL_COOLDOWN_MS = 560;
 const WHEEL_THRESHOLD = 20;
 
 const WIPE_EASE = [0.22, 1, 0.36, 1] as const;
-const WIPE_DURATION = 0.52;
+const WIPE_DURATION = 0.56;
+
+const SCAN_RIBBONS: readonly { widthClass: string; colorClass: string; delay: number }[] = [
+  { widthClass: 'w-[3px]', colorClass: 'bg-ink', delay: 0 },
+  { widthClass: 'w-[10px]', colorClass: 'bg-accent', delay: 0.03 },
+  { widthClass: 'w-[22px]', colorClass: 'bg-accent-soft', delay: 0.06 },
+];
 
 interface SlideState {
   index: number;
@@ -45,6 +51,7 @@ export function LandingDeck() {
 
   const totalSlides = NAV_ITEMS.length;
   const activeId: SectionId = NAV_ITEMS[slide.index]?.id ?? 'beranda';
+  const progressPercent = ((slide.index + 1) / totalSlides) * 100;
 
   useEffect(() => {
     const syncViewport = (): void => {
@@ -93,8 +100,8 @@ export function LandingDeck() {
   );
 
   const wipeEnterClip = slide.direction === 1 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)';
-  const scanStartLeft = slide.direction === 1 ? '100%' : '0%';
-  const scanEndLeft = slide.direction === 1 ? '0%' : '100%';
+  const scanStartLeft = slide.direction === 1 ? '100%' : '-4%';
+  const scanEndLeft = slide.direction === 1 ? '-4%' : '100%';
 
   return (
     <div
@@ -103,14 +110,39 @@ export function LandingDeck() {
     >
       <Navbar activeId={activeId} onNavigate={handleNavigate} />
 
+      {isDesktop && (
+        <div aria-hidden="true" className="h-[3px] w-full shrink-0 bg-ink/10">
+          <motion.div
+            className="h-full bg-accent"
+            initial={false}
+            animate={{ width: `${String(progressPercent)}%` }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { type: 'spring', stiffness: 260, damping: 28 }
+            }
+          />
+        </div>
+      )}
+
       {isDesktop ? (
         <main className="relative flex-1 overflow-hidden">
           <AnimatePresence initial={false} mode="sync">
             <motion.div
               key={activeId}
-              initial={prefersReducedMotion ? { opacity: 0 } : { clipPath: wipeEnterClip }}
-              animate={prefersReducedMotion ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)' }}
-              exit={{ opacity: 0.99 }}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { clipPath: wipeEnterClip, x: slide.direction * 36 }
+              }
+              animate={
+                prefersReducedMotion ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)', x: 0 }
+              }
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { x: slide.direction * -48, opacity: 0.4, scale: 0.985 }
+              }
               transition={{
                 duration: prefersReducedMotion ? 0.15 : WIPE_DURATION,
                 ease: WIPE_EASE,
@@ -121,16 +153,21 @@ export function LandingDeck() {
             </motion.div>
           </AnimatePresence>
 
-          {!prefersReducedMotion && (
-            <motion.div
-              key={`deck-scan-${activeId}-${String(slide.direction)}`}
-              aria-hidden="true"
-              initial={{ left: scanStartLeft, opacity: 1 }}
-              animate={{ left: scanEndLeft, opacity: 0 }}
-              transition={{ duration: WIPE_DURATION, ease: WIPE_EASE }}
-              className="pointer-events-none absolute top-0 bottom-0 z-30 w-[2px] bg-ink"
-            />
-          )}
+          {!prefersReducedMotion &&
+            SCAN_RIBBONS.map((ribbon, idx) => (
+              <motion.div
+                key={`deck-ribbon-${activeId}-${String(slide.direction)}-${String(idx)}`}
+                aria-hidden="true"
+                initial={{ left: scanStartLeft, opacity: 0.95 }}
+                animate={{ left: scanEndLeft, opacity: 0 }}
+                transition={{
+                  duration: WIPE_DURATION,
+                  delay: ribbon.delay,
+                  ease: WIPE_EASE,
+                }}
+                className={`pointer-events-none absolute top-0 bottom-0 z-30 ${ribbon.widthClass} ${ribbon.colorClass}`}
+              />
+            ))}
         </main>
       ) : (
         <main>
