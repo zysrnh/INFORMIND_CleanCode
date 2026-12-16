@@ -1,3 +1,5 @@
+import type { HardwareCategory } from '@/types/hardware';
+
 export type SectionId = 'beranda' | 'about' | 'alur' | 'helper' | 'kontak';
 
 export interface NavItem {
@@ -10,6 +12,7 @@ export interface FeatureItem {
   code: string;
   title: string;
   description: string;
+  focusCategory: HardwareCategory;
 }
 
 export interface WorkflowStep {
@@ -69,24 +72,28 @@ export const LANDING_FEATURES: readonly FeatureItem[] = [
     title: 'Kanvas Isometric 2.5D',
     description:
       'Visualisasi papan motherboard dan komponen PC berlapis berbasis SVG yang ringan, tajam, dan responsif tanpa beban grafis 3D berat.',
+    focusCategory: 'motherboard',
   },
   {
     code: '02',
     title: 'Cek Kompatibilitas & Daya',
     description:
       'Deteksi otomatis kecocokan soket CPU (AM4/AM5/LGA1700), tipe RAM (DDR4/DDR5), dan total TDP terhadap kapasitas watt PSU.',
+    focusCategory: 'cpu',
   },
   {
     code: '03',
-    title: 'Simulasi POST & Troubleshooting',
+    title: 'Simulasi POST & Diagnosa',
     description:
       'Uji menyalakan PC virtual tahap demi tahap lengkap dengan diagnosa kesalahan apabila ada kabel daya atau komponen yang belum tepat.',
+    focusCategory: 'gpu',
   },
   {
     code: '04',
     title: 'Misi Belajar Terpandu',
     description:
       'Skenario rakitan nyata—mulai dari PC kantor, workstation editing 4K, hingga misi perbaikan PC gagal booting.',
+    focusCategory: 'psu',
   },
 ];
 
