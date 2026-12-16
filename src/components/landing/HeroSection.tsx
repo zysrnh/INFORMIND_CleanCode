@@ -1,9 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
-import { SlotTab } from '@/components/ui/SlotTab';
-import { HERO_COPY, SLOT_SHORT_LABELS, type SectionId } from '@/constants/landing';
-import { SLOT_DEFINITIONS } from '@/constants/slots';
+import { HERO_COPY, type SectionId } from '@/constants/landing';
 import { useActiveSlot } from '@/hooks/useActiveSlot';
 import { HeroIllustration } from './iso/HeroIllustration';
 
@@ -12,7 +10,7 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onNavigate }: HeroSectionProps) {
-  const { activeCategory, activeSlot, selectCategory, handleTabKeyDown } = useActiveSlot('cpu');
+  const { activeCategory, activeSlot, selectCategory } = useActiveSlot('cpu');
 
   return (
     <section
@@ -20,38 +18,17 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
       className="landing-section border-b-2 border-ink bg-bg py-8 sm:py-10 lg:border-b-0 lg:py-6"
     >
       <div className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 sm:px-6 lg:px-8">
-        <div
-          role="tablist"
-          aria-label="Pilih komponen PC"
-          className="no-scrollbar flex max-w-full snap-x flex-nowrap gap-2 overflow-x-auto pb-1 sm:justify-center"
-        >
-          {SLOT_DEFINITIONS.map((slot, index) => (
-            <SlotTab
-              key={slot.category}
-              stepNumber={slot.stepOrder}
-              label={SLOT_SHORT_LABELS[slot.category] ?? slot.label}
-              isActive={slot.category === activeCategory}
-              onSelect={() => {
-                selectCategory(slot.category);
-              }}
-              onKeyDown={(event) => {
-                handleTabKeyDown(event, index);
-              }}
-            />
-          ))}
-        </div>
-
-        <div className="relative mt-4 flex w-full items-center justify-center sm:mt-2">
+        <div className="relative flex w-full items-center justify-center">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
           >
-            <span className="text-[clamp(4.5rem,18vw,14.5rem)] leading-none font-bold tracking-[-0.06em] text-ink">
+            <span className="text-[clamp(4.5rem,18vw,15rem)] leading-none font-bold tracking-[-0.06em] text-ink">
               {HERO_COPY.backdropBrand}
             </span>
           </div>
 
-          <div className="relative z-10 w-full max-w-[540px] lg:max-w-[560px]">
+          <div className="relative z-10 w-full max-w-[560px] lg:max-w-[600px]">
             <HeroIllustration activeCategory={activeCategory} onSelectCategory={selectCategory} />
           </div>
         </div>
@@ -70,7 +47,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             </p>
           )}
 
-          <div className="mt-5 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+          <div className="mt-6 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
             <Button variant="primary" href="/simulator" className="w-full sm:w-auto">
               {HERO_COPY.primaryCta}
             </Button>
