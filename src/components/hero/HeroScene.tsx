@@ -68,7 +68,7 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
       viewBox={DIORAMA_VIEWBOX}
       role="img"
       aria-label={HERO_COPY.illustrationAriaLabel}
-      className="h-auto w-full max-w-[1160px] select-none lg:max-h-[455px]"
+      className="h-auto w-full max-w-[820px] select-none"
     >
       <title>{HERO_COPY.illustrationTitle}</title>
       <defs>
@@ -78,12 +78,12 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
             dy="0"
             stdDeviation="5"
             floodColor={THEME_COLORS.orange}
-            floodOpacity="0.45"
+            floodOpacity="0.55"
           />
         </filter>
       </defs>
 
-      {/* Stepped Isometric Platforms */}
+      {/* Stepped Pop-Tech Isometric Platforms */}
       <motion.g
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -92,19 +92,19 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
         <IsoPlatform
           position={{ x: -4.2, y: 0.4, z: -0.35 }}
           size={{ w: 3.6, d: 5.4, h: 0.7 }}
-          tone="paper"
+          tone="yellow"
         />
         <IsoPlatform
           position={{ x: 9.2, y: -1.4, z: -0.35 }}
           size={{ w: 3.6, d: 4.8, h: 0.7 }}
-          tone="paper"
+          tone="lilac"
         />
         <IsoPlatform
           position={{ x: -0.8, y: -0.8, z: -0.6 }}
           size={{ w: 13.6, d: 8.8, h: 0.65 }}
-          tone="paper"
+          tone="white"
         />
-        <IsoShadow center={{ x: 4.2, y: 3.6, z: 0.06 }} rx={185} ry={88} opacity={0.08} />
+        <IsoShadow center={{ x: 4.2, y: 3.6, z: 0.06 }} rx={185} ry={88} opacity={0.12} />
         <IsoDecor />
       </motion.g>
 
@@ -125,7 +125,7 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
               x2={bottom.x}
               y2={bottom.y}
               stroke={THEME_COLORS.orange}
-              strokeWidth={2}
+              strokeWidth={2.5}
               strokeDasharray="4 4"
             />
           );
@@ -188,23 +188,23 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
         );
       })}
 
-      {/* Floating Spec Panels (Desktop lg+ only) */}
-      <g className="hidden lg:inline">
+      {/* Floating Spec Panels */}
+      <g className="hidden sm:inline">
         <IsoPanel
-          x={52}
-          y={112}
-          skewDeg={14}
+          x={40}
+          y={94}
+          skewDeg={12}
           header={HERO_PANEL_SPECS.left.header}
           lines={HERO_PANEL_SPECS.left.lines}
-          accentColor={THEME_COLORS.orangeTint}
+          accentColor={THEME_COLORS.orange}
         />
         <IsoPanel
-          x={898}
-          y={118}
-          skewDeg={-14}
+          x={900}
+          y={104}
+          skewDeg={-12}
           header={HERO_PANEL_SPECS.right.header}
           lines={HERO_PANEL_SPECS.right.lines}
-          accentColor={THEME_COLORS.tealTint}
+          accentColor={THEME_COLORS.cobalt}
         />
       </g>
 
@@ -214,13 +214,22 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
           pointerEvents="none"
           transform={`translate(${tooltipPt.x.toFixed(1)}, ${tooltipPt.y.toFixed(1)})`}
         >
-          <rect x={-36} y={-24} width={72} height={24} rx={6} fill={THEME_COLORS.ink} />
+          <rect
+            x={-40}
+            y={-26}
+            width={80}
+            height={26}
+            rx={6}
+            fill={THEME_COLORS.ink}
+            stroke={THEME_COLORS.yellow}
+            strokeWidth={1.5}
+          />
           <text
             x={0}
-            y={-8}
+            y={-9}
             textAnchor="middle"
-            fill={THEME_COLORS.paper}
-            fontSize={10.5}
+            fill={THEME_COLORS.yellow}
+            fontSize={11}
             fontWeight={700}
             fontFamily="var(--font-mono), monospace"
           >

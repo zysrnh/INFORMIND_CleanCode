@@ -7,18 +7,18 @@ export interface TonePalette {
 }
 
 export const ISO_COLORS = {
-  ink: '#1F1A17',
-  muted: '#6B625B',
-  bg: '#FAF8F3',
-  accent: '#D95A24',
-  accentSoft: '#F6D9C8',
-  creamLeft: '#EDE6DA',
-  goldPin: '#D4A62A',
+  ink: '#141210',
+  muted: '#524B45',
+  bg: '#FAF7F0',
+  accent: '#FF6B2B',
+  accentSoft: '#FFE2D4',
+  creamLeft: '#EBE4D5',
+  goldPin: '#FFC833',
 } as const;
 
 export const ISO_TONES: Readonly<Record<IsoTone, TonePalette>> = {
-  cream: { top: '#FDFBF7', left: '#EDE6DA', right: '#DCD2C2' },
-  accent: { top: '#E8733E', left: '#D95A24', right: '#B54516' },
-  ink: { top: '#3B332E', left: '#2B2420', right: '#1F1A17' },
-  soft: { top: '#FAF8F3', left: '#E6DDD0', right: '#D6CBB9' },
+  cream: { top: '#FFFFFF', left: '#EBE4D5', right: '#D8CEBA' },
+  accent: { top: '#FF814A', left: '#FF6B2B', right: '#D94D14' },
+  ink: { top: '#35302C', left: '#24201D', right: '#141210' },
+  soft: { top: '#DBE8FF', left: '#A9C8FF', right: '#78A8FF' },
 };

@@ -21,7 +21,20 @@ export interface BoxFaces {
   right: string;
 }
 
-export type IsoToneName = 'paper' | 'orange' | 'teal' | 'tealDark' | 'tan' | 'ink' | 'white';
+export type IsoToneName =
+  | 'paper'
+  | 'orange'
+  | 'teal'
+  | 'tealDark'
+  | 'tan'
+  | 'ink'
+  | 'white'
+  | 'cobalt'
+  | 'yellow'
+  | 'lilac'
+  | 'mint';
+
+export type PopAccentKey = 'blue' | 'yellow' | 'orange' | 'mint' | 'lilac';
 
 export type HeroPartId = 'motherboard' | 'cpu' | 'ram' | 'gpu' | 'psu' | 'ssd' | 'cooler';
 
@@ -30,6 +43,8 @@ export interface HeroStep {
   partId: HeroPartId;
   label: string;
   shortLabel: string;
+  specTag: string;
+  accent: PopAccentKey;
   instruction: string;
   slotCenter: Vec3;
   floatAmp: number;

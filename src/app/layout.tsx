@@ -28,7 +28,7 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="id" className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
-      <body className="min-h-screen overflow-x-hidden antialiased">{children}</body>
+      <body className="min-h-screen overflow-x-clip antialiased">{children}</body>
     </html>
   );
 }
