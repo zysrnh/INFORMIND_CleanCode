@@ -1,9 +1,10 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
+import { ISO_COLORS } from '@/constants/iso-palette';
 import { HERO_COPY, type SectionId } from '@/constants/landing';
 import { useActiveSlot } from '@/hooks/useActiveSlot';
-import { HeroIllustration } from './iso/HeroIllustration';
+import { HeroCardFan } from './HeroCardFan';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
@@ -15,52 +16,65 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
   return (
     <section
       id="beranda"
-      className="landing-section border-b-2 border-ink bg-bg py-8 sm:py-10 lg:border-b-0 lg:py-6"
+      className="landing-section relative overflow-hidden border-b-2 border-ink bg-bg py-12 sm:py-16 lg:border-b-0 lg:py-8"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-col items-center px-4 sm:px-6 lg:px-8">
-        <div className="relative flex w-full items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
-          >
-            <span className="text-[clamp(4.5rem,18vw,15rem)] leading-none font-bold tracking-[-0.06em] text-ink">
-              {HERO_COPY.backdropBrand}
-            </span>
+      <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
+        <defs>
+          <pattern id="hero-blueprint-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path
+              d="M 32 0 L 0 0 0 32"
+              fill="none"
+              stroke={ISO_COLORS.ink}
+              strokeWidth="0.6"
+              opacity="0.08"
+            />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#hero-blueprint-grid)" />
+      </svg>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
+        <div className="relative flex w-full items-center justify-center py-4 sm:py-6">
+          <div className="relative z-0">
+            <HeroCardFan activeCategory={activeCategory} onSelectCategory={selectCategory} />
           </div>
 
-          <div className="relative z-10 w-full max-w-[560px] lg:max-w-[600px]">
-            <HeroIllustration activeCategory={activeCategory} onSelectCategory={selectCategory} />
-          </div>
-        </div>
-
-        <div className="mt-2 flex max-w-2xl flex-col items-center text-center">
-          <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+          <h1 className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-2 text-[clamp(2.4rem,6.5vw,4.75rem)] leading-none font-bold tracking-[-0.03em] text-ink drop-shadow-[0_2px_0_rgba(250,248,243,0.95)]">
             {HERO_COPY.title}
           </h1>
+        </div>
 
-          {activeSlot && (
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+        <p className="mt-5 text-base font-bold text-ink sm:text-lg">
+          {HERO_COPY.subPrefix}{' '}
+          <span className="font-medium text-muted">{HERO_COPY.subSuffix}</span>
+        </p>
+
+        <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
+          {activeSlot ? (
+            <>
               <span className="font-mono font-semibold text-ink">
-                0{String(activeSlot.stepOrder)}
+                0{String(activeSlot.stepOrder)} · {activeSlot.label}:
               </span>{' '}
-              — {activeSlot.instruction}
-            </p>
+              {activeSlot.instruction}
+            </>
+          ) : (
+            HERO_COPY.description
           )}
+        </p>
 
-          <div className="mt-6 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-            <Button variant="primary" href="/simulator" className="w-full sm:w-auto">
-              {HERO_COPY.primaryCta}
-            </Button>
-            <Button
-              variant="secondary"
-              className="w-full sm:w-auto"
-              onClick={() => {
-                onNavigate('alur');
-              }}
-            >
-              {HERO_COPY.secondaryCta}
-            </Button>
-          </div>
+        <div className="mt-7 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+          <Button variant="primary" href="/simulator" className="w-full sm:w-auto">
+            {HERO_COPY.primaryCta}
+          </Button>
+          <Button
+            variant="secondary"
+            className="w-full sm:w-auto"
+            onClick={() => {
+              onNavigate('alur');
+            }}
+          >
+            {HERO_COPY.secondaryCta}
+          </Button>
         </div>
       </div>
     </section>
