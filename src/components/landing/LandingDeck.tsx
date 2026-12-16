@@ -14,21 +14,13 @@ const DESKTOP_BREAKPOINT_PX = 1024;
 const WHEEL_COOLDOWN_MS = 520;
 const WHEEL_THRESHOLD = 20;
 
-const SLIDE_TRANSITION = {
-  duration: 0.46,
-  ease: [0.22, 1, 0.36, 1] as const,
-};
+const WIPE_EASE = [0.22, 1, 0.36, 1] as const;
+const WIPE_DURATION = 0.52;
 
 interface SlideState {
   index: number;
   direction: 1 | -1;
 }
-
-const SLIDE_VARIANTS = {
-  enter: (direction: 1 | -1) => ({ x: `${String(direction * 100)}%` }),
-  center: { x: '0%' },
-  exit: (direction: 1 | -1) => ({ x: `${String(direction * -100)}%` }),
-};
 
 function renderSection(id: SectionId, onNavigate: (next: SectionId) => void): ReactNode {
   switch (id) {
@@ -101,6 +93,10 @@ export function LandingDeck() {
     [isDesktop, totalSlides],
   );
 
+  const wipeEnterClip = slide.direction === 1 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)';
+  const scanStartLeft = slide.direction === 1 ? '100%' : '0%';
+  const scanEndLeft = slide.direction === 1 ? '0%' : '100%';
+
   return (
     <div
       onWheel={handleWheel}
@@ -125,20 +121,32 @@ export function LandingDeck() {
 
       {isDesktop ? (
         <main className="relative flex-1 overflow-hidden">
-          <AnimatePresence initial={false} custom={slide.direction} mode="sync">
+          <AnimatePresence initial={false} mode="sync">
             <motion.div
               key={activeId}
-              custom={slide.direction}
-              variants={prefersReducedMotion ? undefined : SLIDE_VARIANTS}
-              initial={prefersReducedMotion ? { opacity: 0 } : 'enter'}
-              animate={prefersReducedMotion ? { opacity: 1 } : 'center'}
-              exit={prefersReducedMotion ? { opacity: 0 } : 'exit'}
-              transition={prefersReducedMotion ? { duration: 0.12 } : SLIDE_TRANSITION}
-              className="absolute inset-0 h-full w-full border-r-2 border-l-2 border-ink bg-bg"
+              initial={prefersReducedMotion ? { opacity: 0 } : { clipPath: wipeEnterClip }}
+              animate={prefersReducedMotion ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)' }}
+              exit={{ opacity: 1 }}
+              transition={{
+                duration: prefersReducedMotion ? 0.15 : WIPE_DURATION,
+                ease: WIPE_EASE,
+              }}
+              className="absolute inset-0 h-full w-full"
             >
               {renderSection(activeId, handleNavigate)}
             </motion.div>
           </AnimatePresence>
+
+          {!prefersReducedMotion && (
+            <motion.div
+              key={`deck-scan-${activeId}-${String(slide.direction)}`}
+              aria-hidden="true"
+              initial={{ left: scanStartLeft, opacity: 1 }}
+              animate={{ left: scanEndLeft, opacity: 0 }}
+              transition={{ duration: WIPE_DURATION, ease: WIPE_EASE }}
+              className="pointer-events-none absolute top-0 bottom-0 z-30 w-[2px] bg-ink"
+            />
+          )}
         </main>
       ) : (
         <main>
