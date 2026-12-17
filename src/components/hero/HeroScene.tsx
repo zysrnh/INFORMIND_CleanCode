@@ -217,26 +217,34 @@ export function HeroScene({
       })}
 
       {/* Floating Spec Panels */}
-      {showSpecPanels && (
-        <g className="hidden sm:inline">
-          <IsoPanel
-            x={120}
-            y={115}
-            skewDeg={10}
-            header={HERO_PANEL_SPECS.left.header}
-            lines={HERO_PANEL_SPECS.left.lines}
-            accentColor={THEME_COLORS.orange}
-          />
-          <IsoPanel
-            x={780}
-            y={125}
-            skewDeg={-10}
-            header={HERO_PANEL_SPECS.right.header}
-            lines={HERO_PANEL_SPECS.right.lines}
-            accentColor={THEME_COLORS.cobalt}
-          />
-        </g>
-      )}
+      <motion.g
+        initial={false}
+        animate={{ opacity: showSpecPanels ? 1 : 0 }}
+        transition={{
+          duration: prefersReducedMotion ? 0.12 : showSpecPanels ? 0.18 : 0.16,
+          delay: prefersReducedMotion ? 0 : showSpecPanels ? 0.34 : 0,
+          ease: 'easeOut',
+        }}
+        style={{ pointerEvents: showSpecPanels ? 'auto' : 'none' }}
+        className="hidden sm:inline"
+      >
+        <IsoPanel
+          x={120}
+          y={115}
+          skewDeg={10}
+          header={HERO_PANEL_SPECS.left.header}
+          lines={HERO_PANEL_SPECS.left.lines}
+          accentColor={THEME_COLORS.orange}
+        />
+        <IsoPanel
+          x={780}
+          y={125}
+          skewDeg={-10}
+          header={HERO_PANEL_SPECS.right.header}
+          lines={HERO_PANEL_SPECS.right.lines}
+          accentColor={THEME_COLORS.cobalt}
+        />
+      </motion.g>
 
       {/* Hover Tooltip */}
       {hoveredStep && tooltipPt && (
