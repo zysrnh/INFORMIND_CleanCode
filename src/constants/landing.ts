@@ -55,7 +55,8 @@ export const SLOT_ACCENT_BY_CATEGORY: Readonly<Record<HardwareCategory, PopAccen
 
 export const HERO_COPY = {
   titleTop: 'RAKIT PC',
-  titleBottom: 'TANPA TAKUT SALAH.',
+  titleBottomPrefix: 'TANPA TAKUT',
+  titleBottomAccent: 'SALAH.',
   subPrefix: 'Belajar hardware interaktif',
   subSuffix: 'dengan validasi soket, daya PSU & simulasi POST',
   primaryCta: 'Mulai Rakit PC',

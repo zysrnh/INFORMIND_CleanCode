@@ -25,7 +25,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
       {/* Soft Curved Corner Color Blocks (Flat, Zero Gradients) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-2 -right-2 hidden h-[68%] w-[48%] rounded-bl-[56px] border-b-2 border-l-2 border-ink bg-pop-yellow lg:block"
+        className="pointer-events-none absolute -top-2 -right-2 hidden h-[70%] w-[46%] rounded-bl-[56px] border-b-2 border-l-2 border-ink bg-pop-yellow lg:block"
       />
       <div
         aria-hidden="true"
@@ -47,7 +47,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           <HeroCopy activeStep={activeStep} onSelectPart={selectPart} onNavigate={onNavigate} />
         </div>
 
-        <div className="flex items-center justify-center lg:col-span-7">
+        <div className="flex items-center justify-center lg:col-span-7 lg:-mt-2">
           <div className="w-full rounded-[22px] border-2 border-ink bg-bg/95 p-3 shadow-[4px_4px_0_var(--ink)] sm:p-4 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
             <HeroScene
               activeStep={activeStep}
