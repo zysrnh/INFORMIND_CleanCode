@@ -64,20 +64,6 @@ export function Navbar({ activeId, onNavigate }: NavbarProps) {
           <span className="text-xl font-bold tracking-tight text-ink">{NAVBAR_COPY.brand}</span>
         </button>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <Button
-            variant="compactSecondary"
-            onClick={() => {
-              handleSelect('helper');
-            }}
-          >
-            {NAVBAR_COPY.glossaryCta}
-          </Button>
-          <Button variant="compactPrimary" href="/simulator">
-            {NAVBAR_COPY.startCta} ↗
-          </Button>
-        </div>
-
         <div className="flex items-center gap-2 lg:hidden">
           <Button variant="compactPrimary" href="/simulator" className="hidden sm:inline-flex">
             {NAVBAR_COPY.startCta}
