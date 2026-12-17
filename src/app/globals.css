@@ -208,8 +208,25 @@ code,
   animation: pc-part-install 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes pc-tooltip-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pc-tooltip-in {
+  transform-origin: 0 0;
+  animation: pc-tooltip-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pc-part-install {
+  .pc-part-install,
+  .pc-tooltip-in {
     animation: none;
   }
 }
