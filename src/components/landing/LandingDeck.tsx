@@ -10,6 +10,7 @@ import { HERO_MOTION } from '@/constants/theme';
 import { useDeckNavigation } from '@/hooks/useDeckNavigation';
 import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
+import { DeckBackdrop } from './DeckBackdrop';
 import { DeckWipeOverlay, WIPE_DURATION_SEC } from './DeckWipeOverlay';
 import { HelperSection } from './HelperSection';
 import { WorkflowSection } from './WorkflowSection';
@@ -36,8 +37,9 @@ export function LandingDeck() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="min-h-screen bg-bg text-ink lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden lg:p-4">
-      <div className="relative flex min-h-screen flex-col bg-bg lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-[26px] lg:border-2 lg:border-ink lg:bg-surface lg:shadow-[4px_4px_0_var(--ink)]">
+    <div className="relative min-h-screen bg-bg text-ink lg:flex lg:h-dvh lg:items-center lg:justify-center lg:overflow-hidden lg:px-10 lg:py-7">
+      <DeckBackdrop />
+      <div className="relative z-10 flex min-h-screen w-full flex-col bg-bg lg:h-full lg:min-h-0 lg:max-w-[1320px] lg:overflow-hidden lg:rounded-[26px] lg:border-2 lg:border-ink lg:bg-surface lg:shadow-[5px_5px_0_var(--ink)]">
         <Navbar activeId={activeId} onNavigate={handleNavigate} />
 
         {isDesktop ? (
