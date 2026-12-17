@@ -12,22 +12,22 @@ export function HelperSection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section id="helper" className="landing-section bg-surface py-12 sm:py-16 lg:py-4">
+    <section id="helper" className="landing-section bg-surface py-12 sm:py-16 lg:py-2">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-7 lg:px-8">
         <SectionHeader
           title={SECTION_COPY.helper.title}
           description={SECTION_COPY.helper.description}
         />
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="mt-6 grid gap-6 lg:mt-4 lg:grid-cols-12 lg:gap-5">
           <div className="lg:col-span-7">
             <h3 className="text-sm font-bold text-ink">{SECTION_COPY.helper.slotHeading}</h3>
-            <ol className="mt-3 grid gap-3 sm:grid-cols-2">
+            <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:mt-2.5 lg:gap-2.5">
               {SLOT_DEFINITIONS.map((slot) => {
                 const accentKey = SLOT_ACCENT_BY_CATEGORY[slot.category];
                 const accent = POP_ACCENT_STYLES[accentKey];
                 return (
-                  <li key={slot.category} className="nb-card bg-bg p-3.5">
+                  <li key={slot.category} className="nb-card bg-bg p-3.5 lg:p-3">
                     <span
                       className={`inline-flex rounded-full border-2 border-ink px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink ${accent.bg}`}
                     >
