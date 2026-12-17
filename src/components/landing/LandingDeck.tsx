@@ -10,11 +10,11 @@ import { HERO_MOTION } from '@/constants/theme';
 import { useDeckNavigation } from '@/hooks/useDeckNavigation';
 import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
+import { DeckWipeOverlay, WIPE_DURATION_SEC } from './DeckWipeOverlay';
 import { HelperSection } from './HelperSection';
 import { WorkflowSection } from './WorkflowSection';
 
-const SLIDE_OFFSET_PX = 28;
-const SLIDE_DURATION = 0.36;
+const REDUCED_MOTION_DURATION = 0.14;
 
 function renderSection(id: SectionId, onNavigate: (next: SectionId) => void): ReactNode {
   switch (id) {
@@ -42,22 +42,26 @@ export function LandingDeck() {
 
         {isDesktop ? (
           <main className="relative flex-1 overflow-hidden">
-            <AnimatePresence initial={false} mode="wait">
+            <AnimatePresence initial={false} mode="sync">
               <motion.div
                 key={activeId}
                 initial={
                   prefersReducedMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, x: slide.direction * SLIDE_OFFSET_PX }
+                    : {
+                        clipPath:
+                          slide.direction === 1 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)',
+                        zIndex: 10,
+                      }
                 }
-                animate={{ opacity: 1, x: 0 }}
-                exit={
+                animate={
                   prefersReducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, x: slide.direction * -SLIDE_OFFSET_PX }
+                    ? { opacity: 1 }
+                    : { clipPath: 'inset(0% 0% 0% 0%)', zIndex: 10 }
                 }
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0.25, zIndex: 0 }}
                 transition={{
-                  duration: prefersReducedMotion ? 0.14 : SLIDE_DURATION,
+                  duration: prefersReducedMotion ? REDUCED_MOTION_DURATION : WIPE_DURATION_SEC,
                   ease: HERO_MOTION.smoothEase,
                 }}
                 className="absolute inset-0 h-full w-full"
@@ -65,6 +69,13 @@ export function LandingDeck() {
                 {renderSection(activeId, handleNavigate)}
               </motion.div>
             </AnimatePresence>
+
+            {!prefersReducedMotion && slide.transitionId > 0 && (
+              <DeckWipeOverlay
+                slideKey={`wipe-${String(slide.transitionId)}`}
+                direction={slide.direction}
+              />
+            )}
           </main>
         ) : (
           <main>

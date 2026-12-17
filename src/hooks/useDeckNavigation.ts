@@ -14,6 +14,7 @@ const MIN_SCROLLABLE_OVERFLOW_PX = 24;
 export interface SlideState {
   index: number;
   direction: 1 | -1;
+  transitionId: number;
 }
 
 export interface DeckNavigationState {
@@ -69,7 +70,7 @@ function getKeyboardDirection(key: string): 1 | -1 | 0 {
 }
 
 export function useDeckNavigation(): DeckNavigationState {
-  const [slide, setSlide] = useState<SlideState>({ index: 0, direction: 1 });
+  const [slide, setSlide] = useState<SlideState>({ index: 0, direction: 1, transitionId: 0 });
   const [isDesktop, setIsDesktop] = useState(true);
   const lastWheelTriggerRef = useRef(0);
   const lastWheelEventRef = useRef(0);
@@ -94,7 +95,7 @@ export function useDeckNavigation(): DeckNavigationState {
       setSlide((prev) => {
         const nextIndex = Math.max(0, Math.min(totalSlides - 1, prev.index + direction));
         if (nextIndex === prev.index) return prev;
-        return { index: nextIndex, direction };
+        return { index: nextIndex, direction, transitionId: prev.transitionId + 1 };
       });
     },
     [totalSlides],
@@ -103,10 +104,14 @@ export function useDeckNavigation(): DeckNavigationState {
   const handleNavigate = useCallback((id: SectionId) => {
     const nextIndex = NAV_ITEMS.findIndex((item) => item.id === id);
     if (nextIndex !== -1) {
-      setSlide((prev) => ({
-        index: nextIndex,
-        direction: nextIndex >= prev.index ? 1 : -1,
-      }));
+      setSlide((prev) => {
+        if (nextIndex === prev.index) return prev;
+        return {
+          index: nextIndex,
+          direction: nextIndex >= prev.index ? 1 : -1,
+          transitionId: prev.transitionId + 1,
+        };
+      });
     }
 
     if (typeof window !== 'undefined' && window.innerWidth < DESKTOP_BREAKPOINT_PX) {
@@ -118,6 +123,7 @@ export function useDeckNavigation(): DeckNavigationState {
     setSlide((prev) => ({
       index: (prev.index + 1) % totalSlides,
       direction: 1,
+      transitionId: prev.transitionId + 1,
     }));
   }, [totalSlides]);
 
