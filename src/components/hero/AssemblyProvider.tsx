@@ -21,11 +21,12 @@ import {
 } from '@/engine/assembly';
 import type { MountId } from '@/types/iso';
 
-const AUTO_ASSEMBLE_INTERVAL_MS = 160;
+const AUTO_ASSEMBLE_INTERVAL_MS = 260;
 const EMPTY_BUILD: Assembly = { ...INITIAL_BUILD, installed: [] };
 
 interface Workbench extends Assembly {
   act: Dispatch<AssemblyAction>;
+  assembling: boolean;
   dragging: MountId | null;
   setDragging: (id: MountId | null) => void;
 }
@@ -35,11 +36,14 @@ const WorkbenchContext = createContext<Workbench | null>(null);
 export function AssemblyProvider({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const [state, dispatch] = useReducer(updateAssembly, EMPTY_BUILD);
+  const [cancelled, setCancelled] = useState(false);
   const [dragging, setDragging] = useState<MountId | null>(null);
   const cancelledRef = useRef(false);
+  const assembling = !reduced && !cancelled && state.installed.length < MOUNT_ORDER.length;
 
   const act: Dispatch<AssemblyAction> = useCallback((action) => {
     cancelledRef.current = true;
+    setCancelled(true);
     dispatch(action);
   }, []);
 
@@ -58,6 +62,9 @@ export function AssemblyProvider({ children }: { children: ReactNode }) {
       }
       dispatch(part);
       index += 1;
+      if (index >= MOUNT_ORDER.length) {
+        window.clearInterval(timer);
+      }
     }, AUTO_ASSEMBLE_INTERVAL_MS);
 
     return () => {
@@ -66,7 +73,7 @@ export function AssemblyProvider({ children }: { children: ReactNode }) {
   }, [reduced]);
 
   return (
-    <WorkbenchContext.Provider value={{ ...state, act, dragging, setDragging }}>
+    <WorkbenchContext.Provider value={{ ...state, act, assembling, dragging, setDragging }}>
       {children}
     </WorkbenchContext.Provider>
   );

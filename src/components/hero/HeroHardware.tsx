@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import { useProjection } from '@/components/iso/ProjectionContext';
 import {
   CaseModel,
@@ -17,7 +16,6 @@ import { PowerLeads, PsuModel } from '@/components/iso/parts/PsuModel';
 import { RamModel } from '@/components/iso/parts/RamModel';
 import { SsdModel } from '@/components/iso/parts/SsdModel';
 import { ASSEMBLY_DRAG, getStep } from '@/constants/assembly';
-import { HERO_MOTION } from '@/constants/theme';
 import { missingParent } from '@/engine/assembly';
 import type { MountId, HeroPartId } from '@/types/iso';
 import { useAssembly } from './AssemblyProvider';
@@ -68,8 +66,7 @@ function orderParts(frontX: number, frontY: number): MountId[] {
 }
 
 function Mount({ id, hover, hovered, rotating }: Interaction & { id: MountId }) {
-  const { installed, focus, act, closed, dragging, setDragging } = useAssembly();
-  const reduced = useReducedMotion();
+  const { installed, focus, act, closed, assembling, dragging, setDragging } = useAssembly();
   const mounted = installed.includes(id);
   const step = getStep(id);
   const active = dragging ? dragging === id : hovered === id || focus === id;
@@ -78,7 +75,7 @@ function Mount({ id, hover, hovered, rotating }: Interaction & { id: MountId }) 
   const covered =
     (id === 'paste' && installed.includes('cooler')) ||
     (id === 'cpu' && installed.includes('cooler'));
-  if (!mounted && (!ready || closed)) return null;
+  if (!mounted && (!ready || closed || assembling)) return null;
   return (
     <g
       role="button"
@@ -127,13 +124,9 @@ function Mount({ id, hover, hovered, rotating }: Interaction & { id: MountId }) 
       }}
     >
       {mounted ? (
-        <motion.g
-          initial={reduced ? false : { y: -25, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={HERO_MOTION.snapSpring}
-        >
+        <g className="pc-part-install">
           <Model isHighlighted={active} />
-        </motion.g>
+        </g>
       ) : (
         <>
           {(id === 'fans' || id === 'topfans') && <EmptyRack front={id === 'fans'} />}
@@ -186,7 +179,11 @@ export function HeroHardware(props: Interaction) {
       {orderParts(frontX, frontY).map((id) => (
         <Mount key={id} {...props} id={id} />
       ))}
-      {installed.includes('motherboard') && <BoardHeatsinks foreground />}
+      {installed.includes('motherboard') && (
+        <g className="pc-part-install">
+          <BoardHeatsinks foreground />
+        </g>
+      )}
       {frontY < 0 && roof}
       {frontX >= 0 ? front : rear}
       {dragging && !closed && !missingParent(dragging, installed) && (

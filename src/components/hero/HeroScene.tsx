@@ -49,7 +49,7 @@ export function HeroScene({
         viewBox={viewBox}
         role="group"
         aria-label={HERO_COPY.illustrationAriaLabel}
-        className={'h-auto w-full select-none ' + className}
+        className={'h-auto w-full overflow-visible select-none ' + className}
       >
         <title>{HERO_COPY.illustrationTitle}</title>
         <AssemblyBase isOrbitView={isOrbitView} />
