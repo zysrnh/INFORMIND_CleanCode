@@ -50,7 +50,7 @@ export function LandingDeck() {
                     ? { opacity: 0 }
                     : {
                         clipPath:
-                          slide.direction === 1 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)',
+                          slide.direction === 1 ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 0% 100%)',
                         zIndex: 10,
                       }
                 }
