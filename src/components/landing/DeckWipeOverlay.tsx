@@ -8,7 +8,7 @@ export const WIPE_DURATION_SEC = 0.52;
 interface ScanlineStrip {
   id: string;
   offsetPx: number;
-  heightClass: string;
+  widthClass: string;
   colorClass: string;
   delayRatio: number;
 }
@@ -17,35 +17,35 @@ const SCANLINE_STRIPS: readonly ScanlineStrip[] = [
   {
     id: 'strip-1',
     offsetPx: 6,
-    heightClass: 'h-[2px]',
+    widthClass: 'w-[2px]',
     colorClass: 'bg-ink/85',
     delayRatio: 0.015,
   },
   {
     id: 'strip-2',
     offsetPx: 14,
-    heightClass: 'h-[3px]',
+    widthClass: 'w-[3px]',
     colorClass: 'bg-pop-orange/80',
     delayRatio: 0.03,
   },
   {
     id: 'strip-3',
     offsetPx: 22,
-    heightClass: 'h-[2px]',
+    widthClass: 'w-[2px]',
     colorClass: 'bg-ink/60',
     delayRatio: 0.045,
   },
   {
     id: 'strip-4',
     offsetPx: 32,
-    heightClass: 'h-[1.5px]',
+    widthClass: 'w-[1.5px]',
     colorClass: 'bg-pop-yellow/90',
     delayRatio: 0.06,
   },
   {
     id: 'strip-5',
     offsetPx: 42,
-    heightClass: 'h-[1px]',
+    widthClass: 'w-[1px]',
     colorClass: 'bg-ink/40',
     delayRatio: 0.075,
   },
@@ -57,34 +57,34 @@ interface DeckWipeOverlayProps {
 }
 
 export function DeckWipeOverlay({ slideKey, direction }: DeckWipeOverlayProps) {
-  // Direction 1 sweeps bottom-to-top to match the incoming slide's clip-path reveal.
-  const startY = direction === 1 ? '100%' : '0%';
-  const endY = direction === 1 ? '0%' : '100%';
-  const trailSign = direction === 1 ? 1 : -1;
+  // Direction 1 sweeps left-to-right to match the incoming slide's horizontal clip-path reveal.
+  const startX = direction === 1 ? '0%' : '100%';
+  const endX = direction === 1 ? '100%' : '0%';
+  const trailSign = direction === 1 ? -1 : 1;
 
   return (
     <div key={slideKey} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
       <motion.div
-        initial={{ top: startY, opacity: 1 }}
-        animate={{ top: endY, opacity: [1, 1, 1, 0] }}
+        initial={{ left: startX, opacity: 1 }}
+        animate={{ left: endX, opacity: [1, 1, 1, 0] }}
         transition={{
-          top: { duration: WIPE_DURATION_SEC, ease: HERO_MOTION.smoothEase },
+          left: { duration: WIPE_DURATION_SEC, ease: HERO_MOTION.smoothEase },
           opacity: { duration: WIPE_DURATION_SEC, times: [0, 0.75, 0.9, 1] },
         }}
-        className="absolute right-0 left-0 h-[1.5px] bg-ink"
+        className="absolute top-0 bottom-0 w-[1.5px] bg-ink"
       />
 
       {SCANLINE_STRIPS.map((strip) => (
         <motion.div
           key={strip.id}
-          initial={{ top: startY, y: strip.offsetPx * trailSign, opacity: 0 }}
+          initial={{ left: startX, x: strip.offsetPx * trailSign, opacity: 0 }}
           animate={{
-            top: endY,
-            y: strip.offsetPx * trailSign,
+            left: endX,
+            x: strip.offsetPx * trailSign,
             opacity: [0, 0.95, 0.85, 0],
           }}
           transition={{
-            top: {
+            left: {
               duration: WIPE_DURATION_SEC,
               delay: strip.delayRatio,
               ease: HERO_MOTION.smoothEase,
@@ -95,7 +95,7 @@ export function DeckWipeOverlay({ slideKey, direction }: DeckWipeOverlayProps) {
               times: [0, 0.2, 0.75, 1],
             },
           }}
-          className={`absolute right-0 left-0 ${strip.heightClass} ${strip.colorClass}`}
+          className={`absolute top-0 bottom-0 ${strip.widthClass} ${strip.colorClass}`}
         />
       ))}
     </div>
