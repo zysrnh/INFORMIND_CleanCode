@@ -10,6 +10,10 @@ const WHEEL_TRIGGER_PX = 36;
 const LINE_HEIGHT_PX = 24;
 const SCROLL_EDGE_TOLERANCE_PX = 2;
 const MIN_SCROLLABLE_OVERFLOW_PX = 24;
+const DEFAULT_SLIDE_INDEX = Math.max(
+  0,
+  NAV_ITEMS.findIndex((item) => item.id === 'beranda'),
+);
 
 export interface SlideState {
   index: number;
@@ -70,7 +74,11 @@ function getKeyboardDirection(key: string): 1 | -1 | 0 {
 }
 
 export function useDeckNavigation(): DeckNavigationState {
-  const [slide, setSlide] = useState<SlideState>({ index: 0, direction: 1, transitionId: 0 });
+  const [slide, setSlide] = useState<SlideState>({
+    index: DEFAULT_SLIDE_INDEX,
+    direction: 1,
+    transitionId: 0,
+  });
   const [isDesktop, setIsDesktop] = useState(true);
   const lastWheelTriggerRef = useRef(0);
   const lastWheelEventRef = useRef(0);
