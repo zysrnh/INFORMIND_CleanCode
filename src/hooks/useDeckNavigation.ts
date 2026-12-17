@@ -9,6 +9,7 @@ const WHEEL_RESET_MS = 180;
 const WHEEL_TRIGGER_PX = 36;
 const LINE_HEIGHT_PX = 24;
 const SCROLL_EDGE_TOLERANCE_PX = 2;
+const MIN_SCROLLABLE_OVERFLOW_PX = 24;
 
 export interface SlideState {
   index: number;
@@ -43,7 +44,7 @@ function canScrollInnerSection(event: WheelEvent): boolean {
   const section = event.target.closest<HTMLElement>('.landing-section');
   if (!section) return false;
 
-  const isScrollable = section.scrollHeight - section.clientHeight > SCROLL_EDGE_TOLERANCE_PX;
+  const isScrollable = section.scrollHeight - section.clientHeight > MIN_SCROLLABLE_OVERFLOW_PX;
   if (!isScrollable) return false;
 
   if (event.deltaY > 0) {

@@ -154,15 +154,17 @@ code,
   display: none;
 }
 
-.landing-section {
-  scroll-margin-top: 4rem;
-}
-
-@media (min-width: 1024px) {
+@layer components {
   .landing-section {
-    height: 100%;
-    display: flex;
-    align-items: safe center;
-    overflow-y: auto;
+    scroll-margin-top: 4rem;
+  }
+
+  @media (min-width: 1024px) {
+    .landing-section {
+      height: 100%;
+      display: flex;
+      align-items: safe center;
+      overflow-y: auto;
+    }
   }
 }
