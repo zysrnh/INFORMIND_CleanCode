@@ -33,7 +33,7 @@ function renderSection(id: SectionId, onNavigate: (next: SectionId) => void): Re
 }
 
 export function LandingDeck() {
-  const { slide, activeId, isDesktop, handleNavigate, handleStepNext } = useDeckNavigation();
+  const { slide, activeId, isDesktop, handleNavigate } = useDeckNavigation();
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -92,7 +92,7 @@ export function LandingDeck() {
             />
           )}
 
-          <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} onNext={handleStepNext} />
+          <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} />
         </div>
       </div>
     </div>

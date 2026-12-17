@@ -1,16 +1,15 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { NAV_ITEMS, NAVBAR_COPY, type SectionId } from '@/constants/landing';
+import { NAV_ITEMS, type SectionId } from '@/constants/landing';
 import { HERO_MOTION, POP_ACCENT_STYLES } from '@/constants/theme';
 
 interface DeckBottomRailProps {
   activeId: SectionId;
   onNavigate: (id: SectionId) => void;
-  onNext: () => void;
 }
 
-export function DeckBottomRail({ activeId, onNavigate, onNext }: DeckBottomRailProps) {
+export function DeckBottomRail({ activeId, onNavigate }: DeckBottomRailProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -45,15 +44,6 @@ export function DeckBottomRail({ activeId, onNavigate, onNext }: DeckBottomRailP
           );
         })}
       </nav>
-
-      <button
-        type="button"
-        onClick={onNext}
-        aria-label={NAVBAR_COPY.nextSlideLabel}
-        className="nb-interactive nb-focus flex h-10 w-10 cursor-pointer items-center justify-center bg-pop-yellow font-mono text-base font-bold text-ink"
-      >
-        →
-      </button>
     </div>
   );
 }

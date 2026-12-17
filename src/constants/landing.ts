@@ -71,14 +71,13 @@ export const NAVBAR_COPY = {
   startCta: 'Mulai Rakit',
   openMenuLabel: 'Buka menu navigasi',
   closeMenuLabel: 'Tutup menu navigasi',
-  nextSlideLabel: 'Halaman berikutnya',
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'helper', label: 'Bantuan', href: '#helper', accent: 'mint' },
-  { id: 'alur', label: 'Cara Kerja', href: '#alur', accent: 'orange' },
-  { id: 'beranda', label: 'Beranda', href: '#beranda', accent: 'yellow' },
   { id: 'about', label: 'Tentang', href: '#about', accent: 'blue' },
+  { id: 'beranda', label: 'Beranda', href: '#beranda', accent: 'yellow' },
+  { id: 'alur', label: 'Cara Kerja', href: '#alur', accent: 'orange' },
   { id: 'kontak', label: 'Kontak', href: '#kontak', accent: 'lilac' },
 ];
 
