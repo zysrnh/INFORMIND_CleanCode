@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import { useAssembly } from '@/components/hero/AssemblyProvider';
 import { ASSEMBLY_DRAG, MOUNT_ORDER, getStep } from '@/constants/assembly';
 import type { MountId } from '@/types/iso';
@@ -6,7 +5,7 @@ import type { MountId } from '@/types/iso';
 const CARD =
   'pointer-events-auto overflow-hidden rounded-2xl border-2 border-ink bg-surface text-sm text-ink shadow-[4px_4px_0_var(--ink)] lg:absolute lg:top-4 lg:w-[17%] lg:max-w-[198px]';
 const ACTION =
-  'nb-focus w-full cursor-pointer rounded-full border-2 border-ink px-2 py-2 text-xs font-bold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50';
+  'nb-focus w-full cursor-pointer rounded-full border-2 border-ink px-2 py-2 text-xs font-bold transition-[transform,box-shadow,background-color] duration-150 hover:-translate-y-0.5 hover:shadow-[2px_2px_0_var(--ink)] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none';
 
 function InventoryItem({ id }: { id: MountId }) {
   const { installed, act, power, closed, dragging, setDragging } = useAssembly();
@@ -33,7 +32,7 @@ function InventoryItem({ id }: { id: MountId }) {
         setDragging(null);
       }}
       className={
-        'nb-focus flex cursor-pointer items-center justify-start gap-1 rounded-lg border-[1.5px] border-ink px-1.5 py-1.5 text-[11px] font-bold hover:bg-pop-yellow ' +
+        'nb-focus flex cursor-pointer items-center justify-start gap-1 rounded-lg border-[1.5px] border-ink px-1.5 py-1.5 text-[11px] font-bold transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-pop-yellow hover:shadow-[2px_2px_0_var(--ink)] active:translate-y-0 active:scale-[0.97] ' +
         (dragging === id ? 'bg-pop-yellow' : fitted ? 'bg-pop-mint/30' : 'bg-white')
       }
     >
@@ -47,7 +46,11 @@ function Inventory() {
   const { installed, act, closed, power } = useAssembly();
   const full = installed.length === MOUNT_ORDER.length;
   return (
-    <div className={CARD + ' lg:left-4 lg:max-h-[calc(100%-120px)] lg:overflow-auto'}>
+    <div
+      className={
+        CARD + ' workflow-panel-left lg:left-4 lg:max-h-[calc(100%-120px)] lg:overflow-auto'
+      }
+    >
       <div className="flex justify-between border-b-2 border-ink bg-pop-yellow px-3 py-2 font-bold">
         <span>Komponen</span>
         <span className="font-mono text-xs">
@@ -92,7 +95,7 @@ function CaseControls() {
   const hint = 'Klik komponen untuk melepas. Klik + atau seret komponen ke slotnya.';
   const step = dragging ?? focus;
   return (
-    <div className={CARD + ' lg:right-4'}>
+    <div className={CARD + ' workflow-panel-right lg:right-4'}>
       <div
         className={
           'flex items-center justify-between border-b-2 border-ink px-3 py-2 font-bold ' +
@@ -136,16 +139,10 @@ function CaseControls() {
 }
 
 export function WorkflowPanels() {
-  const reduced = useReducedMotion();
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={reduced ? { duration: 0 } : { duration: 0.2, delay: 0.26 }}
-      className="pointer-events-none flex w-full flex-col-reverse gap-3 lg:absolute lg:inset-0 lg:block"
-    >
+    <div className="pointer-events-none flex w-full flex-col-reverse gap-3 lg:absolute lg:inset-0 lg:block">
       <Inventory />
       <CaseControls />
-    </motion.div>
+    </div>
   );
 }

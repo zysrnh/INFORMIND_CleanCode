@@ -224,9 +224,57 @@ code,
   animation: pc-tooltip-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes workflow-panel-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes workflow-panel-right {
+  0% {
+    opacity: 0;
+    transform: translateX(22px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes workflow-panel-up {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.workflow-panel-left {
+  animation: workflow-panel-left 320ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.workflow-panel-right {
+  animation: workflow-panel-right 320ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.workflow-panel-up {
+  animation: workflow-panel-up 300ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pc-part-install,
-  .pc-tooltip-in {
+  .pc-tooltip-in,
+  .workflow-panel-left,
+  .workflow-panel-right,
+  .workflow-panel-up {
     animation: none;
   }
 }
