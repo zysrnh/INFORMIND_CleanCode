@@ -26,7 +26,6 @@ export interface DeckNavigationState {
   activeId: SectionId;
   isDesktop: boolean;
   handleNavigate: (id: SectionId) => void;
-  handleStepNext: () => void;
 }
 
 function normalizeWheelDelta(event: WheelEvent): number {
@@ -127,14 +126,6 @@ export function useDeckNavigation(): DeckNavigationState {
     }
   }, []);
 
-  const handleStepNext = useCallback(() => {
-    setSlide((prev) => ({
-      index: (prev.index + 1) % totalSlides,
-      direction: 1,
-      transitionId: prev.transitionId + 1,
-    }));
-  }, [totalSlides]);
-
   useEffect(() => {
     if (!isDesktop) return undefined;
 
@@ -204,6 +195,5 @@ export function useDeckNavigation(): DeckNavigationState {
     activeId,
     isDesktop,
     handleNavigate,
-    handleStepNext,
   };
 }
