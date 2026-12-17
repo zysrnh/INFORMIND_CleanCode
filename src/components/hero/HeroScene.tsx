@@ -24,6 +24,7 @@ interface HeroSceneProps {
   hoveredPart: HeroPartId | null;
   onHoverPart: (partId: HeroPartId | null) => void;
   onClickPart: (partId: HeroPartId) => void;
+  className?: string;
 }
 
 const RENDER_ORDER: readonly HeroPartId[] = [
@@ -55,7 +56,13 @@ function renderPartModel(partId: HeroPartId, isHighlighted: boolean): ReactNode 
   }
 }
 
-export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }: HeroSceneProps) {
+export function HeroScene({
+  activeStep,
+  hoveredPart,
+  onHoverPart,
+  onClickPart,
+  className = 'max-w-[820px] lg:max-h-[calc(100dvh-15rem)]',
+}: HeroSceneProps) {
   const prefersReducedMotion = useReducedMotion();
   const activePartId = activeStep?.partId ?? 'cpu';
   const hoveredStep = hoveredPart ? HERO_STEPS.find((s) => s.partId === hoveredPart) : undefined;
@@ -68,7 +75,7 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
       viewBox={DIORAMA_VIEWBOX}
       role="img"
       aria-label={HERO_COPY.illustrationAriaLabel}
-      className="h-auto w-full max-w-[820px] select-none lg:max-h-[calc(100dvh-15rem)]"
+      className={`h-auto w-full select-none ${className}`}
     >
       <title>{HERO_COPY.illustrationTitle}</title>
       <defs>
