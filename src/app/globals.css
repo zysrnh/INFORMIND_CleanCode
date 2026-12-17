@@ -273,12 +273,28 @@ code,
   animation: workflow-panel-up 300ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 }
 
+@keyframes catalog-attention {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.catalog-attention {
+  background-color: var(--pop-yellow);
+  animation: catalog-attention 340ms ease-in-out 3 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pc-part-install,
   .pc-tooltip-in,
   .workflow-panel-left,
   .workflow-panel-right,
-  .workflow-panel-up {
+  .workflow-panel-up,
+  .catalog-attention {
     animation: none;
   }
 }

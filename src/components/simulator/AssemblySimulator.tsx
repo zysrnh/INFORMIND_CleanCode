@@ -6,7 +6,7 @@ import { DeckBackdrop } from '@/components/landing/DeckBackdrop';
 import { BuildCanvas, type BuildCanvasProps } from '@/components/simulator/canvas/BuildCanvas';
 import { Button } from '@/components/ui/Button';
 import { NAVBAR_COPY } from '@/constants/landing';
-import { ACTION_LABELS, SIMULATOR_TEXT } from '@/constants/simulator-text';
+import { ACTION_LABELS, ASSEMBLY_MESSAGES, SIMULATOR_TEXT } from '@/constants/simulator-text';
 import { useAssembly } from '@/hooks/useAssembly';
 import type { PostSequence } from '@/hooks/usePostSequence';
 import { ActionBar } from './ActionBar';
@@ -25,6 +25,13 @@ function getPostStatus({ isRunning, result }: PostSequence): BuildCanvasProps['p
 export function AssemblySimulator() {
   const assembly = useAssembly();
   const { state, progress, post } = assembly;
+  const catalogHighlightSeq =
+    state.selected === null &&
+    state.feedback?.tone === 'error' &&
+    (state.feedback.message === ASSEMBLY_MESSAGES.noSelection ||
+      state.feedback.message === ASSEMBLY_MESSAGES.noSelectionToRotate)
+      ? state.feedback.sequence
+      : null;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -107,6 +114,7 @@ export function AssemblySimulator() {
                       items={assembly.catalog}
                       selectedId={state.selected?.id ?? null}
                       currentStep={progress.current}
+                      highlightSequence={catalogHighlightSeq}
                       onSelect={assembly.selectHardware}
                     />
                   </div>
