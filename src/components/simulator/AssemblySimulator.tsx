@@ -9,7 +9,8 @@ import { NAVBAR_COPY } from '@/constants/landing';
 import { ACTION_LABELS, ASSEMBLY_MESSAGES, SIMULATOR_TEXT } from '@/constants/simulator-text';
 import { useAssembly } from '@/hooks/useAssembly';
 import type { PostSequence } from '@/hooks/usePostSequence';
-import { ActionBar } from './ActionBar';
+import type { SimulatorState } from '@/types/build';
+import { ActionBar, type ActionAttentionTarget } from './ActionBar';
 import { ComponentCatalog } from './ComponentCatalog';
 import { PostConsole } from './PostConsole';
 import { PowerMeter } from './PowerMeter';
@@ -22,16 +23,28 @@ function getPostStatus({ isRunning, result }: PostSequence): BuildCanvasProps['p
   return result.passed ? 'passed' : 'failed';
 }
 
+function getAttention(state: SimulatorState): {
+  catalogSeq: number | null;
+  actionTarget: ActionAttentionTarget;
+  actionSeq: number | null;
+} {
+  const { feedback } = state;
+  if (!feedback || feedback.tone !== 'error') {
+    return { catalogSeq: null, actionTarget: null, actionSeq: null };
+  }
+  if (feedback.message === ASSEMBLY_MESSAGES.latchClosed) {
+    return { catalogSeq: null, actionTarget: 'latch', actionSeq: feedback.sequence };
+  }
+  if (feedback.message === ASSEMBLY_MESSAGES.wrongOrientation) {
+    return { catalogSeq: null, actionTarget: 'rotate', actionSeq: feedback.sequence };
+  }
+  return { catalogSeq: feedback.sequence, actionTarget: null, actionSeq: null };
+}
+
 export function AssemblySimulator() {
   const assembly = useAssembly();
   const { state, progress, post } = assembly;
-  const catalogHighlightSeq =
-    state.selected === null &&
-    state.feedback?.tone === 'error' &&
-    (state.feedback.message === ASSEMBLY_MESSAGES.noSelection ||
-      state.feedback.message === ASSEMBLY_MESSAGES.noSelectionToRotate)
-      ? state.feedback.sequence
-      : null;
+  const attention = getAttention(state);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -95,6 +108,8 @@ export function AssemblySimulator() {
                   state={state}
                   isPostRunning={post.isRunning}
                   hasPostResult={post.result !== null}
+                  attentionTarget={attention.actionTarget}
+                  attentionSequence={attention.actionSeq}
                   onToggleLatch={assembly.toggleLatch}
                   onRotate={assembly.rotate}
                   onInstall={assembly.install}
@@ -114,7 +129,7 @@ export function AssemblySimulator() {
                       items={assembly.catalog}
                       selectedId={state.selected?.id ?? null}
                       currentStep={progress.current}
-                      highlightSequence={catalogHighlightSeq}
+                      highlightSequence={attention.catalogSeq}
                       onSelect={assembly.selectHardware}
                     />
                   </div>

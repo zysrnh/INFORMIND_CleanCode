@@ -54,7 +54,7 @@ export function ComponentCatalog({
                   : 'bg-surface shadow-[2px_2px_0_var(--ink)] hover:bg-pop-yellow-soft'
               }`}
             >
-              {highlightSequence !== null && (
+              {highlightSequence !== null && !isSelected && (
                 <span
                   key={highlightSequence}
                   aria-hidden="true"
