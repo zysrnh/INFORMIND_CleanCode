@@ -35,7 +35,7 @@ export function HeroCopy({ onNavigate }: HeroCopyProps) {
 
       <div className="mt-6 flex flex-wrap items-center gap-4 sm:gap-5">
         <Button variant="lilac" href="/simulator">
-          {HERO_COPY.primaryCta} ↗
+          {HERO_COPY.primaryCta}
         </Button>
 
         <button
