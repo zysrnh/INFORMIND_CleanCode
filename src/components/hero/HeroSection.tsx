@@ -20,7 +20,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
   return (
     <section
       id="beranda"
-      className="landing-section relative overflow-hidden bg-surface py-6 sm:py-8 lg:py-0"
+      className="landing-section relative overflow-hidden bg-surface py-6 sm:py-8 lg:overflow-hidden lg:py-0"
     >
       {/* Soft Curved Corner Color Blocks (Flat, Zero Gradients) */}
       <div

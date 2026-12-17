@@ -68,7 +68,7 @@ export function HeroScene({ activeStep, hoveredPart, onHoverPart, onClickPart }:
       viewBox={DIORAMA_VIEWBOX}
       role="img"
       aria-label={HERO_COPY.illustrationAriaLabel}
-      className="h-auto w-full max-w-[820px] select-none"
+      className="h-auto w-full max-w-[820px] select-none lg:max-h-[calc(100dvh-13rem)]"
     >
       <title>{HERO_COPY.illustrationTitle}</title>
       <defs>
