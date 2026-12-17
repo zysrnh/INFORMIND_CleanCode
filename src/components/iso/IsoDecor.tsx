@@ -1,89 +1,88 @@
-import { ISO_SHADES, ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { formatPts } from '@/engine/iso';
-import { useProjection } from '@/components/iso/ProjectionContext';
-import type { IsoToneName, Vec3 } from '@/types/iso';
-import { IsoBox } from './IsoBox';
-import { IsoShadow } from './IsoShadow';
+import { Fan } from './Fan';
+import { IsoPart } from './IsoPart';
+import { useProjection } from './ProjectionContext';
+import { THEME_COLORS } from '@/constants/theme';
 
-interface PyramidProps {
-  pos: Vec3;
-  base: number;
-  height: number;
-  tone: IsoToneName;
-}
+import { useAssembly } from '@/components/hero/AssemblyProvider';
+import { getStep } from '@/constants/assembly';
+import type { MountId } from '@/types/iso';
+import type { ReactNode } from 'react';
 
-function IsoPyramid({ pos, base, height, tone }: PyramidProps) {
-  const { project } = useProjection();
-  const apex = project(pos.x + base / 2, pos.y + base / 2, pos.z + height);
-  const p1 = project(pos.x, pos.y + base, pos.z);
-  const p2 = project(pos.x + base, pos.y + base, pos.z);
-  const p3 = project(pos.x + base, pos.y, pos.z);
-  const shade = ISO_SHADES[tone];
-
+function Supply({ id, children }: { id: MountId; children: ReactNode }) {
+  const { act, installed } = useAssembly();
+  const label = (installed.includes(id) ? 'Lepas ' : 'Pasang ') + getStep(id).model;
   return (
-    <g stroke={THEME_COLORS.ink} strokeWidth={ISO_STROKE.thin} strokeLinejoin="round">
-      <polygon points={formatPts([apex, p1, p2])} fill={shade.top} />
-      <polygon points={formatPts([apex, p2, p3])} fill={shade.right} />
+    <g
+      role="button"
+      aria-label={label}
+      tabIndex={0}
+      className="nb-focus cursor-pointer hover:brightness-125"
+      onClick={() => {
+        act(id);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          act(id);
+        }
+      }}
+    >
+      <title>{label}</title>
+      {children}
     </g>
   );
 }
 
-interface SphereProps {
-  pos: Vec3;
-  radius: number;
-  color: string;
-}
+const SPARES = [0.78, 3.06];
 
-function IsoSphere({ pos, radius, color }: SphereProps) {
+function PasteTube() {
   const { project } = useProjection();
-  const pt = project(pos.x, pos.y, pos.z);
+  const { x, y } = project(-1.38, 3.35, 0.55);
   return (
-    <g>
-      <IsoShadow
-        center={{ x: pos.x, y: pos.y, z: pos.z - 0.35 }}
-        rx={radius * 0.9}
-        ry={radius * 0.45}
+    <g transform={'translate(' + [x, y].join(' ') + ') rotate(-30)'}>
+      <path d="M-47 0H-38 M32 0H46 M46 -5V5 M32 -9V9" stroke="#23354E" strokeWidth="4" />
+      <path d="M-40 -3L-30 -7V7L-40 3Z" fill="#7792B6" stroke="#192538" />
+      <rect
+        x="-30"
+        y="-7"
+        width="61"
+        height="14"
+        rx="2"
+        fill="#263E67"
+        stroke="#12223A"
+        strokeWidth="1.4"
       />
-      <circle
-        cx={pt.x}
-        cy={pt.y}
-        r={radius}
-        fill={color}
-        stroke={THEME_COLORS.ink}
-        strokeWidth={ISO_STROKE.thin}
-      />
-      <circle
-        cx={pt.x - radius * 0.3}
-        cy={pt.y - radius * 0.3}
-        r={radius * 0.25}
-        fill={THEME_COLORS.white}
-      />
+      <text x="-22" y="3.4" fontWeight="bold" fontSize="10" fill="white">
+        MX-4
+      </text>
+      <rect x="10" y="-5" width="15" height="10" rx="2" fill={THEME_COLORS.mint} />
     </g>
   );
 }
 
-const STAIR_STEPS: readonly number[] = [0, 1, 2];
-
+// Loose accessories sit on the yellow work mat in Beranda.
 export function IsoDecor() {
   return (
-    <g className="hidden sm:inline">
-      {STAIR_STEPS.map((step) => (
-        <IsoBox
-          key={step}
-          position={{ x: -3.2 + step * 0.55, y: 4.9, z: -0.4 + step * 0.2 }}
-          size={{ w: 0.55, d: 1.5, h: 0.2 + step * 0.12 }}
-          tone={step === 2 ? 'orange' : step === 1 ? 'yellow' : 'cobalt'}
-          strokeWidth={ISO_STROKE.thin}
-        />
+    <g>
+      {SPARES.map((y, i) => (
+        <Supply id={i === 0 ? 'fans' : 'topfans'} key={y}>
+          <IsoPart
+            position={{ x: -3.99, y, z: 0.36 }}
+            size={{ w: 1.96, d: 1.96, h: 0.35 }}
+            tone="slate"
+            strokeWidth={1.5}
+            top={
+              <>
+                <Fan x={98} y={98} radius={90} rgb={i === 0} />
+                <path d="M12 12h1 M183 12h1 M12 184h1 M183 184h1" stroke="white" strokeWidth="8" />
+              </>
+            }
+          />
+        </Supply>
       ))}
-
-      <IsoPyramid pos={{ x: -3.9, y: 1.2, z: 0.35 }} base={0.9} height={1.55} tone="orange" />
-      <IsoPyramid pos={{ x: 11.4, y: -0.8, z: 0.35 }} base={0.9} height={1.6} tone="mint" />
-      <IsoPyramid pos={{ x: 9.8, y: 6.4, z: -0.1 }} base={0.75} height={1.25} tone="cobalt" />
-
-      <IsoSphere pos={{ x: -2.4, y: 3.1, z: 0.75 }} radius={10} color={THEME_COLORS.cobalt} />
-      <IsoSphere pos={{ x: 10.6, y: 0.8, z: 0.75 }} radius={9} color={THEME_COLORS.orange} />
-      <IsoSphere pos={{ x: -1.1, y: 7.4, z: 0.25 }} radius={8} color={THEME_COLORS.mint} />
+      <Supply id="paste">
+        <PasteTube />
+      </Supply>
     </g>
   );
 }

@@ -1,43 +1,33 @@
-import { IsoBox } from '@/components/iso/IsoBox';
+import { IsoPart } from '@/components/iso/IsoPart';
 import { THEME_COLORS } from '@/constants/theme';
-import { useProjection } from '@/components/iso/ProjectionContext';
 
-interface SsdModelProps {
-  isHighlighted: boolean;
+function NvmeLabel() {
+  return (
+    <>
+      <rect x="4" y="3" width="316" height="71" fill="#244E78" />
+      <rect x="40" y="6" width="233" height="64" rx="5" fill="#F5F9FF" />
+      <circle cx="18" cy="38" r="10" fill="#17263F" stroke={THEME_COLORS.gold} strokeWidth="5" />
+      <text x="51" y="38" fontSize="33" fontWeight="900" fill="#14273E">
+        Kingston
+      </text>
+      <text x="189" y="61" fontSize="24" fontWeight="900" fill="#14273E">
+        1 TB
+      </text>
+      <path d="M51 56H158" stroke="#273552" strokeWidth="12" strokeDasharray="4 5 2 6" />
+      <path d="M304 7V68" strokeWidth="26" stroke={THEME_COLORS.gold} strokeDasharray="4 5" />
+    </>
+  );
 }
 
-export function SsdModel({ isHighlighted }: SsdModelProps) {
-  const { isoCircle, isoQuad } = useProjection();
-  const x = 1.05;
-  const y = 1.25;
-  const z = 0.42;
-  const topZ = z + 0.16;
-
+export function SsdModel({ isHighlighted }: { isHighlighted: boolean }) {
   return (
-    <g>
-      <IsoBox
-        position={{ x, y, z }}
-        size={{ w: 1.65, d: 0.58, h: 0.15 }}
-        tone="ink"
-        highlighted={isHighlighted}
-      />
-      <polygon
-        points={isoQuad(
-          { x: x + 0.25, y: y + 0.1, z: topZ },
-          { x: x + 1.15, y: y + 0.1, z: topZ },
-          { x: x + 1.15, y: y + 0.48, z: topZ },
-          { x: x + 0.25, y: y + 0.48, z: topZ },
-        )}
-        fill={THEME_COLORS.orange}
-        stroke={THEME_COLORS.ink}
-        strokeWidth={1}
-      />
-      <polygon
-        points={isoCircle(x + 1.48, y + 0.29, topZ + 0.01, 0.1, 10)}
-        fill={THEME_COLORS.gold}
-        stroke={THEME_COLORS.ink}
-        strokeWidth={0.9}
-      />
-    </g>
+    <IsoPart
+      position={{ x: 1.44, y: 6.87, z: 0.41 }}
+      size={{ w: 3.23, d: 0.77, h: 0.14 }}
+      tone="cobalt"
+      highlighted={isHighlighted}
+      top={<NvmeLabel />}
+      strokeWidth={1.4}
+    />
   );
 }

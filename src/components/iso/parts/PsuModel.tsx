@@ -1,85 +1,138 @@
-import { IsoBox } from '@/components/iso/IsoBox';
+import { Fan } from '@/components/iso/Fan';
+import { IsoPart } from '@/components/iso/IsoPart';
 import { IsoPipe } from '@/components/iso/IsoPipe';
-import { ISO_STROKE, THEME_COLORS } from '@/constants/theme';
+import { THEME_COLORS } from '@/constants/theme';
 import { useProjection } from '@/components/iso/ProjectionContext';
 
-interface PsuModelProps {
-  isHighlighted: boolean;
+const RINGS = [32, 48, 64, 80, 96, 112];
+const MESH_ROWS = [18, 34, 50, 66, 82, 98, 114, 130, 146, 162];
+
+function Guard() {
+  return (
+    <>
+      <Fan x={145} y={130} radius={116} spinning />
+      <g stroke="#A6B4CB" fill="none" strokeWidth="3">
+        <path d="M29 18L260 242 M29 242L260 18" strokeWidth="6" />
+        {RINGS.map((r) => (
+          <circle key={r} cx="145" cy="130" r={r} />
+        ))}
+      </g>
+      {[29, 260].map((x) => (
+        <g key={x} fill="#DCE3EF" stroke="#0F1421" strokeWidth="5">
+          <circle cx={x} cy="18" r="8" />
+          <circle cx={x} cy="242" r="8" />
+        </g>
+      ))}
+    </>
+  );
 }
 
-const GRILL_YS: readonly number[] = [2.45, 2.85, 3.25, 3.65, 4.05, 4.45];
+function PsuBadge() {
+  return (
+    <g textAnchor="middle" fontWeight="900" fill="white">
+      <rect
+        x="10"
+        y="10"
+        width="270"
+        height="160"
+        rx="9"
+        fill="#171C29"
+        stroke="#EFCA67"
+        strokeWidth="3"
+      />
+      <text x="145" y="50" fontSize="26">
+        COOLER MASTER
+      </text>
+      <text x="145" y="101" fontSize="43" fill={THEME_COLORS.gold}>
+        MWE GOLD
+      </text>
+      <text x="145" y="149" fontSize="41">
+        650 <tspan fontSize="26">V3</tspan>
+      </text>
+    </g>
+  );
+}
 
-export function PsuModel({ isHighlighted }: PsuModelProps) {
-  const { isoCircle, project, frontX } = useProjection();
-  const x = 9.3;
-  const y = 2.0;
-  const w = 2.55;
-  const d = 2.85;
-  const topZ = 1.95;
+function PowerInlet() {
+  return (
+    <>
+      {MESH_ROWS.map((y) => (
+        <path
+          key={y}
+          d={'M11 ' + String(y) + 'h239'}
+          stroke="#58657C"
+          strokeWidth="8"
+          strokeDasharray="4 10"
+        />
+      ))}
+      <rect
+        x="30"
+        y="49"
+        width="110"
+        height="76"
+        rx="13"
+        fill="#111522"
+        stroke="#A4B0C6"
+        strokeWidth="4"
+      />
+      <path d="M59 83V102 M85 68V86 M111 83V102" stroke="#CBD6E7" strokeWidth="7" />
+      <rect x="166" y="51" width="55" height="74" rx="5" stroke="#CBD6E7" strokeWidth="4" />
+      <path d="M194 69V82 M185 105h18" stroke="#FFF" strokeWidth="6" />
+    </>
+  );
+}
 
+export function PowerLeads({ isHighlighted }: { isHighlighted: boolean }) {
   return (
     <g>
       <IsoPipe
-        start={{ x, y: y + 1.0, z: 0.7 }}
-        control={{ x: 8.6, y: 2.3, z: 1.55 }}
-        end={{ x: 8.15, y: 2.8, z: 0.45 }}
-        color={THEME_COLORS.orange}
-        thickness={5.5}
+        start={{ x: 8.75, y: 1.73, z: 0.95 }}
+        control={{ x: 8.5, y: 2.07, z: 1.45 }}
+        end={{ x: 7.79, y: 2.6, z: 0.61 }}
+        color={THEME_COLORS.yellow}
+        thickness={4}
       />
       <IsoPipe
-        start={{ x, y: y + 2.2, z: 0.75 }}
-        control={{ x: 7.9, y: 5.1, z: 1.75 }}
-        end={{ x: 6.1, y: 5.1, z: 1.48 }}
-        color={THEME_COLORS.cobalt}
-        thickness={5}
+        start={{ x: 8.75, y: 3.24, z: 0.85 }}
+        control={{ x: 8.4, y: 5.66, z: 2.14 }}
+        end={{ x: 5.99, y: 4.92, z: 1.65 }}
+        color={isHighlighted ? THEME_COLORS.orange : THEME_COLORS.cobalt}
+        thickness={4}
       />
+      <IsoPipe
+        start={{ x: 9.17, y: 1.1, z: 0.55 }}
+        control={{ x: 6, y: -0.71, z: 0.9 }}
+        end={{ x: 1.78, y: 0.59, z: 0.72 }}
+        color={THEME_COLORS.lilac}
+        thickness={3}
+      />
+    </g>
+  );
+}
 
-      <IsoBox
-        position={{ x, y, z: 0.05 }}
-        size={{ w, d, h: 1.9 }}
-        tone="yellow"
+export function PsuModel({ isHighlighted }: { isHighlighted: boolean }) {
+  const { frontX } = useProjection();
+  return (
+    <g>
+      <IsoPart
+        position={{ x: 8.75, y: 1.1, z: 0.07 }}
+        size={{ w: 2.9, d: 2.6, h: 1.8 }}
+        tone="slate"
         highlighted={isHighlighted}
-      />
-
-      {frontX >= 0 &&
-        GRILL_YS.map((gy) => {
-          const start = project(x + w, gy, 0.58);
-          const end = project(x + w, gy, 1.4);
-          return (
-            <line
-              key={gy}
-              x1={start.x}
-              y1={start.y}
-              x2={end.x}
-              y2={end.y}
-              stroke={THEME_COLORS.ink}
-              strokeLinecap="round"
-              strokeWidth={3}
+        top={<Guard />}
+        wide={<PsuBadge />}
+        end={
+          frontX >= 0 ? (
+            <PowerInlet />
+          ) : (
+            <path
+              d="M25 74H91M121 74H226 M25 105H57 M121 105H195"
+              stroke="#171F2F"
+              strokeWidth="21"
             />
-          );
-        })}
-      <polygon
-        points={isoCircle(x + w / 2, y + d / 2, topZ + 0.01, 0.88, 20)}
-        fill={THEME_COLORS.white}
-        stroke={THEME_COLORS.ink}
-        strokeWidth={ISO_STROKE.thin}
+          )
+        }
       />
-
-      {GRILL_YS.map((gy) => {
-        const a = project(x + 0.42, gy, topZ + 0.02);
-        const b = project(x + w - 0.42, gy, topZ + 0.02);
-        return (
-          <line
-            key={gy}
-            x1={a.x}
-            y1={a.y}
-            x2={b.x}
-            y2={b.y}
-            stroke={THEME_COLORS.ink}
-            strokeWidth={1.5}
-          />
-        );
-      })}
     </g>
   );
 }

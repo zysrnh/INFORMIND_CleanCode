@@ -32,17 +32,37 @@ export type IsoToneName =
   | 'cobalt'
   | 'yellow'
   | 'lilac'
-  | 'mint';
+  | 'mint'
+  | 'steel'
+  | 'slate'
+  | 'graphite'
+  | 'pcb';
 
 export type PopAccentKey = 'blue' | 'yellow' | 'orange' | 'mint' | 'lilac';
 
-export type HeroPartId = 'motherboard' | 'cpu' | 'ram' | 'gpu' | 'psu' | 'ssd' | 'cooler';
+export type HeroPartId =
+  | 'motherboard'
+  | 'cpu'
+  | 'ram'
+  | 'gpu'
+  | 'psu'
+  | 'ssd'
+  | 'cooler'
+  | 'case'
+  | 'hdd'
+  | 'paste'
+  | 'fans'
+  | 'topfans'
+  | 'cables';
+
+export type MountId = Exclude<HeroPartId, 'case'>;
 
 export interface HeroStep {
   code: string;
   partId: HeroPartId;
   label: string;
   shortLabel: string;
+  model: string;
   accent: PopAccentKey;
   instruction: string;
   slotCenter: Vec3;

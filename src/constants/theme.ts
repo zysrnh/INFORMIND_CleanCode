@@ -79,6 +79,10 @@ function createShadeSet(
 }
 
 export const ISO_SHADES: Readonly<Record<IsoToneName, ShadeSet>> = {
+  steel: { top: '#F2F5FB', left: '#B8C4D5', right: '#8996A9' },
+  slate: { top: '#57647B', left: '#3A455E', right: '#222B3E' },
+  graphite: { top: '#363F52', left: '#212638', right: '#151A28' },
+  pcb: { top: '#303748', left: '#1E263A', right: '#151B2C' },
   paper: createShadeSet(THEME_COLORS.paper, 1.02, 0.94, 0.86),
   white: createShadeSet(THEME_COLORS.white, 1.0, 0.95, 0.88),
   orange: createShadeSet(THEME_COLORS.orange, 1.06, 0.91, 0.78),

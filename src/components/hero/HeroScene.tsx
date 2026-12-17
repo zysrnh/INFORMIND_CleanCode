@@ -1,126 +1,76 @@
 'use client';
-import { useId, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { AssemblyBase } from '@/components/iso/AssemblyBase';
 import { ProjectionContext } from '@/components/iso/ProjectionContext';
-import { HERO_STEPS } from '@/constants/heroSteps';
+import { getStep } from '@/constants/assembly';
 import { HERO_COPY } from '@/constants/landing';
-import { HERO_MOTION, THEME_COLORS } from '@/constants/theme';
-import { DIORAMA_VIEWBOX, createProjection } from '@/engine/iso';
-import type { HeroPartId, HeroStep } from '@/types/iso';
+import { THEME_COLORS } from '@/constants/theme';
+import { PLATFORM_CENTER, DIORAMA_VIEWBOX, createProjection } from '@/engine/iso';
+import { ORBIT } from '@/constants/orbit';
+import type { HeroPartId } from '@/types/iso';
 import { HeroHardware } from './HeroHardware';
+import { useAssembly } from './AssemblyProvider';
+
+// Keep the name above the selected surface and within the rotating viewport.
+const TOOLTIP_TOP = PLATFORM_CENTER.y - ORBIT.centerOffsetY - ORBIT.fitHeight / 2 + 39;
+const TOOLTIP_EDGE = ORBIT.fitWidth / 2 - 88;
+function tooltipTransform(x: number, y: number, orbit: boolean) {
+  const px = orbit
+    ? Math.max(PLATFORM_CENTER.x - TOOLTIP_EDGE, Math.min(PLATFORM_CENTER.x + TOOLTIP_EDGE, x))
+    : x;
+  const py = orbit ? Math.max(TOOLTIP_TOP, y) : y;
+  return 'translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ')';
+}
 
 interface HeroSceneProps {
-  activeStep: HeroStep | undefined;
-  hoveredPart: HeroPartId | null;
-  onHoverPart: (partId: HeroPartId | null) => void;
-  onClickPart: (partId: HeroPartId) => void;
   className?: string;
   viewBox?: string;
   angle?: number;
   isOrbitView?: boolean;
   isDragging?: boolean;
 }
-
 export function HeroScene({
-  activeStep,
-  hoveredPart,
-  onHoverPart,
-  onClickPart,
-  className = 'max-w-[920px] lg:max-h-[clamp(360px,62dvh,620px)]',
+  className = '',
   viewBox = DIORAMA_VIEWBOX,
   angle = 0,
   isOrbitView = false,
   isDragging = false,
 }: HeroSceneProps) {
-  const glowId = useId();
   const projection = useMemo(() => createProjection(angle), [angle]);
-  const { project } = projection;
-  const activePartId = activeStep?.partId ?? null;
-  const hoveredStep =
-    hoveredPart && !isDragging ? HERO_STEPS.find((s) => s.partId === hoveredPart) : undefined;
-  const tooltipPt = hoveredStep
-    ? project(hoveredStep.slotCenter.x, hoveredStep.slotCenter.y, hoveredStep.slotCenter.z + 2.6)
-    : null;
-
+  const [hovered, hover] = useState<HeroPartId | null>(null);
+  const { dragging, closed, installed } = useAssembly();
+  const step = hovered && !isDragging && !closed && !dragging ? getStep(hovered) : null;
+  const slot = step?.slotCenter;
+  const tip = slot ? projection.project(slot.x, slot.y, slot.z + 2.55) : null;
+  const mounted = hovered && hovered !== 'case' && installed.includes(hovered);
   return (
     <ProjectionContext.Provider value={projection}>
       <svg
         viewBox={viewBox}
         role="group"
         aria-label={HERO_COPY.illustrationAriaLabel}
-        className={`h-auto w-full select-none ${className}`}
+        className={'h-auto w-full select-none ' + className}
       >
         <title>{HERO_COPY.illustrationTitle}</title>
-        <defs>
-          <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow
-              dx="0"
-              dy="0"
-              stdDeviation="5"
-              floodColor={THEME_COLORS.orange}
-              floodOpacity="0.55"
-            />
-          </filter>
-        </defs>
-
         <AssemblyBase isOrbitView={isOrbitView} />
-        {/* Active Slot Drop-Guide Line */}
-        {activeStep &&
-          activePartId !== 'motherboard' &&
-          (() => {
-            const bottom = project(
-              activeStep.slotCenter.x,
-              activeStep.slotCenter.y,
-              activeStep.slotCenter.z,
-            );
-            const top = { x: bottom.x, y: bottom.y + HERO_MOTION.explodedLiftPx };
-            return (
-              <line
-                x1={top.x}
-                y1={top.y}
-                x2={bottom.x}
-                y2={bottom.y}
-                stroke={THEME_COLORS.orange}
-                strokeWidth={2.5}
-                strokeDasharray="4 4"
-              />
-            );
-          })()}
-
-        <HeroHardware
-          activePartId={activePartId}
-          hoveredPart={hoveredPart}
-          onHoverPart={onHoverPart}
-          onClickPart={onClickPart}
-          isDragging={isDragging}
-          glowId={glowId}
-        />
-        {/* Hover Tooltip */}
-        {hoveredStep && tooltipPt && (
-          <g
-            pointerEvents="none"
-            transform={`translate(${tooltipPt.x.toFixed(1)}, ${tooltipPt.y.toFixed(1)})`}
-          >
+        <HeroHardware hover={hover} hovered={isDragging ? null : hovered} rotating={isDragging} />
+        {step && tip && (
+          <g pointerEvents="none" transform={tooltipTransform(tip.x, tip.y, isOrbitView)}>
             <rect
-              x={-40}
-              y={-26}
-              width={80}
-              height={26}
-              rx={6}
+              x="-83"
+              y="-36"
+              width="166"
+              height="36"
+              rx="7"
               fill={THEME_COLORS.ink}
               stroke={THEME_COLORS.yellow}
-              strokeWidth={1.5}
+              strokeWidth="1.5"
             />
-            <text
-              x={0}
-              y={-9}
-              textAnchor="middle"
-              fill={THEME_COLORS.yellow}
-              fontSize={11}
-              fontWeight={700}
-              fontFamily="var(--font-mono), monospace"
-            >
-              {hoveredStep.shortLabel}
+            <text y="-21" fill="white" textAnchor="middle" fontSize={11} fontWeight="bold">
+              {step.model}
+            </text>
+            <text y="-7" fill={THEME_COLORS.yellow} textAnchor="middle" fontSize={9}>
+              {mounted ? 'Klik untuk melepas' : 'Klik untuk memasang'}
             </text>
           </g>
         )}
