@@ -1,61 +1,61 @@
 'use client';
 
+import { useCallback, useState } from 'react';
+import { HERO_STEPS } from '@/constants/heroSteps';
 import type { SectionId } from '@/constants/landing';
-import { useStepCycle } from '@/hooks/useStepCycle';
 import type { HeroPartId } from '@/types/iso';
 import { HeroCopy } from './HeroCopy';
 import { HeroScene } from './HeroScene';
+
+const BERANDA_VIEWBOX = '248 90 650 455';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
 }
 
 export function HeroSection({ onNavigate }: HeroSectionProps) {
-  const { activeStep, hoveredPart, selectPart, setHoveredPart } = useStepCycle();
+  const [selectedPart, setSelectedPart] = useState<HeroPartId | null>(null);
+  const [hoveredPart, setHoveredPart] = useState<HeroPartId | null>(null);
 
-  const handleClickPart = (partId: HeroPartId): void => {
-    selectPart(partId);
-  };
+  const activeStep = selectedPart
+    ? HERO_STEPS.find((step) => step.partId === selectedPart)
+    : undefined;
+
+  const handleSelectPart = useCallback((partId: HeroPartId) => {
+    setSelectedPart((prev) => (prev === partId ? null : partId));
+  }, []);
 
   return (
     <section
       id="beranda"
       className="landing-section relative overflow-hidden bg-surface py-6 sm:py-8 lg:overflow-hidden lg:py-0"
     >
-      {/* Soft Curved Corner Color Blocks (Flat, Zero Gradients) */}
+      {/* Light-blue thin grid on the right 58% hero area */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-2 -right-2 hidden h-[70%] w-[46%] rounded-bl-[56px] border-b-2 border-l-2 border-ink bg-pop-yellow lg:block"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-2 -left-2 hidden h-36 w-44 rounded-tr-[48px] border-t-2 border-r-2 border-ink bg-pop-blush lg:block"
+        className="bg-hero-blue-grid pointer-events-none absolute top-0 right-0 bottom-0 z-0 hidden w-[58%] lg:block"
       />
 
-      {/* Minimal Flat Geometric Sparkles */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-6 left-[44%] hidden h-3.5 w-3.5 rotate-12 rounded-[3px] border-2 border-ink bg-pop-orange lg:block"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-12 left-[47%] hidden h-3 w-3 rotate-45 rounded-[2px] border-2 border-ink bg-pop-mint lg:block"
-      />
-
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-8 px-4 sm:px-7 lg:grid-cols-12 lg:gap-6 lg:px-8">
-        <div className="lg:col-span-5">
-          <HeroCopy activeStep={activeStep} onSelectPart={selectPart} onNavigate={onNavigate} />
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-6 px-4 sm:px-7 lg:h-full lg:grid-cols-12 lg:gap-0 lg:px-8">
+        <div className="lg:col-span-5 lg:pr-6">
+          <HeroCopy
+            activeStep={activeStep}
+            onSelectPart={handleSelectPart}
+            onNavigate={onNavigate}
+          />
         </div>
 
-        <div className="flex items-center justify-center lg:col-span-7 lg:-mt-2">
-          <div className="w-full rounded-[22px] border-2 border-ink bg-bg/95 p-3 shadow-[4px_4px_0_var(--ink)] sm:p-4 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-            <HeroScene
-              activeStep={activeStep}
-              hoveredPart={hoveredPart}
-              onHoverPart={setHoveredPart}
-              onClickPart={handleClickPart}
-            />
-          </div>
+        <div className="flex items-center justify-center lg:col-span-7 lg:-ml-8">
+          <HeroScene
+            activeStep={activeStep}
+            hoveredPart={hoveredPart}
+            onHoverPart={setHoveredPart}
+            onClickPart={handleSelectPart}
+            viewBox={BERANDA_VIEWBOX}
+            showSpecPanels={false}
+            showAllOnMobile
+            className="w-full max-w-[740px] lg:max-h-[clamp(360px,64dvh,640px)] lg:max-w-none"
+          />
         </div>
       </div>
     </section>

@@ -146,6 +146,14 @@ code,
   background-size: 22px 22px;
 }
 
+.bg-hero-blue-grid {
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to right, rgba(123, 184, 255, 0.42) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(123, 184, 255, 0.42) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
