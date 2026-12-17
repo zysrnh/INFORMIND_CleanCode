@@ -11,19 +11,35 @@ const BERANDA_VIEWBOX = '248 90 650 455';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
+  selectedPart?: HeroPartId | null;
+  onSelectPart?: (partId: HeroPartId) => void;
+  hideScene?: boolean;
 }
 
-export function HeroSection({ onNavigate }: HeroSectionProps) {
-  const [selectedPart, setSelectedPart] = useState<HeroPartId | null>(null);
+export function HeroSection({
+  onNavigate,
+  selectedPart: controlledPart,
+  onSelectPart: onControlledSelect,
+  hideScene = false,
+}: HeroSectionProps) {
+  const [localPart, setLocalPart] = useState<HeroPartId | null>(null);
   const [hoveredPart, setHoveredPart] = useState<HeroPartId | null>(null);
 
+  const selectedPart = controlledPart !== undefined ? controlledPart : localPart;
   const activeStep = selectedPart
     ? HERO_STEPS.find((step) => step.partId === selectedPart)
     : undefined;
 
-  const handleSelectPart = useCallback((partId: HeroPartId) => {
-    setSelectedPart((prev) => (prev === partId ? null : partId));
-  }, []);
+  const handleSelectPart = useCallback(
+    (partId: HeroPartId) => {
+      if (onControlledSelect) {
+        onControlledSelect(partId);
+        return;
+      }
+      setLocalPart((prev) => (prev === partId ? null : partId));
+    },
+    [onControlledSelect],
+  );
 
   return (
     <section
@@ -45,18 +61,20 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           />
         </div>
 
-        <div className="flex items-center justify-center lg:col-span-7 lg:-ml-10">
-          <HeroScene
-            activeStep={activeStep}
-            hoveredPart={hoveredPart}
-            onHoverPart={setHoveredPart}
-            onClickPart={handleSelectPart}
-            viewBox={BERANDA_VIEWBOX}
-            showSpecPanels={false}
-            showAllOnMobile
-            className="w-full max-w-[740px] lg:max-h-[clamp(360px,64dvh,640px)] lg:max-w-none"
-          />
-        </div>
+        {!hideScene && (
+          <div className="flex items-center justify-center lg:col-span-7 lg:-ml-10">
+            <HeroScene
+              activeStep={activeStep}
+              hoveredPart={hoveredPart}
+              onHoverPart={setHoveredPart}
+              onClickPart={handleSelectPart}
+              viewBox={BERANDA_VIEWBOX}
+              showSpecPanels={false}
+              showAllOnMobile
+              className="w-full max-w-[740px] lg:max-h-[clamp(360px,64dvh,640px)] lg:max-w-none"
+            />
+          </div>
+        )}
       </div>
     </section>
   );

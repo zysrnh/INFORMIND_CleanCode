@@ -5,9 +5,23 @@ import { HeroScene } from '@/components/hero/HeroScene';
 import { HERO_MOTION } from '@/constants/theme';
 import { useStepCycle } from '@/hooks/useStepCycle';
 
-export function WorkflowSection() {
+interface WorkflowSectionProps {
+  hideScene?: boolean;
+}
+
+export function WorkflowSection({ hideScene = false }: WorkflowSectionProps) {
   const { activeStep, hoveredPart, selectPart, setHoveredPart } = useStepCycle();
   const prefersReducedMotion = useReducedMotion();
+
+  if (hideScene) {
+    return (
+      <section
+        id="alur"
+        aria-label="Cara Kerja"
+        className="landing-section bg-soft-dots relative overflow-hidden bg-surface py-10 sm:py-14 lg:py-0"
+      />
+    );
+  }
 
   return (
     <section
