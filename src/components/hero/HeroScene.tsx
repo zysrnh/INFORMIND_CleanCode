@@ -56,22 +56,24 @@ export function HeroScene({
         <HeroHardware hover={hover} hovered={isDragging ? null : hovered} rotating={isDragging} />
         {step && tip && (
           <g pointerEvents="none" transform={tooltipTransform(tip.x, tip.y, isOrbitView)}>
-            <rect
-              x="-83"
-              y="-36"
-              width="166"
-              height="36"
-              rx="7"
-              fill={THEME_COLORS.ink}
-              stroke={THEME_COLORS.yellow}
-              strokeWidth="1.5"
-            />
-            <text y="-21" fill="white" textAnchor="middle" fontSize={11} fontWeight="bold">
-              {step.model}
-            </text>
-            <text y="-7" fill={THEME_COLORS.yellow} textAnchor="middle" fontSize={9}>
-              {mounted ? 'Klik untuk melepas' : 'Klik untuk memasang'}
-            </text>
+            <g key={step.partId} className="pc-tooltip-in">
+              <rect
+                x="-83"
+                y="-36"
+                width="166"
+                height="36"
+                rx="7"
+                fill={THEME_COLORS.ink}
+                stroke={THEME_COLORS.yellow}
+                strokeWidth="1.5"
+              />
+              <text y="-21" fill="white" textAnchor="middle" fontSize={11} fontWeight="bold">
+                {step.model}
+              </text>
+              <text y="-7" fill={THEME_COLORS.yellow} textAnchor="middle" fontSize={9}>
+                {mounted ? 'Klik untuk melepas' : 'Klik untuk memasang'}
+              </text>
+            </g>
           </g>
         )}
       </svg>
