@@ -1,89 +1,94 @@
-'use client';
-
-import { motion, useReducedMotion } from 'framer-motion';
+import { Fan } from '@/components/iso/Fan';
 import { IsoBox } from '@/components/iso/IsoBox';
-import { HERO_MOTION, ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { useProjection } from '@/components/iso/ProjectionContext';
+import { IsoPart } from '@/components/iso/IsoPart';
+import { THEME_COLORS } from '@/constants/theme';
 
-interface GpuModelProps {
-  isHighlighted: boolean;
+const PULSE_RED = '#FF5266';
+const FAN_CENTERS = [135, 416];
+const GRILLE = Array.from({ length: 18 }, (_, index) => index * 12 + 24);
+
+function PulseCover() {
+  return (
+    <>
+      <path
+        d="M5 6H563V182H494L480 193H63L46 175H5Z"
+        fill="#414A5E"
+        stroke="#171D29"
+        strokeWidth="5"
+      />
+      <path
+        d="M8 29H76L119 74H255L329 151H450L504 88H562 M8 102H44L112 181H244L282 143L329 187H475L556 102"
+        stroke={PULSE_RED}
+        fill="none"
+        strokeWidth="6"
+      />
+      <path d="M217 6H355L328 29H242Z M226 181L261 147H314L344 181Z" fill="#1B2231" />
+      <path d="M228 48L318 142M249 48L327 129M262 48L311 99" stroke="#79839A" strokeWidth="4" />
+      {FAN_CENTERS.map((x) => (
+        <Fan key={x} x={x} y={97} radius={88} label="PULSE" accent={PULSE_RED} spinning />
+      ))}
+    </>
+  );
 }
 
-const FAN_XS: readonly number[] = [2.25, 4.75];
-const BLADE_ANGLES = [0, 60, 120, 180, 240, 300];
+function PulseEdge() {
+  return (
+    <>
+      <rect x="10" y="9" width="550" height="75" rx="8" fill="#121927" />
+      <path d="M12 89H545L566 72" stroke={PULSE_RED} strokeWidth="7" fill="none" />
+      {GRILLE.map((x) => (
+        <path key={x} d={'M' + String(x) + ' 17 v56'} stroke="#8190A8" strokeWidth="5" />
+      ))}
+      <path d="M245 82L283 10H303L267 82Z" fill={PULSE_RED} />
+      <text
+        x="416"
+        y="61"
+        fontSize="44"
+        fontWeight="900"
+        fontStyle="italic"
+        textAnchor="middle"
+        fill="white"
+      >
+        SAPPHIRE
+      </text>
+    </>
+  );
+}
 
-export function GpuModel({ isHighlighted }: GpuModelProps) {
-  const { isoCircle, isoQuad, project, frontY } = useProjection();
-  const prefersReducedMotion = useReducedMotion();
-  const topZ = 1.42;
-  const nearEdge = frontY >= 0 ? 6.35 : 4.85;
-  const fanY = 5.6;
-
+export function GpuModel({ isHighlighted }: { isHighlighted: boolean }) {
   return (
     <g>
       <IsoBox
-        position={{ x: 0.8, y: 4.85, z: 0.52 }}
-        size={{ w: 5.7, d: 1.5, h: 0.88 }}
-        tone="cobalt"
-        highlighted={isHighlighted}
-      />
-
-      {/* 8-Pin Power Connector */}
-      <IsoBox
-        position={{ x: 5.55, y: 4.92, z: 1.4 }}
-        size={{ w: 0.55, d: 0.35, h: 0.18 }}
-        tone="ink"
-        strokeWidth={1.1}
-      />
-
-      {/* Backplate Accent Strip */}
-      <polygon
-        points={isoQuad(
-          { x: 1.1, y: nearEdge, z: 0.72 },
-          { x: 5.9, y: nearEdge, z: 0.72 },
-          { x: 5.9, y: nearEdge, z: 0.96 },
-          { x: 1.1, y: nearEdge, z: 0.96 },
-        )}
-        fill={THEME_COLORS.orange}
-        stroke={THEME_COLORS.ink}
+        position={{ x: 0.46, y: 4.82, z: 0.43 }}
+        size={{ w: 0.14, d: 1.94, h: 1.22 }}
+        tone="steel"
         strokeWidth={1.2}
       />
-
-      {/* Dual Spinning Fans */}
-      {FAN_XS.map((fx) => {
-        const center = project(fx, fanY, topZ);
-        return (
-          <g key={fx}>
-            <polygon
-              points={isoCircle(fx, fanY, topZ, 0.58, 20)}
-              fill={THEME_COLORS.yellow}
-              stroke={THEME_COLORS.ink}
-              strokeWidth={ISO_STROKE.thin}
-            />
-            <g transform={`translate(${String(center.x)} ${String(center.y)}) scale(1 0.57735)`}>
-              <motion.g
-                animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-                transition={{
-                  duration: HERO_MOTION.fanSpinDurationSec,
-                  repeat: Infinity,
-                  ease: 'linear',
-                }}
-                style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-              >
-                {BLADE_ANGLES.map((angle) => (
-                  <path
-                    key={angle}
-                    transform={`rotate(${String(angle)})`}
-                    d="M0 0 Q-4 -11 6 -17 Q12 -11 3 0 Z"
-                    fill={THEME_COLORS.ink}
-                  />
-                ))}
-              </motion.g>
-            </g>
-            <polygon points={isoCircle(fx, fanY, topZ + 0.01, 0.16, 12)} fill={THEME_COLORS.ink} />
-          </g>
-        );
-      })}
+      <IsoPart
+        position={{ x: 0.6, y: 4.82, z: 0.54 }}
+        size={{ w: 5.7, d: 1.94, h: 1 }}
+        tone="graphite"
+        highlighted={isHighlighted}
+        top={<PulseCover />}
+        wide={<PulseEdge />}
+        end={
+          <path d="M14 79H159L181 48M18 26H133" stroke={PULSE_RED} strokeWidth="8" fill="none" />
+        }
+      />
+      <IsoPart
+        position={{ x: 5.69, y: 4.75, z: 1.54 }}
+        size={{ w: 0.51, d: 0.29, h: 0.14 }}
+        tone="graphite"
+        strokeWidth={1}
+        top={
+          <path
+            d="M8 6H43 M8 21H43"
+            stroke={THEME_COLORS.gold}
+            strokeDasharray="4 6"
+            strokeWidth="6"
+          />
+        }
+      />
     </g>
   );
 }

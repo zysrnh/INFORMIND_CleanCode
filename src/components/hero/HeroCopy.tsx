@@ -2,18 +2,17 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
-import { HERO_STEPS } from '@/constants/heroSteps';
+import { getStep } from '@/constants/assembly';
+import { useAssembly } from './AssemblyProvider';
 import { HERO_COPY, type SectionId } from '@/constants/landing';
 import { HERO_MOTION, POP_ACCENT_STYLES } from '@/constants/theme';
-import type { HeroPartId, HeroStep } from '@/types/iso';
-
 interface HeroCopyProps {
-  activeStep: HeroStep | undefined;
-  onSelectPart: (partId: HeroPartId) => void;
   onNavigate: (id: SectionId) => void;
 }
 
-export function HeroCopy({ activeStep, onSelectPart, onNavigate }: HeroCopyProps) {
+export function HeroCopy({ onNavigate }: HeroCopyProps) {
+  const { message, focus, act, closed, installed } = useAssembly();
+  const activeStep = focus ? getStep(focus) : null;
   const prefersReducedMotion = useReducedMotion();
   const activeAccent = activeStep ? POP_ACCENT_STYLES[activeStep.accent] : null;
 
@@ -50,48 +49,37 @@ export function HeroCopy({ activeStep, onSelectPart, onNavigate }: HeroCopyProps
         </button>
       </div>
 
-      {/* Fixed-height hint slot prevents layout shift when inspecting components */}
-      <div className="mt-6 min-h-[56px] w-full max-w-md" aria-live="polite">
-        {activeStep && activeAccent ? (
-          <div className="flex items-start gap-2.5 text-xs leading-relaxed text-muted sm:text-sm">
+      <div className="mt-5 min-h-[85px] w-full max-w-md text-xs leading-relaxed text-muted sm:text-sm">
+        <div aria-live="polite" className="flex items-start gap-2">
+          {activeStep && activeAccent && (
             <span
-              className={`mt-0.5 shrink-0 rounded-full border-2 border-ink px-2 py-0.5 font-mono text-[11px] font-bold text-ink ${activeAccent.bg}`}
+              className={`rounded-full border-2 border-ink px-2 font-mono text-[11px] font-bold text-ink ${activeAccent.bg}`}
             >
               {activeStep.shortLabel}
             </span>
-            <p className="line-clamp-2 text-ink/90">{activeStep.instruction}</p>
-          </div>
-        ) : (
-          <p className="text-xs leading-relaxed text-muted sm:text-sm">{HERO_COPY.idleHint}</p>
-        )}
-      </div>
-
-      {/* Compact 7-part selector ensures touch access on small viewports */}
-      <div
-        className="no-scrollbar mt-2 flex w-full gap-1.5 overflow-x-auto pb-1 lg:hidden"
-        role="tablist"
-        aria-label="Pilih komponen PC"
-      >
-        {HERO_STEPS.map((step) => {
-          const isCurrent = activeStep?.partId === step.partId;
-          const stepAccent = POP_ACCENT_STYLES[step.accent];
-          return (
-            <button
-              key={step.partId}
-              type="button"
-              role="tab"
-              aria-selected={isCurrent}
-              onClick={() => {
-                onSelectPart(step.partId);
-              }}
-              className={`nb-focus shrink-0 cursor-pointer rounded-full border-2 border-ink px-2.5 py-0.5 font-mono text-[11px] font-bold transition-colors ${
-                isCurrent ? `${stepAccent.bg} text-ink` : 'bg-surface text-ink'
-              }`}
-            >
-              {step.shortLabel}
-            </button>
-          );
-        })}
+          )}
+          <span>{message || HERO_COPY.idleHint}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-4 font-semibold text-ink">
+          <button
+            type="button"
+            className="nb-focus cursor-pointer underline underline-offset-4"
+            onClick={() => {
+              act('case');
+            }}
+          >
+            {closed ? 'Buka panel' : 'Tutup panel'}
+          </button>
+          <button
+            type="button"
+            className="nb-focus cursor-pointer underline underline-offset-4"
+            onClick={() => {
+              act(installed.length ? 'clear' : 'fill');
+            }}
+          >
+            {installed.length ? 'Bongkar semua' : 'Rakit lengkap'}
+          </button>
+        </div>
       </div>
     </motion.div>
   );

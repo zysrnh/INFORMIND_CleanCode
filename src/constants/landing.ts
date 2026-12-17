@@ -58,12 +58,12 @@ export const HERO_COPY = {
   titleLine2: 'Tanpa Takut',
   titleLine3: 'Salah.',
   subtitle: 'Simulasi rakit PC 2.5D dengan cek soket, daya PSU & uji POST.',
-  idleHint: 'Pilih komponen pada rakitan PC untuk melihat panduan.',
+  idleHint: 'Klik komponen untuk melepasnya. Klik slot + untuk memasang kembali.',
   primaryCta: 'Mulai Rakit PC',
   secondaryCta: 'Lihat Cara Kerja',
   illustrationTitle: 'Ilustrasi Isometrik 2.5D Komponen PC EduRig',
   illustrationAriaLabel:
-    'Diagram isometrik diorama perakitan PC interaktif: Motherboard, CPU, RAM, GPU, PSU, SSD NVMe, dan CPU Cooler',
+    'Diagram isometrik diorama perakitan PC interaktif: Motherboard, CPU, RAM, GPU, PSU, SSD NVMe, CPU Cooler, casing, HDD, kipas, kabel, dan pasta termal',
 } as const;
 
 export const NAVBAR_COPY = {

@@ -4,6 +4,8 @@ import type { BoxFaces, Point2D, Size3, Vec3 } from '@/types/iso';
 export const DIORAMA_VIEWBOX = '105 55 885 495';
 const COS_30 = Math.cos(Math.PI / 6);
 const SCALE = 29;
+// Screen radii of a unit disk stay constant throughout the horizontal orbit.
+export const UNIT_DISK = { x: SCALE * COS_30 * Math.SQRT2, y: SCALE / Math.SQRT2 };
 const ORIGIN_X = 520;
 const ORIGIN_Y = 215;
 

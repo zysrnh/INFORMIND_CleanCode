@@ -3,14 +3,12 @@
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { HeroScene } from '@/components/hero/HeroScene';
-import { HERO_STEPS } from '@/constants/heroSteps';
 import { ORBIT } from '@/constants/orbit';
 import { HERO_MOTION } from '@/constants/theme';
 import { PLATFORM_CENTER } from '@/engine/iso';
 import { useOrbit } from '@/hooks/useOrbit';
 import { OrbitControls } from './OrbitControls';
 import { WorkflowPanels } from './WorkflowPanels';
-import type { HeroPartId } from '@/types/iso';
 
 const SVG_W = 885;
 const SVG_H = 495;
@@ -45,10 +43,6 @@ interface DesktopHeroWorkflowStageProps {
   mode: 'beranda' | 'alur';
   animateTransition: boolean;
   containerRef: RefObject<HTMLElement | null>;
-  selectedPart: HeroPartId | null;
-  hoveredPart: HeroPartId | null;
-  onSelectPart: (partId: HeroPartId) => void;
-  onHoverPart: (partId: HeroPartId | null) => void;
   prefersReducedMotion: boolean;
 }
 
@@ -59,7 +53,11 @@ function computeStageGeometry({ width, height }: StageSize): StageGeometry {
   const asmWBeranda = Math.min(col7W, maxBerandaH * ASM_ASPECT);
 
   // Fit the actual rotating base. The illustration's original viewBox includes the two spec cards.
-  const scale = Math.min(ORBIT.maxScale, width / ORBIT.fitWidth, height / ORBIT.fitHeight);
+  const scale = Math.min(
+    ORBIT.maxScale,
+    (width - 2 * Math.min(222, width * 0.19)) / ORBIT.fitWidth,
+    height / ORBIT.fitHeight,
+  );
   const baseSvgW = SVG_W * scale;
   const baseSvgH = SVG_H * scale;
   const berandaScale = asmWBeranda / (baseSvgW * ASM_W_RATIO);
@@ -77,10 +75,6 @@ export function DesktopHeroWorkflowStage({
   mode,
   animateTransition,
   containerRef,
-  selectedPart,
-  hoveredPart,
-  onSelectPart,
-  onHoverPart,
   prefersReducedMotion,
 }: DesktopHeroWorkflowStageProps) {
   const [stageSize, setStageSize] = useState<StageSize>({ width: 1200, height: 700 });
@@ -104,10 +98,6 @@ export function DesktopHeroWorkflowStage({
   }, [containerRef]);
 
   const geo = useMemo(() => computeStageGeometry(stageSize), [stageSize]);
-  const activeStep = selectedPart
-    ? HERO_STEPS.find((step) => step.partId === selectedPart)
-    : undefined;
-
   const isAlur = mode === 'alur';
   const orbit = useOrbit(isAlur);
   const target = isAlur
@@ -147,10 +137,6 @@ export function DesktopHeroWorkflowStage({
         }
       >
         <HeroScene
-          activeStep={activeStep}
-          hoveredPart={hoveredPart}
-          onHoverPart={onHoverPart}
-          onClickPart={onSelectPart}
           isOrbitView={isAlur}
           angle={orbit.angle}
           isDragging={orbit.isDragging}

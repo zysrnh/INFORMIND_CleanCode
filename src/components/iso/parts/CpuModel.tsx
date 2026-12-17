@@ -1,84 +1,40 @@
-import { IsoBox } from '@/components/iso/IsoBox';
-import { ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { formatPts } from '@/engine/iso';
-import { useProjection } from '@/components/iso/ProjectionContext';
+import { IsoPart } from '@/components/iso/IsoPart';
+import { THEME_COLORS } from '@/constants/theme';
 
-interface CpuModelProps {
-  isHighlighted: boolean;
-}
-
-const PIN_TICKS: readonly number[] = [0.25, 0.55, 0.85, 1.15, 1.45];
-
-export function CpuModel({ isHighlighted }: CpuModelProps) {
-  const { project, frontY } = useProjection();
-  const x = 2.75;
-  const y = 1.85;
-  const z = 0.54;
-  const w = 1.7;
-  const d = 1.7;
-  const h = 0.28;
-  const topZ = z + h + 0.01;
-
-  const ihs = formatPts([
-    project(x + 0.2, y + 0.2, topZ),
-    project(x + w - 0.2, y + 0.2, topZ),
-    project(x + w - 0.2, y + d - 0.2, topZ),
-    project(x + 0.38, y + d - 0.2, topZ),
-    project(x + 0.2, y + d - 0.38, topZ),
-  ]);
-
-  const pinOne = formatPts([
-    project(x + 0.08, y + d - 0.08, topZ + 0.01),
-    project(x + 0.38, y + d - 0.08, topZ + 0.01),
-    project(x + 0.08, y + d - 0.38, topZ + 0.01),
-  ]);
-
-  const center = project(x + w / 2, y + d / 2, topZ + 0.02);
-
+function RyzenLid() {
   return (
     <g>
-      <IsoBox position={{ x, y, z }} size={{ w, d, h }} tone="orange" highlighted={isHighlighted} />
-      <polygon
-        points={ihs}
-        fill={THEME_COLORS.orangeTint}
-        stroke={THEME_COLORS.ink}
-        strokeWidth={ISO_STROKE.thin}
-        strokeLinejoin="round"
+      <path
+        d="M14 9H39V26H74V9H96V26H131V9H156Q162 9 162 16V39H145V74H162V96H145V131H162V155Q162 162 155 162H131V145H96V162H74V145H39V162H15Q9 162 9 155V131H26V96H9V74H26V39H9V15Z"
+        fill="#E9EDF3"
+        stroke="#9AA8BF"
+        strokeWidth="4"
       />
-      <polygon
-        points={pinOne}
-        fill={THEME_COLORS.gold}
-        stroke={THEME_COLORS.ink}
-        strokeWidth={0.9}
-      />
-
-      {PIN_TICKS.map((offset) => {
-        const a = project(x + offset, frontY >= 0 ? y + d : y, z + 0.05);
-        const b = project(x + offset, frontY >= 0 ? y + d : y, z + 0.14);
-        return (
-          <line
-            key={offset}
-            x1={a.x}
-            y1={a.y}
-            x2={b.x}
-            y2={b.y}
-            stroke={THEME_COLORS.gold}
-            strokeWidth={1.1}
-          />
-        );
-      })}
-
-      <text
-        x={center.x}
-        y={center.y + 3}
-        textAnchor="middle"
-        fill={THEME_COLORS.ink}
-        fontSize={9}
-        fontWeight={700}
-        fontFamily="var(--font-mono), monospace"
-      >
-        CPU
-      </text>
+      <path d="M6 145V165H26Z" fill={THEME_COLORS.gold} />
+      <g textAnchor="middle" fontWeight="900" fill="#242F41">
+        <text x="85" y="60" fontSize="22">
+          AMD
+        </text>
+        <text x="85" y="93" fontSize="34">
+          RYZEN
+        </text>
+        <text x="85" y="121" fontSize="21">
+          5 7600
+        </text>
+      </g>
     </g>
+  );
+}
+
+export function CpuModel({ isHighlighted }: { isHighlighted: boolean }) {
+  return (
+    <IsoPart
+      position={{ x: 2.75, y: 1.85, z: 0.54 }}
+      size={{ w: 1.7, d: 1.7, h: 0.28 }}
+      tone="tealDark"
+      highlighted={isHighlighted}
+      top={<RyzenLid />}
+      wide={<path d="M8 17H162" stroke={THEME_COLORS.gold} strokeDasharray="4 7" strokeWidth="9" />}
+    />
   );
 }

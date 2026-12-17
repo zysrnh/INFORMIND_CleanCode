@@ -5,8 +5,8 @@ export const ORBIT = {
   turnDuration: 0.32,
   // Projected bounds of the platform at its widest angle, including raised hardware.
   fitWidth: 602,
-  fitHeight: 412,
-  centerOffsetY: 6,
+  fitHeight: 456,
+  centerOffsetY: 29,
   maxScale: 1.92,
   hint: 'Geser untuk memutar',
   group: 'Sudut pandang rakitan',

@@ -1,136 +1,204 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import type { KeyboardEvent } from 'react';
 import { useProjection } from '@/components/iso/ProjectionContext';
+import {
+  CaseModel,
+  CaseGlass,
+  FanRack,
+  RearWall,
+  TopFans,
+  EmptyRack,
+} from '@/components/iso/parts/CaseModel';
 import { CoolerModel } from '@/components/iso/parts/CoolerModel';
 import { CpuModel } from '@/components/iso/parts/CpuModel';
 import { GpuModel } from '@/components/iso/parts/GpuModel';
-import { BoardHeatsinks, MotherboardModel } from '@/components/iso/parts/MotherboardModel';
-import { PsuModel } from '@/components/iso/parts/PsuModel';
+import { HddModel } from '@/components/iso/parts/HddModel';
+import { MotherboardModel, BoardHeatsinks } from '@/components/iso/parts/MotherboardModel';
+import { PowerLeads, PsuModel } from '@/components/iso/parts/PsuModel';
 import { RamModel } from '@/components/iso/parts/RamModel';
 import { SsdModel } from '@/components/iso/parts/SsdModel';
-import { HERO_STEPS } from '@/constants/heroSteps';
+import { ASSEMBLY_DRAG, getStep } from '@/constants/assembly';
 import { HERO_MOTION } from '@/constants/theme';
-import type { HeroPartId } from '@/types/iso';
+import { missingParent } from '@/engine/assembly';
+import type { MountId, HeroPartId } from '@/types/iso';
+import { useAssembly } from './AssemblyProvider';
+import { MountSlot } from './MountSlot';
 
-export interface HeroHardwareProps {
-  activePartId: HeroPartId | null;
-  hoveredPart: HeroPartId | null;
-  onHoverPart: (id: HeroPartId | null) => void;
-  onClickPart: (id: HeroPartId) => void;
-  isDragging: boolean;
-  glowId: string;
+interface Interaction {
+  hover: (id: HeroPartId | null) => void;
+  hovered: HeroPartId | null;
+  rotating: boolean;
+}
+function Paste() {
+  const { isoCircle } = useProjection();
+  return (
+    <polygon
+      points={isoCircle(3.6, 2.7, 0.84, 0.36)}
+      fill="#A6B2C3"
+      stroke="#8796A7"
+      strokeWidth={1.2}
+    />
+  );
 }
 
-// The PSU is beside the board, the GPU runs along its front and RAM is to the right of the socket.
-function orderParts(frontX: number, frontY: number) {
-  const parts: HeroPartId[] = ['cpu', 'cooler'];
-  if (frontX + frontY >= 0) parts.unshift('ssd');
-  else parts.push('ssd');
-  if (frontX >= 0) parts.push('ram');
-  else parts.unshift('ram');
-  if (frontY >= 0) parts.push('gpu');
-  else parts.unshift('gpu');
-  parts.unshift('motherboard');
-  if (frontX >= 0) parts.push('psu');
-  else parts.unshift('psu');
-  return parts;
-}
-
-const PART_MODELS = {
+const MODELS = {
   motherboard: MotherboardModel,
-  ssd: SsdModel,
   cpu: CpuModel,
   cooler: CoolerModel,
-  ram: RamModel,
-  gpu: GpuModel,
   psu: PsuModel,
+  gpu: GpuModel,
+  ram: RamModel,
+  ssd: SsdModel,
+  hdd: HddModel,
+  paste: Paste,
+  cables: PowerLeads,
+  fans: FanRack,
+  topfans: TopFans,
 };
 
-export function HeroHardware({
-  activePartId,
-  hoveredPart,
-  onHoverPart,
-  onClickPart,
-  isDragging,
-  glowId,
-}: HeroHardwareProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const { frontX, frontY } = useProjection();
-  const order = orderParts(frontX, frontY);
-  const handlePartKeyDown = (event: KeyboardEvent<SVGGElement>, partId: HeroPartId): void => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    onClickPart(partId);
-  };
+function orderParts(frontX: number, frontY: number): MountId[] {
+  const parts: MountId[] = ['cpu', 'paste', 'cooler'];
+  if (frontX >= 0) parts.push('ram');
+  else parts.unshift('ram');
+  if (frontY >= 0) parts.push('gpu', 'ssd');
+  else parts.unshift('ssd', 'gpu');
+  const side: MountId[] = frontY >= 0 ? ['psu', 'hdd'] : ['hdd', 'psu'];
+  if (frontX >= 0) return ['motherboard', ...parts, 'cables', ...side];
+  parts.splice(parts.indexOf('gpu') + 1, 0, 'cables');
+  return [...side, 'motherboard', ...parts];
+}
 
+function Mount({ id, hover, hovered, rotating }: Interaction & { id: MountId }) {
+  const { installed, focus, act, closed, dragging, setDragging } = useAssembly();
+  const reduced = useReducedMotion();
+  const mounted = installed.includes(id);
+  const step = getStep(id);
+  const active = dragging ? dragging === id : hovered === id || focus === id;
+  const Model = MODELS[id];
+  const ready = !missingParent(id, installed);
+  const covered =
+    (id === 'paste' && installed.includes('cooler')) ||
+    (id === 'cpu' && installed.includes('cooler'));
+  if (!mounted && (!ready || closed)) return null;
+  return (
+    <g
+      role="button"
+      tabIndex={closed || covered ? -1 : 0}
+      aria-label={(mounted ? 'Lepas ' : 'Pasang ') + step.label}
+      aria-pressed={mounted}
+      aria-hidden={closed || covered}
+      className={
+        'nb-focus ' +
+        (closed
+          ? 'pointer-events-none'
+          : rotating
+            ? 'cursor-grabbing'
+            : 'pointer-events-auto cursor-pointer')
+      }
+      onMouseEnter={() => {
+        if (!rotating) hover(id);
+      }}
+      onMouseLeave={() => {
+        hover(null);
+      }}
+      onClick={() => {
+        act(id);
+        hover(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          act(id);
+        }
+      }}
+      onDragOver={(event) => {
+        if (dragging && !mounted) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'move';
+        }
+      }}
+      onDrop={(event) => {
+        if (!dragging) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const matched =
+          !mounted && dragging === id && event.dataTransfer.getData(ASSEMBLY_DRAG) === id;
+        act(matched ? id : 'miss');
+        setDragging(null);
+      }}
+    >
+      {mounted ? (
+        <motion.g
+          initial={reduced ? false : { y: -25, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={HERO_MOTION.snapSpring}
+        >
+          <Model isHighlighted={active} />
+        </motion.g>
+      ) : (
+        <>
+          {(id === 'fans' || id === 'topfans') && <EmptyRack front={id === 'fans'} />}
+          <MountSlot id={id} active={active} />
+        </>
+      )}
+    </g>
+  );
+}
+
+export function HeroHardware(props: Interaction) {
+  const { frontX, frontY } = useProjection();
+  const { closed, installed, act, dragging } = useAssembly();
+  const rear = (
+    <g
+      className="pointer-events-auto cursor-pointer"
+      onClick={() => {
+        act(closed ? 'case' : 'fans');
+      }}
+    >
+      <RearWall fitted={installed.includes('fans')} />
+    </g>
+  );
+  const front = <Mount {...props} id="fans" />;
+  const roof = <Mount {...props} id="topfans" />;
+  const toggle = () => {
+    act('case');
+    props.hover(null);
+  };
+  const panelProps = {
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': closed ? 'Buka panel kaca' : 'Tutup panel kaca',
+    className: 'pointer-events-auto cursor-pointer nb-focus',
+    onClick: toggle,
+    onKeyDown: (event: React.KeyboardEvent<SVGGElement>) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggle();
+      }
+    },
+  };
   return (
     <>
-      {order.map((partId, idx) => {
-        const step = HERO_STEPS.find((s) => s.partId === partId);
-        if (!step) return null;
-
-        const Model = PART_MODELS[partId];
-        const isActive = partId === activePartId;
-        const isHovered = !isDragging && partId === hoveredPart;
-        const isHighlighted = isActive || isHovered;
-        const isCoolerYielding = partId === 'cooler' && activePartId === 'cpu';
-        const liftTarget = isCoolerYielding
-          ? HERO_MOTION.explodedLiftPx * 2.2
-          : isActive && partId !== 'motherboard'
-            ? HERO_MOTION.explodedLiftPx
-            : isHovered
-              ? HERO_MOTION.hoverLiftPx
-              : 0;
-        const idleY =
-          prefersReducedMotion ||
-          isDragging ||
-          isActive ||
-          isHovered ||
-          isCoolerYielding ||
-          partId === 'motherboard'
-            ? liftTarget
-            : [0, -step.floatAmp, 0];
-
-        return (
-          <motion.g
-            key={partId}
-            tabIndex={0}
-            role="button"
-            aria-label={`Pilih ${step.label}`}
-            aria-pressed={isActive}
-            className={`nb-focus pointer-events-auto ${isDragging ? 'cursor-grabbing' : 'cursor-pointer'}`}
-            filter={isActive && partId !== 'motherboard' ? `url(#${glowId})` : undefined}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: -32 }}
-            animate={{ opacity: isCoolerYielding ? 0.22 : 1, y: idleY }}
-            transition={
-              Array.isArray(idleY)
-                ? {
-                    opacity: { duration: 0.3, delay: idx * HERO_MOTION.entranceStaggerSec },
-                    y: { duration: step.floatDuration, repeat: Infinity, ease: 'easeInOut' },
-                  }
-                : { ...HERO_MOTION.snapSpring, delay: 0 }
-            }
-            onMouseDown={(event) => {
-              event.preventDefault();
-            }}
-            onMouseEnter={() => {
-              if (!isDragging) onHoverPart(partId);
-            }}
-            onMouseLeave={() => {
-              onHoverPart(null);
-            }}
-            onClick={() => {
-              onClickPart(partId);
-            }}
-            onKeyDown={(event) => {
-              handlePartKeyDown(event, partId);
-            }}
-          >
-            <Model isHighlighted={isHighlighted} />
-          </motion.g>
-        );
-      })}
-      <BoardHeatsinks foreground />
+      <g {...(closed ? {} : panelProps)}>
+        <CaseModel />
+      </g>
+      {frontX >= 0 ? rear : front}
+      {frontY >= 0 && roof}
+      {orderParts(frontX, frontY).map((id) => (
+        <Mount key={id} {...props} id={id} />
+      ))}
+      {installed.includes('motherboard') && <BoardHeatsinks foreground />}
+      {frontY < 0 && roof}
+      {frontX >= 0 ? front : rear}
+      {dragging && !closed && !missingParent(dragging, installed) && (
+        <g pointerEvents="none">
+          <MountSlot id={dragging} active />
+        </g>
+      )}
+      {closed && (
+        <g {...panelProps}>
+          <CaseGlass />
+        </g>
+      )}
     </>
   );
 }
