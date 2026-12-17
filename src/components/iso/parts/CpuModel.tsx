@@ -1,6 +1,7 @@
 import { IsoBox } from '@/components/iso/IsoBox';
 import { ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { formatPts, project } from '@/engine/iso';
+import { formatPts } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 
 interface CpuModelProps {
   isHighlighted: boolean;
@@ -9,6 +10,7 @@ interface CpuModelProps {
 const PIN_TICKS: readonly number[] = [0.25, 0.55, 0.85, 1.15, 1.45];
 
 export function CpuModel({ isHighlighted }: CpuModelProps) {
+  const { project, frontY } = useProjection();
   const x = 2.75;
   const y = 1.85;
   const z = 0.54;
@@ -51,8 +53,8 @@ export function CpuModel({ isHighlighted }: CpuModelProps) {
       />
 
       {PIN_TICKS.map((offset) => {
-        const a = project(x + offset, y + d, z + 0.05);
-        const b = project(x + offset, y + d, z + 0.14);
+        const a = project(x + offset, frontY >= 0 ? y + d : y, z + 0.05);
+        const b = project(x + offset, frontY >= 0 ? y + d : y, z + 0.14);
         return (
           <line
             key={offset}

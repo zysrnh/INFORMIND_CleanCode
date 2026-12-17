@@ -1,12 +1,13 @@
 import { IsoBox } from '@/components/iso/IsoBox';
 import { THEME_COLORS } from '@/constants/theme';
-import { isoCircle, isoQuad } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 
 interface SsdModelProps {
   isHighlighted: boolean;
 }
 
 export function SsdModel({ isHighlighted }: SsdModelProps) {
+  const { isoCircle, isoQuad } = useProjection();
   const x = 1.05;
   const y = 1.25;
   const z = 0.42;

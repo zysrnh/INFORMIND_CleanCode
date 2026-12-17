@@ -1,5 +1,5 @@
 import { THEME_COLORS } from '@/constants/theme';
-import { project } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 import type { Vec3 } from '@/types/iso';
 
 interface IsoPipeProps {
@@ -17,6 +17,7 @@ export function IsoPipe({
   color = THEME_COLORS.orange,
   thickness = 6,
 }: IsoPipeProps) {
+  const { project } = useProjection();
   const s = project(start.x, start.y, start.z);
   const c = project(control.x, control.y, control.z);
   const e = project(end.x, end.y, end.z);

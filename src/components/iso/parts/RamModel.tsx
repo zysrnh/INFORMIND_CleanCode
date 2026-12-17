@@ -1,6 +1,6 @@
 import { IsoBox } from '@/components/iso/IsoBox';
 import { THEME_COLORS } from '@/constants/theme';
-import { isoQuad } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 
 interface RamModelProps {
   isHighlighted: boolean;
@@ -10,14 +10,16 @@ const STICK_XS: readonly number[] = [5.95, 6.75];
 const CHIP_YS: readonly number[] = [1.25, 1.95, 2.65, 3.35];
 
 export function RamModel({ isHighlighted }: RamModelProps) {
+  const { isoQuad, frontX } = useProjection();
   return (
     <g>
-      {STICK_XS.map((sx) => {
+      {(frontX >= 0 ? STICK_XS : [...STICK_XS].reverse()).map((sx) => {
+        const side = frontX >= 0 ? sx + 0.24 : sx;
         const goldPins = isoQuad(
-          { x: sx + 0.24, y: 1.0, z: 0.54 },
-          { x: sx + 0.24, y: 4.05, z: 0.54 },
-          { x: sx + 0.24, y: 4.05, z: 0.72 },
-          { x: sx + 0.24, y: 1.0, z: 0.72 },
+          { x: side, y: 1.0, z: 0.54 },
+          { x: side, y: 4.05, z: 0.54 },
+          { x: side, y: 4.05, z: 0.72 },
+          { x: side, y: 1.0, z: 0.72 },
         );
 
         return (
@@ -38,10 +40,10 @@ export function RamModel({ isHighlighted }: RamModelProps) {
               <polygon
                 key={cy}
                 points={isoQuad(
-                  { x: sx + 0.24, y: cy, z: 0.88 },
-                  { x: sx + 0.24, y: cy + 0.44, z: 0.88 },
-                  { x: sx + 0.24, y: cy + 0.44, z: 1.48 },
-                  { x: sx + 0.24, y: cy, z: 1.48 },
+                  { x: side, y: cy, z: 0.88 },
+                  { x: side, y: cy + 0.44, z: 0.88 },
+                  { x: side, y: cy + 0.44, z: 1.48 },
+                  { x: side, y: cy, z: 1.48 },
                 )}
                 fill={THEME_COLORS.ink}
               />
