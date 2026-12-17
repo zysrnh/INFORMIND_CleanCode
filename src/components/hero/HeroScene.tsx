@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { IsoDecor } from '@/components/iso/IsoDecor';
 import { IsoPanel } from '@/components/iso/IsoPanel';
 import { IsoPlatform } from '@/components/iso/IsoPlatform';
@@ -25,6 +25,9 @@ interface HeroSceneProps {
   onHoverPart: (partId: HeroPartId | null) => void;
   onClickPart: (partId: HeroPartId) => void;
   className?: string;
+  viewBox?: string;
+  showSpecPanels?: boolean;
+  showAllOnMobile?: boolean;
 }
 
 const RENDER_ORDER: readonly HeroPartId[] = [
@@ -62,17 +65,26 @@ export function HeroScene({
   onHoverPart,
   onClickPart,
   className = 'max-w-[920px] lg:max-h-[clamp(360px,62dvh,620px)]',
+  viewBox = DIORAMA_VIEWBOX,
+  showSpecPanels = true,
+  showAllOnMobile = false,
 }: HeroSceneProps) {
   const prefersReducedMotion = useReducedMotion();
-  const activePartId = activeStep?.partId ?? 'cpu';
+  const activePartId = activeStep?.partId ?? null;
   const hoveredStep = hoveredPart ? HERO_STEPS.find((s) => s.partId === hoveredPart) : undefined;
   const tooltipPt = hoveredStep
     ? project(hoveredStep.slotCenter.x, hoveredStep.slotCenter.y, hoveredStep.slotCenter.z + 2.6)
     : null;
 
+  const handlePartKeyDown = (event: KeyboardEvent<SVGGElement>, partId: HeroPartId): void => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    onClickPart(partId);
+  };
+
   return (
     <svg
-      viewBox={DIORAMA_VIEWBOX}
+      viewBox={viewBox}
       role="img"
       aria-label={HERO_COPY.illustrationAriaLabel}
       className={`h-auto w-full select-none ${className}`}
@@ -163,12 +175,18 @@ export function HeroScene({
             ? liftTarget
             : [0, -step.floatAmp, 0];
         const mobileClass =
-          step.mobileVisible || partId === 'motherboard' ? '' : 'hidden md:inline';
+          showAllOnMobile || step.mobileVisible || partId === 'motherboard'
+            ? ''
+            : 'hidden md:inline';
 
         return (
           <motion.g
             key={partId}
-            className={`cursor-pointer ${mobileClass}`.trim()}
+            tabIndex={0}
+            role="button"
+            aria-label={`Pilih ${step.label}`}
+            aria-pressed={isActive}
+            className={`nb-focus cursor-pointer ${mobileClass}`.trim()}
             filter={isActive && partId !== 'motherboard' ? 'url(#part-glow)' : undefined}
             initial={prefersReducedMotion ? false : { opacity: 0, y: -32 }}
             animate={{ opacity: isCoolerYielding ? 0.22 : 1, y: idleY }}
@@ -189,6 +207,9 @@ export function HeroScene({
             onClick={() => {
               onClickPart(partId);
             }}
+            onKeyDown={(event) => {
+              handlePartKeyDown(event, partId);
+            }}
           >
             {renderPartModel(partId, isHighlighted)}
           </motion.g>
@@ -196,24 +217,26 @@ export function HeroScene({
       })}
 
       {/* Floating Spec Panels */}
-      <g className="hidden sm:inline">
-        <IsoPanel
-          x={120}
-          y={115}
-          skewDeg={10}
-          header={HERO_PANEL_SPECS.left.header}
-          lines={HERO_PANEL_SPECS.left.lines}
-          accentColor={THEME_COLORS.orange}
-        />
-        <IsoPanel
-          x={780}
-          y={125}
-          skewDeg={-10}
-          header={HERO_PANEL_SPECS.right.header}
-          lines={HERO_PANEL_SPECS.right.lines}
-          accentColor={THEME_COLORS.cobalt}
-        />
-      </g>
+      {showSpecPanels && (
+        <g className="hidden sm:inline">
+          <IsoPanel
+            x={120}
+            y={115}
+            skewDeg={10}
+            header={HERO_PANEL_SPECS.left.header}
+            lines={HERO_PANEL_SPECS.left.lines}
+            accentColor={THEME_COLORS.orange}
+          />
+          <IsoPanel
+            x={780}
+            y={125}
+            skewDeg={-10}
+            header={HERO_PANEL_SPECS.right.header}
+            lines={HERO_PANEL_SPECS.right.lines}
+            accentColor={THEME_COLORS.cobalt}
+          />
+        </g>
+      )}
 
       {/* Hover Tooltip */}
       {hoveredStep && tooltipPt && (
