@@ -12,6 +12,7 @@ interface ComponentCatalogProps {
   items: readonly Hardware[];
   selectedId: string | null;
   currentStep: AssemblyStep;
+  highlightSequence: number | null;
   onSelect: (hardware: Hardware) => void;
 }
 
@@ -19,6 +20,7 @@ export function ComponentCatalog({
   items,
   selectedId,
   currentStep,
+  highlightSequence,
   onSelect,
 }: ComponentCatalogProps) {
   if (items.length === 0) {
@@ -46,16 +48,25 @@ export function ComponentCatalog({
               whileTap={{ scale: 0.98 }}
               animate={{ y: isSelected ? -2 : 0 }}
               transition={SNAP_TRANSITION}
-              className={`nb-focus flex min-h-11 w-full cursor-pointer flex-col gap-0.5 rounded-xl border-2 border-ink p-3 text-left transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] ${
+              className={`nb-focus relative flex min-h-11 w-full cursor-pointer flex-col gap-0.5 overflow-hidden rounded-xl border-2 border-ink p-3 text-left transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] ${
                 isSelected
                   ? 'bg-pop-lilac-soft shadow-[3px_3px_0_var(--ink)]'
                   : 'bg-surface shadow-[2px_2px_0_var(--ink)] hover:bg-pop-yellow-soft'
               }`}
             >
-              <span className="font-mono text-[11px] font-bold text-muted">{item.brand}</span>
-              <span className="text-sm font-bold text-ink">{item.name}</span>
-              <span className="text-xs text-muted">{describeHardware(item)}</span>
-              <span className="mt-1 font-mono text-xs font-bold text-ink">
+              {highlightSequence !== null && (
+                <span
+                  key={highlightSequence}
+                  aria-hidden="true"
+                  className="catalog-attention pointer-events-none absolute inset-0"
+                />
+              )}
+              <span className="relative z-10 font-mono text-[11px] font-bold text-muted">
+                {item.brand}
+              </span>
+              <span className="relative z-10 text-sm font-bold text-ink">{item.name}</span>
+              <span className="relative z-10 text-xs text-muted">{describeHardware(item)}</span>
+              <span className="relative z-10 mt-1 font-mono text-xs font-bold text-ink">
                 {formatIdr(item.priceIdr)}
               </span>
             </motion.button>
