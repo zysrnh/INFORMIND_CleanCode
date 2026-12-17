@@ -69,13 +69,6 @@ export function LandingDeck() {
                 {renderSection(activeId, handleNavigate)}
               </motion.div>
             </AnimatePresence>
-
-            {!prefersReducedMotion && slide.transitionId > 0 && (
-              <DeckWipeOverlay
-                slideKey={`wipe-${String(slide.transitionId)}`}
-                direction={slide.direction}
-              />
-            )}
           </main>
         ) : (
           <main>
@@ -83,6 +76,13 @@ export function LandingDeck() {
               <div key={item.id}>{renderSection(item.id, handleNavigate)}</div>
             ))}
           </main>
+        )}
+
+        {isDesktop && !prefersReducedMotion && slide.transitionId > 0 && (
+          <DeckWipeOverlay
+            slideKey={`wipe-${String(slide.transitionId)}`}
+            direction={slide.direction}
+          />
         )}
 
         <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} onNext={handleStepNext} />

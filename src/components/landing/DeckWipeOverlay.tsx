@@ -63,7 +63,11 @@ export function DeckWipeOverlay({ slideKey, direction }: DeckWipeOverlayProps) {
   const trailSign = direction === 1 ? -1 : 1;
 
   return (
-    <div key={slideKey} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
+    <div
+      key={slideKey}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+    >
       <motion.div
         initial={{ left: startX, opacity: 1 }}
         animate={{ left: endX, opacity: [1, 1, 1, 0] }}
