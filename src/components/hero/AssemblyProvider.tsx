@@ -79,6 +79,30 @@ export function AssemblyProvider({ children }: { children: ReactNode }) {
   );
 }
 
+export function AssemblyPowerProvider({
+  power,
+  children,
+}: {
+  power: boolean;
+  children: ReactNode;
+}) {
+  const noop = useCallback(() => {}, []);
+  return (
+    <WorkbenchContext.Provider
+      value={{
+        ...EMPTY_BUILD,
+        power,
+        act: noop,
+        assembling: false,
+        dragging: null,
+        setDragging: noop,
+      }}
+    >
+      {children}
+    </WorkbenchContext.Provider>
+  );
+}
+
 export function useAssembly() {
   const context = useContext(WorkbenchContext);
   if (!context) throw new Error('AssemblyProvider is required');
