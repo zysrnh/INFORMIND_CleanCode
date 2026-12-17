@@ -31,16 +31,21 @@ function SlotActions({ slot, isLatchOpen, onToggleLatch, onRotate, onInstall }: 
   return (
     <>
       {slot.requiresLatch && (
-        <Button className="flex-1" aria-pressed={isLatchOpen} onClick={onToggleLatch}>
+        <Button
+          variant="secondary"
+          className="flex-1"
+          aria-pressed={isLatchOpen}
+          onClick={onToggleLatch}
+        >
           {isLatchOpen ? ACTION_LABELS.closeLatch : ACTION_LABELS.openLatch}
         </Button>
       )}
       {slot.rotationStepDeg > 0 && (
-        <Button className="flex-1" onClick={onRotate}>
+        <Button variant="secondary" className="flex-1" onClick={onRotate}>
           {ACTION_LABELS.rotate} {String(slot.rotationStepDeg)}°
         </Button>
       )}
-      <Button variant="primary" className="flex-1" onClick={onInstall}>
+      <Button variant="lilac" className="flex-1" onClick={onInstall}>
         {ACTION_LABELS.install}
       </Button>
     </>
@@ -67,14 +72,14 @@ function StepActions(props: ActionBarProps) {
       );
     case 'cable':
       return (
-        <Button variant="primary" className="flex-1" onClick={props.onConnectCable}>
+        <Button variant="lilac" className="flex-1" onClick={props.onConnectCable}>
           {ACTION_LABELS.connectCable}
         </Button>
       );
     case 'post':
       return (
         <Button
-          variant="primary"
+          variant="lilac"
           className="flex-1"
           disabled={props.isPostRunning}
           onClick={props.onStartPost}
@@ -90,8 +95,8 @@ function StepActions(props: ActionBarProps) {
 // Fixed to the bottom on small screens so actions stay within thumb reach while the page scrolls.
 export function ActionBar(props: ActionBarProps) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:mt-3 lg:border-0 lg:bg-transparent lg:p-0">
-      <div className="mx-auto flex max-w-7xl gap-2">
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-ink bg-bg/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xs lg:static lg:mt-3 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+      <div className="mx-auto flex max-w-7xl gap-2.5">
         <StepActions {...props} />
       </div>
     </div>

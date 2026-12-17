@@ -32,30 +32,30 @@ export function ComponentCatalog({
   }
 
   return (
-    <ul className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+    <ul className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
       {items.map((item) => {
         const isSelected = item.id === selectedId;
         return (
-          <li key={item.id} className="w-48 shrink-0 snap-start lg:w-full">
+          <li key={item.id} className="w-52 shrink-0 snap-start lg:w-full">
             <motion.button
               type="button"
               aria-pressed={isSelected}
               onClick={() => {
                 onSelect(item);
               }}
-              whileTap={{ scale: 0.97 }}
+              whileTap={{ scale: 0.98 }}
               animate={{ y: isSelected ? -2 : 0 }}
               transition={SNAP_TRANSITION}
-              className={`flex min-h-11 w-full flex-col gap-0.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-focus)] ${
+              className={`nb-focus flex min-h-11 w-full cursor-pointer flex-col gap-0.5 rounded-xl border-2 border-ink p-3 text-left transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] ${
                 isSelected
-                  ? 'border-[var(--accent-focus)] bg-[var(--accent-focus-soft)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--text-secondary)]'
+                  ? 'bg-pop-lilac-soft shadow-[3px_3px_0_var(--ink)]'
+                  : 'bg-surface shadow-[2px_2px_0_var(--ink)] hover:bg-pop-yellow-soft'
               }`}
             >
-              <span className="text-xs text-[var(--text-secondary)]">{item.brand}</span>
-              <span className="text-sm font-medium text-[var(--text-primary)]">{item.name}</span>
-              <span className="text-xs text-[var(--text-secondary)]">{describeHardware(item)}</span>
-              <span className="mt-1 font-mono text-xs text-[var(--text-primary)]">
+              <span className="font-mono text-[11px] font-bold text-muted">{item.brand}</span>
+              <span className="text-sm font-bold text-ink">{item.name}</span>
+              <span className="text-xs text-muted">{describeHardware(item)}</span>
+              <span className="mt-1 font-mono text-xs font-bold text-ink">
                 {formatIdr(item.priceIdr)}
               </span>
             </motion.button>
