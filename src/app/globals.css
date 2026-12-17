@@ -162,7 +162,7 @@ code,
   .landing-section {
     height: 100%;
     display: flex;
-    align-items: center;
+    align-items: safe center;
     overflow-y: auto;
   }
 }
