@@ -11,20 +11,20 @@ interface StepProgressProps {
 }
 
 function getSegmentColor(index: number, currentIndex: number): string {
-  if (index < currentIndex) return 'var(--brand-pcb)';
-  if (index === currentIndex) return 'var(--accent-focus)';
+  if (index < currentIndex) return 'var(--pop-mint)';
+  if (index === currentIndex) return 'var(--pop-lilac)';
   return 'transparent';
 }
 
 // Decorative: the step counter in StepPanel carries the same information for screen readers.
 export function StepProgress({ steps, currentIndex }: StepProgressProps) {
   return (
-    <ol className="flex gap-1" aria-hidden="true">
+    <ol className="flex gap-1.5" aria-hidden="true">
       {steps.map((step, index) => (
         <li
           key={getStepKey(step)}
           title={getStepTitle(step)}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--border-hairline)]"
+          className="h-2.5 flex-1 overflow-hidden rounded-full border-[1.5px] border-ink bg-bg"
         >
           <motion.span
             className="block h-full origin-left"
