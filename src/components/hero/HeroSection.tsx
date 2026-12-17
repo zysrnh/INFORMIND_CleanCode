@@ -36,8 +36,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         className="bg-hero-blue-grid pointer-events-none absolute top-0 right-0 bottom-0 z-0 hidden w-[58%] lg:block"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-6 px-4 sm:px-7 lg:h-full lg:grid-cols-12 lg:gap-0 lg:px-8">
-        <div className="lg:col-span-5 lg:pr-6">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-6 px-4 sm:px-7 lg:h-full lg:grid-cols-12 lg:gap-0 lg:px-10">
+        <div className="lg:col-span-5 lg:pr-4">
           <HeroCopy
             activeStep={activeStep}
             onSelectPart={handleSelectPart}
@@ -45,7 +45,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           />
         </div>
 
-        <div className="flex items-center justify-center lg:col-span-7 lg:-ml-8">
+        <div className="flex items-center justify-center lg:col-span-7 lg:-ml-10">
           <HeroScene
             activeStep={activeStep}
             hoveredPart={hoveredPart}
