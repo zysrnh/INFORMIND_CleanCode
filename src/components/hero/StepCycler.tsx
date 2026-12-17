@@ -17,7 +17,7 @@ export function StepCycler({ activeStep, onSelectPart }: StepCyclerProps) {
   const activeAccent = POP_ACCENT_STYLES[activeStep.accent];
 
   return (
-    <div className="nb-card mt-5 w-full overflow-hidden">
+    <div className="nb-card mt-5 w-full overflow-hidden lg:mt-4">
       <div className="flex items-center gap-2.5 border-b-2 border-ink bg-bg px-4 py-2">
         <span
           className={`inline-flex rounded-full border-2 border-ink px-2.5 py-0.5 font-mono text-[11px] font-bold transition-colors duration-200 ${activeAccent.bg} ${activeAccent.text}`}

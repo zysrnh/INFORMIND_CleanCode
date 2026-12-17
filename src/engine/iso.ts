@@ -1,6 +1,6 @@
 import type { BoxFaces, Point2D, Size3, Vec3 } from '@/types/iso';
 
-export const DIORAMA_VIEWBOX = '0 30 1120 545';
+export const DIORAMA_VIEWBOX = '105 55 885 495';
 
 const COS_30 = Math.cos(Math.PI / 6);
 const SIN_30 = 0.5;

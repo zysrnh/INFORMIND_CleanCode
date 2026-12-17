@@ -61,7 +61,7 @@ export function HeroScene({
   hoveredPart,
   onHoverPart,
   onClickPart,
-  className = 'max-w-[820px] lg:max-h-[calc(100dvh-15rem)]',
+  className = 'max-w-[920px] lg:max-h-[clamp(360px,62dvh,620px)]',
 }: HeroSceneProps) {
   const prefersReducedMotion = useReducedMotion();
   const activePartId = activeStep?.partId ?? 'cpu';
@@ -198,17 +198,17 @@ export function HeroScene({
       {/* Floating Spec Panels */}
       <g className="hidden sm:inline">
         <IsoPanel
-          x={40}
-          y={94}
-          skewDeg={12}
+          x={120}
+          y={115}
+          skewDeg={10}
           header={HERO_PANEL_SPECS.left.header}
           lines={HERO_PANEL_SPECS.left.lines}
           accentColor={THEME_COLORS.orange}
         />
         <IsoPanel
-          x={900}
-          y={104}
-          skewDeg={-12}
+          x={780}
+          y={125}
+          skewDeg={-10}
           header={HERO_PANEL_SPECS.right.header}
           lines={HERO_PANEL_SPECS.right.lines}
           accentColor={THEME_COLORS.cobalt}

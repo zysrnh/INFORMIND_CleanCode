@@ -24,7 +24,7 @@ export function HeroCopy({ activeStep, onSelectPart, onNavigate }: HeroCopyProps
       transition={{ duration: 0.42, ease: HERO_MOTION.smoothEase }}
       className="relative z-10 flex w-full flex-col items-start text-left"
     >
-      <h1 className="text-[clamp(2.35rem,4.4vw,3.9rem)] leading-[1.04] font-bold tracking-[-0.035em] text-ink [overflow-wrap:anywhere]">
+      <h1 className="text-[clamp(2.1rem,3.8vw,3.6rem)] leading-[1.04] font-bold tracking-[-0.035em] text-ink [overflow-wrap:anywhere]">
         <span className="block">{HERO_COPY.titleTop}</span>
         <span className="mt-2.5 flex flex-wrap items-center gap-2">
           {HERO_QUICK_PILLS.map((pill) => {
@@ -46,21 +46,24 @@ export function HeroCopy({ activeStep, onSelectPart, onNavigate }: HeroCopyProps
             );
           })}
         </span>
-        <span className="relative mt-2.5 inline-block">
-          <span className="relative z-10">{HERO_COPY.titleBottom}</span>
-          <span
-            aria-hidden="true"
-            className="absolute right-0 bottom-1 left-0 z-0 h-3 rounded-full bg-pop-yellow"
-          />
+        <span className="mt-2.5 block">
+          <span className="block">{HERO_COPY.titleBottomPrefix}</span>
+          <span className="relative inline-block">
+            <span className="relative z-10">{HERO_COPY.titleBottomAccent}</span>
+            <span
+              aria-hidden="true"
+              className="absolute right-0 bottom-1 left-0 z-0 h-3 rounded-full bg-pop-yellow"
+            />
+          </span>
         </span>
       </h1>
 
-      <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+      <p className="mt-3.5 max-w-md text-sm leading-relaxed text-muted sm:text-base">
         <strong className="font-bold text-ink">{HERO_COPY.subPrefix}</strong> —{' '}
         {HERO_COPY.subSuffix}.
       </p>
 
-      <div className="mt-5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+      <div className="mt-4 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Button variant="lilac" href="/simulator" className="w-full sm:w-auto">
           {HERO_COPY.primaryCta} ↗
         </Button>
