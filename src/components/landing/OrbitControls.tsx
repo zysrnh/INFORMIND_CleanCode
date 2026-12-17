@@ -8,9 +8,9 @@ interface OrbitControlsProps {
 export function OrbitControls({ angle, onTurn }: OrbitControlsProps) {
   const degrees = ((Math.round(angle) % ORBIT.fullTurn) + ORBIT.fullTurn) % ORBIT.fullTurn;
   const buttonClass =
-    'nb-focus flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-pop-lilac focus-visible:bg-pop-lilac active:bg-pop-yellow';
+    'nb-focus flex size-10 cursor-pointer items-center justify-center rounded-full transition-[transform,background-color] duration-150 hover:scale-105 hover:bg-pop-lilac focus-visible:bg-pop-lilac active:scale-90 active:bg-pop-yellow';
   return (
-    <div className="pointer-events-auto flex flex-col items-center gap-2 lg:absolute lg:bottom-5 lg:left-7 lg:items-start">
+    <div className="workflow-panel-up pointer-events-auto flex flex-col items-center gap-2 lg:absolute lg:bottom-5 lg:left-7 lg:items-start">
       <div
         role="group"
         aria-label={ORBIT.group}
@@ -34,7 +34,7 @@ export function OrbitControls({ angle, onTurn }: OrbitControlsProps) {
           onClick={() => {
             onTurn(0);
           }}
-          className="nb-focus flex h-9 min-w-20 cursor-pointer items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-pop-yellow px-2 font-mono text-sm font-bold tabular-nums hover:bg-pop-yellow-soft"
+          className="nb-focus flex h-9 min-w-20 cursor-pointer items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-pop-yellow px-2 font-mono text-sm font-bold tabular-nums transition-[transform,background-color] duration-150 hover:scale-[1.03] hover:bg-pop-yellow-soft active:scale-95"
         >
           <svg
             width="15"
