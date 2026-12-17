@@ -66,7 +66,7 @@ export function DeckWipeOverlay({ slideKey, direction }: DeckWipeOverlayProps) {
     <div
       key={slideKey}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-40 overflow-hidden"
     >
       <motion.div
         initial={{ left: startX, opacity: 1 }}
