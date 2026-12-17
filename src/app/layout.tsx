@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -28,7 +29,10 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="id" className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
-      <body className="min-h-screen overflow-x-clip antialiased">{children}</body>
+      <body className="min-h-screen overflow-x-clip antialiased">
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }
