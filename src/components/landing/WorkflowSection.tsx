@@ -4,14 +4,14 @@ import { POP_ACCENT_STYLES } from '@/constants/theme';
 
 export function WorkflowSection() {
   return (
-    <section id="alur" className="landing-section bg-soft-dots bg-surface py-12 sm:py-16 lg:py-4">
+    <section id="alur" className="landing-section bg-soft-dots bg-surface py-12 sm:py-16 lg:py-2">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-7 lg:px-8">
         <SectionHeader
           title={SECTION_COPY.workflow.title}
           description={SECTION_COPY.workflow.description}
         />
 
-        <ol className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-7 grid gap-4 sm:grid-cols-2 lg:mt-5 lg:grid-cols-4">
           {WORKFLOW_STEPS.map((item) => {
             const accent = POP_ACCENT_STYLES[item.accent];
             return (
@@ -30,7 +30,7 @@ export function WorkflowSection() {
           })}
         </ol>
 
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 md:grid-cols-3 lg:mt-4">
           {ROLE_SUMMARIES.map((item) => {
             const accent = POP_ACCENT_STYLES[item.accent];
             return (
