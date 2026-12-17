@@ -1,74 +1,89 @@
+import { ORBIT } from '@/constants/orbit';
 import type { BoxFaces, Point2D, Size3, Vec3 } from '@/types/iso';
 
 export const DIORAMA_VIEWBOX = '105 55 885 495';
-
 const COS_30 = Math.cos(Math.PI / 6);
-const SIN_30 = 0.5;
 const SCALE = 29;
 const ORIGIN_X = 520;
 const ORIGIN_Y = 215;
 
-export function project(x: number, y: number, z = 0): Point2D {
-  return {
-    x: ORIGIN_X + (x - y) * COS_30 * SCALE,
-    y: ORIGIN_Y + (x + y) * SIN_30 * SCALE - z * SCALE,
-  };
-}
+// Orbit around the centre of the white base. Zero degrees matches the landing illustration.
+const PIVOT_X = 6;
+const PIVOT_Y = 3.6;
+export const PLATFORM_CENTER = {
+  x: ORIGIN_X + (PIVOT_X - PIVOT_Y) * COS_30 * SCALE,
+  y: ORIGIN_Y + ((PIVOT_X + PIVOT_Y) * SCALE) / 2,
+};
 
-export function formatPts(points: readonly Point2D[]): string {
+export const ORBIT_VIEWBOX = [
+  PLATFORM_CENTER.x - ORBIT.fitWidth / 2,
+  PLATFORM_CENTER.y - ORBIT.centerOffsetY - ORBIT.fitHeight / 2,
+  ORBIT.fitWidth,
+  ORBIT.fitHeight,
+].join(' ');
+
+export function formatPts(points: Point2D[]): string {
   return points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 }
 
-export function boxFaces(pos: Vec3, size: Size3): BoxFaces {
-  const { x, y, z } = pos;
-  const { w, d, h } = size;
+type ProjectPoint = (x: number, y: number, z?: number) => Point2D;
 
-  const top = [
-    project(x, y, z + h),
-    project(x + w, y, z + h),
-    project(x + w, y + d, z + h),
-    project(x, y + d, z + h),
-  ];
-  const left = [
-    project(x, y + d, z + h),
-    project(x + w, y + d, z + h),
-    project(x + w, y + d, z),
-    project(x, y + d, z),
-  ];
-  const right = [
-    project(x + w, y, z + h),
-    project(x + w, y + d, z + h),
-    project(x + w, y + d, z),
-    project(x + w, y, z),
-  ];
-
-  return {
-    top: formatPts(top),
-    left: formatPts(left),
-    right: formatPts(right),
+function createProjector(frontX: number, frontY: number): ProjectPoint {
+  return (x, y, z = 0) => {
+    const dx = x - PIVOT_X;
+    const dy = y - PIVOT_Y;
+    return {
+      x: PLATFORM_CENTER.x + (dx * frontY - dy * frontX) * COS_30 * SCALE,
+      y: PLATFORM_CENTER.y + ((dx * frontX + dy * frontY) / 2 - z) * SCALE,
+    };
   };
 }
 
-export function isoCircle(
-  cx: number,
-  cy: number,
-  z: number,
-  radius: number,
-  segments = 20,
-): string {
-  const points: Point2D[] = [];
-  for (let i = 0; i < segments; i += 1) {
-    const angle = (i / segments) * Math.PI * 2;
-    points.push(project(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, z));
-  }
-  return formatPts(points);
+function buildFaces(project: ProjectPoint, xIsNear: boolean, yIsNear: boolean) {
+  return ({ x, y, z }: Vec3, { w, d, h }: Size3): BoxFaces => {
+    const nearX = xIsNear ? x + w : x;
+    const nearY = yIsNear ? y + d : y;
+    const farX = xIsNear ? x : x + w;
+    const farY = yIsNear ? y : y + d;
+    const upper = z + h;
+    const front = project(nearX, nearY, upper);
+    const bottom = project(nearX, nearY, z);
+    const alongX = project(farX, nearY, upper);
+    const alongY = project(nearX, farY, upper);
+    const xEdge = formatPts([alongX, front, bottom, project(farX, nearY, z)]);
+    const yEdge = formatPts([alongY, front, bottom, project(nearX, farY, z)]);
+    return {
+      top: formatPts([front, alongX, project(farX, farY, upper), alongY]),
+      left: xIsNear === yIsNear ? xEdge : yEdge,
+      right: xIsNear === yIsNear ? yEdge : xEdge,
+    };
+  };
 }
 
-export function isoQuad(a: Vec3, b: Vec3, c: Vec3, d: Vec3): string {
-  return formatPts([
-    project(a.x, a.y, a.z),
-    project(b.x, b.y, b.z),
-    project(c.x, c.y, c.z),
-    project(d.x, d.y, d.z),
-  ]);
+function createCircle(project: ProjectPoint) {
+  return (cx: number, cy: number, z: number, radius: number, segments = 20): string => {
+    const points = Array.from({ length: segments }, (_, index) => {
+      const angle = (index / segments) * Math.PI * 2;
+      return project(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, z);
+    });
+    return formatPts(points);
+  };
 }
+
+export function createProjection(degrees: number) {
+  const radians = ((degrees % 360) * Math.PI) / 180;
+  const frontX = Math.cos(radians) - Math.sin(radians);
+  const frontY = Math.cos(radians) + Math.sin(radians);
+  const project = createProjector(frontX, frontY);
+  return {
+    project,
+    frontX,
+    frontY,
+    boxFaces: buildFaces(project, frontX >= 0, frontY >= 0),
+    isoCircle: createCircle(project),
+    isoQuad: (a: Vec3, b: Vec3, c: Vec3, d: Vec3) =>
+      formatPts([a, b, c, d].map(({ x, y, z }) => project(x, y, z))),
+  };
+}
+
+export const DEFAULT_PROJECTION = createProjection(0);

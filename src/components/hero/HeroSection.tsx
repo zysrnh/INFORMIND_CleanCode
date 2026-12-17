@@ -69,8 +69,6 @@ export function HeroSection({
               onHoverPart={setHoveredPart}
               onClickPart={handleSelectPart}
               viewBox={BERANDA_VIEWBOX}
-              showSpecPanels={false}
-              showAllOnMobile
               className="w-full max-w-[740px] lg:max-h-[clamp(360px,64dvh,640px)] lg:max-w-none"
             />
           </div>

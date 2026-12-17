@@ -1,5 +1,5 @@
 import { ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { project } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 import type { IsoToneName, Size3, Vec3 } from '@/types/iso';
 import { IsoBox } from './IsoBox';
 
@@ -11,6 +11,7 @@ interface IsoPlatformProps {
 }
 
 export function IsoPlatform({ position, size, tone = 'paper', gridStep = 1 }: IsoPlatformProps) {
+  const { project } = useProjection();
   const topZ = position.z + size.h;
   const xCount = Math.floor(size.w / gridStep);
   const yCount = Math.floor(size.d / gridStep);

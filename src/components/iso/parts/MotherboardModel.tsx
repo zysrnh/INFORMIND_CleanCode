@@ -1,6 +1,6 @@
 import { IsoBox } from '@/components/iso/IsoBox';
 import { ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { isoCircle, project } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 
 interface MotherboardModelProps {
   isHighlighted: boolean;
@@ -37,6 +37,7 @@ const MOUNT_HOLES: readonly (readonly [number, number])[] = [
 ];
 
 export function MotherboardModel({ isHighlighted }: MotherboardModelProps) {
+  const { isoCircle, project } = useProjection();
   const topZ = 0.4;
   const leverA = project(2.5, 3.7, topZ + 0.14);
   const leverB = project(2.15, 3.9, topZ + 0.55);
@@ -50,19 +51,7 @@ export function MotherboardModel({ isHighlighted }: MotherboardModelProps) {
         highlighted={isHighlighted}
       />
 
-      {/* I/O Shield & VRM Heatsink */}
-      <IsoBox
-        position={{ x: 0.35, y: 0.55, z: topZ }}
-        size={{ w: 0.65, d: 2.8, h: 0.75 }}
-        tone="paper"
-        strokeWidth={ISO_STROKE.thin}
-      />
-      <IsoBox
-        position={{ x: 2.3, y: 0.45, z: topZ }}
-        size={{ w: 2.4, d: 0.65, h: 0.52 }}
-        tone="tan"
-        strokeWidth={ISO_STROKE.thin}
-      />
+      <BoardHeatsinks foreground={false} />
 
       {/* CPU Socket + open lever */}
       <IsoBox
@@ -128,6 +117,32 @@ export function MotherboardModel({ isHighlighted }: MotherboardModelProps) {
           strokeWidth={1}
         />
       ))}
+    </g>
+  );
+}
+
+// Edge-mounted heatsinks move in front of the SSD when viewed from behind.
+export function BoardHeatsinks({ foreground }: { foreground: boolean }) {
+  const { frontX, frontY } = useProjection();
+  const topZ = 0.4;
+  return (
+    <g pointerEvents={foreground ? 'none' : undefined}>
+      {frontX < 0 === foreground && (
+        <IsoBox
+          position={{ x: 0.35, y: 0.55, z: topZ }}
+          size={{ w: 0.65, d: 2.8, h: 0.75 }}
+          tone="paper"
+          strokeWidth={ISO_STROKE.thin}
+        />
+      )}
+      {frontY < 0 === foreground && (
+        <IsoBox
+          position={{ x: 2.3, y: 0.45, z: topZ }}
+          size={{ w: 2.4, d: 0.65, h: 0.52 }}
+          tone="tan"
+          strokeWidth={ISO_STROKE.thin}
+        />
+      )}
     </g>
   );
 }

@@ -1,6 +1,6 @@
 import { IsoBox } from '@/components/iso/IsoBox';
 import { ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { isoCircle } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 
 interface CoolerModelProps {
   isHighlighted: boolean;
@@ -17,6 +17,7 @@ const HEATPIPE_OFFSETS: readonly (readonly [number, number])[] = [
 ];
 
 export function CoolerModel({ isHighlighted }: CoolerModelProps) {
+  const { isoCircle } = useProjection();
   return (
     <g>
       <IsoBox

@@ -4,7 +4,12 @@ import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { HeroScene } from '@/components/hero/HeroScene';
 import { HERO_STEPS } from '@/constants/heroSteps';
+import { ORBIT } from '@/constants/orbit';
 import { HERO_MOTION } from '@/constants/theme';
+import { PLATFORM_CENTER } from '@/engine/iso';
+import { useOrbit } from '@/hooks/useOrbit';
+import { OrbitControls } from './OrbitControls';
+import { WorkflowPanels } from './WorkflowPanels';
 import type { HeroPartId } from '@/types/iso';
 
 const SVG_W = 885;
@@ -16,7 +21,8 @@ const ASM_ASPECT = 650 / 455;
 const HERO_INNER_MAX_W = 1180;
 const HERO_INNER_PAD_X = 80;
 const HERO_COL7_SHIFT_X = 40;
-const TARGET_ZOOM_RATIO = 1.135;
+const VIEWBOX_CENTER_X = 105 + SVG_W / 2;
+const VIEWBOX_CENTER_Y = 55 + SVG_H / 2;
 
 export const CHOREOGRAPHY_DURATION_SEC = 0.52;
 
@@ -31,6 +37,8 @@ interface StageGeometry {
   berandaX: number;
   berandaY: number;
   berandaScale: number;
+  alurX: number;
+  alurY: number;
 }
 
 interface DesktopHeroWorkflowStageProps {
@@ -50,19 +58,19 @@ function computeStageGeometry({ width, height }: StageSize): StageGeometry {
   const maxBerandaH = Math.max(360, Math.min(640, height * 0.78));
   const asmWBeranda = Math.min(col7W, maxBerandaH * ASM_ASPECT);
 
-  const maxAlurSvgW = Math.min(1060, width - 64, (height - 48) * (SVG_W / SVG_H));
-  const maxAlurAsmW = maxAlurSvgW * ASM_W_RATIO;
-  const asmWAlur = Math.max(asmWBeranda, Math.min(maxAlurAsmW, asmWBeranda * TARGET_ZOOM_RATIO));
-
-  const baseSvgW = asmWAlur / ASM_W_RATIO;
-  const baseSvgH = baseSvgW * (SVG_H / SVG_W);
-  const berandaScale = asmWBeranda / asmWAlur;
+  // Fit the actual rotating base. The illustration's original viewBox includes the two spec cards.
+  const scale = Math.min(ORBIT.maxScale, width / ORBIT.fitWidth, height / ORBIT.fitHeight);
+  const baseSvgW = SVG_W * scale;
+  const baseSvgH = SVG_H * scale;
+  const berandaScale = asmWBeranda / (baseSvgW * ASM_W_RATIO);
+  const alurX = (VIEWBOX_CENTER_X - PLATFORM_CENTER.x) * scale;
+  const alurY = (VIEWBOX_CENTER_Y - PLATFORM_CENTER.y + ORBIT.centerOffsetY) * scale;
 
   const berandaCenterX = width / 2 + (5 / 24) * innerW - HERO_COL7_SHIFT_X / 2;
   const berandaX = berandaCenterX - width / 2 - ASM_CENTER_DX_RATIO * baseSvgW * berandaScale;
   const berandaY = -ASM_CENTER_DY_RATIO * baseSvgH * berandaScale;
 
-  return { baseSvgW, baseSvgH, berandaX, berandaY, berandaScale };
+  return { baseSvgW, baseSvgH, berandaX, berandaY, berandaScale, alurX, alurY };
 }
 
 export function DesktopHeroWorkflowStage({
@@ -101,8 +109,9 @@ export function DesktopHeroWorkflowStage({
     : undefined;
 
   const isAlur = mode === 'alur';
+  const orbit = useOrbit(isAlur);
   const target = isAlur
-    ? { x: 0, y: 0, scale: 1 }
+    ? { x: geo.alurX, y: geo.alurY, scale: 1 }
     : { x: geo.berandaX, y: geo.berandaY, scale: geo.berandaScale };
   const duration =
     prefersReducedMotion || !animateTransition || !hasMeasured ? 0 : CHOREOGRAPHY_DURATION_SEC;
@@ -130,18 +139,30 @@ export function DesktopHeroWorkflowStage({
           marginTop: -geo.baseSvgH / 2,
           opacity: hasMeasured ? 1 : 0,
         }}
-        className="pointer-events-auto"
+        {...orbit.handlers}
+        className={
+          isAlur
+            ? 'pointer-events-auto touch-pan-y cursor-grab active:cursor-grabbing'
+            : 'pointer-events-none'
+        }
       >
         <HeroScene
           activeStep={activeStep}
           hoveredPart={hoveredPart}
           onHoverPart={onHoverPart}
           onClickPart={onSelectPart}
-          showSpecPanels={isAlur}
-          showAllOnMobile
+          isOrbitView={isAlur}
+          angle={orbit.angle}
+          isDragging={orbit.isDragging}
           className="h-full w-full"
         />
       </motion.div>
+      {isAlur && (
+        <>
+          <WorkflowPanels />
+          <OrbitControls angle={orbit.angle} onTurn={orbit.turn} />
+        </>
+      )}
     </motion.div>
   );
 }

@@ -1,5 +1,6 @@
 import { ISO_SHADES, ISO_STROKE, THEME_COLORS } from '@/constants/theme';
-import { formatPts, project } from '@/engine/iso';
+import { formatPts } from '@/engine/iso';
+import { useProjection } from '@/components/iso/ProjectionContext';
 import type { IsoToneName, Vec3 } from '@/types/iso';
 import { IsoBox } from './IsoBox';
 import { IsoShadow } from './IsoShadow';
@@ -12,6 +13,7 @@ interface PyramidProps {
 }
 
 function IsoPyramid({ pos, base, height, tone }: PyramidProps) {
+  const { project } = useProjection();
   const apex = project(pos.x + base / 2, pos.y + base / 2, pos.z + height);
   const p1 = project(pos.x, pos.y + base, pos.z);
   const p2 = project(pos.x + base, pos.y + base, pos.z);
@@ -33,6 +35,7 @@ interface SphereProps {
 }
 
 function IsoSphere({ pos, radius, color }: SphereProps) {
+  const { project } = useProjection();
   const pt = project(pos.x, pos.y, pos.z);
   return (
     <g>
