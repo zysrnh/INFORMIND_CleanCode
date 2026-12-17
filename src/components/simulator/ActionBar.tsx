@@ -7,11 +7,15 @@ import type { AssemblyStep } from '@/engine/assembly/assembly-steps';
 import { assertNever } from '@/lib/assert-never';
 import type { SimulatorState } from '@/types/build';
 
+export type ActionAttentionTarget = 'latch' | 'rotate' | null;
+
 interface ActionBarProps {
   currentStep: AssemblyStep;
   state: SimulatorState;
   isPostRunning: boolean;
   hasPostResult: boolean;
+  attentionTarget: ActionAttentionTarget;
+  attentionSequence: number | null;
   onToggleLatch: () => void;
   onRotate: () => void;
   onInstall: () => void;
@@ -22,27 +26,61 @@ interface ActionBarProps {
 interface SlotActionsProps {
   slot: SlotDefinition;
   isLatchOpen: boolean;
+  attentionTarget: ActionAttentionTarget;
+  attentionSequence: number | null;
   onToggleLatch: () => void;
   onRotate: () => void;
   onInstall: () => void;
 }
 
-function SlotActions({ slot, isLatchOpen, onToggleLatch, onRotate, onInstall }: SlotActionsProps) {
+function AttentionOverlay({ sequence }: { sequence: number }) {
+  return (
+    <span
+      key={sequence}
+      aria-hidden="true"
+      className="catalog-attention pointer-events-none absolute inset-0"
+    />
+  );
+}
+
+function SlotActions({
+  slot,
+  isLatchOpen,
+  attentionTarget,
+  attentionSequence,
+  onToggleLatch,
+  onRotate,
+  onInstall,
+}: SlotActionsProps) {
   return (
     <>
       {slot.requiresLatch && (
         <Button
           variant="secondary"
-          className="flex-1"
+          className="relative flex-1 overflow-hidden"
           aria-pressed={isLatchOpen}
           onClick={onToggleLatch}
         >
-          {isLatchOpen ? ACTION_LABELS.closeLatch : ACTION_LABELS.openLatch}
+          {attentionTarget === 'latch' && attentionSequence !== null && (
+            <AttentionOverlay sequence={attentionSequence} />
+          )}
+          <span className="relative z-10">
+            {isLatchOpen ? ACTION_LABELS.closeLatch : ACTION_LABELS.openLatch}
+          </span>
         </Button>
       )}
       {slot.rotationStepDeg > 0 && (
-        <Button variant="secondary" className="flex-1" onClick={onRotate}>
-          {ACTION_LABELS.rotate} {String(slot.rotationStepDeg)}°
+        <Button
+          variant="secondary"
+          className="relative flex-1 overflow-hidden"
+          onClick={onRotate}
+        >
+          {attentionTarget === 'rotate' && attentionSequence !== null && (
+            <AttentionOverlay sequence={attentionSequence} />
+          )}
+          <span className="relative z-10">
+            {ACTION_LABELS.rotate} {String(slot.rotationStepDeg)}°
+          </span>
         </Button>
       )}
       <Button variant="lilac" className="flex-1" onClick={onInstall}>
@@ -65,6 +103,8 @@ function StepActions(props: ActionBarProps) {
         <SlotActions
           slot={currentStep.slot}
           isLatchOpen={props.state.slotStates[currentStep.slot.category].isLatchOpen}
+          attentionTarget={props.attentionTarget}
+          attentionSequence={props.attentionSequence}
           onToggleLatch={props.onToggleLatch}
           onRotate={props.onRotate}
           onInstall={props.onInstall}
