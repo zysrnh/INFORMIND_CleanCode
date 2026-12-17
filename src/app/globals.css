@@ -136,6 +136,10 @@ code,
   box-shadow: 1px 1px 0 var(--ink);
 }
 
+.nb-focus:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .nb-focus:focus-visible {
   outline: 3px solid var(--pop-lilac);
   outline-offset: 2px;
