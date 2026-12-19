@@ -1,15 +1,19 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { usePreview } from '@/hooks/usePreview';
+import { useMemo } from 'react';
 import { AssemblyBase } from '@/components/iso/AssemblyBase';
-import { ProjectionContext } from '@/components/iso/ProjectionContext';
-import { getStep } from '@/constants/assembly';
+import { useProjection, ProjectionProvider } from '@/components/iso/ProjectionContext';
+import { WORKBENCH_TEXT as TEXT, getStep } from '@/constants/assembly';
 import { HERO_COPY } from '@/constants/landing';
-import { THEME_COLORS } from '@/constants/theme';
-import { PLATFORM_CENTER, DIORAMA_VIEWBOX, createProjection } from '@/engine/iso';
+import { DECK_COLORS } from '@/constants/theme';
+import { PLATFORM_CENTER, DIORAMA_VIEWBOX, createProjection, orbitTransform } from '@/engine/iso';
 import { ORBIT } from '@/constants/orbit';
+import type { CableId } from '@/types/cabling';
+import { CABLE_ROUTES } from '@/constants/cabling';
 import type { HeroPartId } from '@/types/iso';
 import { HeroHardware } from './HeroHardware';
-import { useAssembly } from './AssemblyProvider';
+import { useInstallMotion } from '@/hooks/useInstallMotion';
+import { useWorkbench } from '@/hooks/useWorkbench';
 
 // Keep the name above the selected surface and within the rotating viewport.
 const TOOLTIP_TOP = PLATFORM_CENTER.y - ORBIT.centerOffsetY - ORBIT.fitHeight / 2 + 39;
@@ -22,61 +26,92 @@ function tooltipTransform(x: number, y: number, orbit: boolean) {
   return 'translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ')';
 }
 
+interface HoveredPart {
+  hovered: HeroPartId | null;
+  activeCable?: CableId;
+}
+interface PartTooltipProps extends HoveredPart {
+  isOrbitView: boolean;
+}
+function PartTooltip({ hovered, activeCable, isOrbitView }: PartTooltipProps) {
+  const { dragging, closed, installed, connected } = useWorkbench();
+  const { project } = useProjection();
+  if (!hovered || dragging || closed) return null;
+  const step = getStep(hovered);
+  const route = activeCable ? CABLE_ROUTES[activeCable] : null;
+  const { x, y, z } = step.slotCenter;
+  const [tipX, tipY, tipZ] = route?.end ?? [x, y, z];
+  const tip = project(tipX, tipY, tipZ + ORBIT.tooltipOffset);
+  const isMounted = activeCable
+    ? connected.includes(activeCable)
+    : hovered !== 'case' && installed.includes(hovered);
+  return (
+    <g pointerEvents="none" transform={tooltipTransform(tip.x, tip.y, isOrbitView)}>
+      <g key={step.partId} className="pc-tooltip-in">
+        <rect
+          x="-83"
+          y="-36"
+          width="166"
+          height="36"
+          rx="7"
+          fill={DECK_COLORS.ink}
+          stroke={DECK_COLORS.blue}
+          strokeWidth="1.5"
+        />
+        <text y="-21" fill="white" textAnchor="middle" fontSize={11} fontWeight="bold">
+          {route?.label ?? step.model}
+        </text>
+        <text y="-7" fill={DECK_COLORS.blue} textAnchor="middle" fontSize={9}>
+          {isMounted ? TEXT.removeHint : TEXT.installHint}
+        </text>
+      </g>
+    </g>
+  );
+}
+
 interface HeroSceneProps {
   className?: string;
   viewBox?: string;
   angle?: number;
+  elevation?: number;
   isOrbitView?: boolean;
-  isDragging?: boolean;
+  previewScale?: number;
+  isRotating?: boolean;
 }
 export function HeroScene({
   className = '',
   viewBox = DIORAMA_VIEWBOX,
   angle = 0,
+  elevation = ORBIT.elevation,
   isOrbitView = false,
-  isDragging = false,
+  previewScale = 1,
+  isRotating = false,
 }: HeroSceneProps) {
-  const projection = useMemo(() => createProjection(angle), [angle]);
-  const [hovered, hover] = useState<HeroPartId | null>(null);
-  const { dragging, closed, installed } = useAssembly();
-  const step = hovered && !isDragging && !closed && !dragging ? getStep(hovered) : null;
-  const slot = step?.slotCenter;
-  const tip = slot ? projection.project(slot.x, slot.y, slot.z + 2.55) : null;
-  const mounted = hovered && hovered !== 'case' && installed.includes(hovered);
+  const projection = useMemo(() => createProjection(angle, elevation), [angle, elevation]);
+  const { preview, selection, inspect } = usePreview();
+  const sceneRef = useInstallMotion(isRotating);
+  const visiblePart = isRotating
+    ? { hovered: null }
+    : { hovered: selection.hovered, activeCable: selection.activeCable };
   return (
-    <ProjectionContext.Provider value={projection}>
-      <svg
-        viewBox={viewBox}
-        role="group"
-        aria-label={HERO_COPY.illustrationAriaLabel}
-        className={'h-auto w-full overflow-visible select-none ' + className}
-      >
-        <title>{HERO_COPY.illustrationTitle}</title>
-        <AssemblyBase isOrbitView={isOrbitView} />
-        <HeroHardware hover={hover} hovered={isDragging ? null : hovered} rotating={isDragging} />
-        {step && tip && (
-          <g pointerEvents="none" transform={tooltipTransform(tip.x, tip.y, isOrbitView)}>
-            <g key={step.partId} className="pc-tooltip-in">
-              <rect
-                x="-83"
-                y="-36"
-                width="166"
-                height="36"
-                rx="7"
-                fill={THEME_COLORS.ink}
-                stroke={THEME_COLORS.yellow}
-                strokeWidth="1.5"
-              />
-              <text y="-21" fill="white" textAnchor="middle" fontSize={11} fontWeight="bold">
-                {step.model}
-              </text>
-              <text y="-7" fill={THEME_COLORS.yellow} textAnchor="middle" fontSize={9}>
-                {mounted ? 'Klik untuk melepas' : 'Klik untuk memasang'}
-              </text>
-            </g>
-          </g>
-        )}
-      </svg>
-    </ProjectionContext.Provider>
+    <svg
+      ref={sceneRef}
+      onPointerDownCapture={() => {
+        inspect(null);
+      }}
+      viewBox={viewBox}
+      role="group"
+      aria-label={HERO_COPY.illustrationAriaLabel}
+      className={'h-auto w-full overflow-visible select-none ' + className}
+    >
+      <title>{HERO_COPY.illustrationTitle}</title>
+      <AssemblyBase isOrbitView={isOrbitView} />
+      <ProjectionProvider value={projection}>
+        <g transform={orbitTransform(elevation, previewScale)}>
+          <HeroHardware {...visiblePart} isRotating={isRotating} />
+          {!preview && <PartTooltip {...visiblePart} isOrbitView={isOrbitView} />}
+        </g>
+      </ProjectionProvider>
+    </svg>
   );
 }

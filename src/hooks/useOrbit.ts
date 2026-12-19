@@ -1,107 +1,122 @@
-import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-} from 'react';
+  animate,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  type MotionValue,
+} from 'framer-motion';
+import { useCallback, useEffect, useRef, useState, createContext, useContext } from 'react';
 import { ORBIT } from '@/constants/orbit';
 import { HERO_MOTION } from '@/constants/theme';
+import { alignedTopAngle, clampElevation } from '@/engine/iso';
+import { useRigZoom } from './useRigZoom';
+import type { Point2D } from '@/types/iso';
+import { useOrbitPointer } from './useOrbitPointer';
 
-interface DragStart {
-  pointerId: number;
-  x: number;
-  angle: number;
-  degreesPerPixel: number;
-}
-
-export function useOrbit(enabled: boolean) {
+export function useOrbitState() {
   const rotation = useMotionValue(0);
-  const [angle, setAngle] = useState(0);
-  const [isDragging, setDragging] = useState(false);
-  const start = useRef<DragStart | null>(null);
-  const moved = useRef(false);
-  const prefersReducedMotion = useReducedMotion();
-  useMotionValueEvent(rotation, 'change', setAngle);
-
-  const turn = useCallback(
-    (direction: -1 | 0 | 1) => {
-      const current = rotation.get();
-      const target =
-        direction === 0
-          ? Math.round(current / ORBIT.fullTurn) * ORBIT.fullTurn
-          : current + ORBIT.step * direction;
-      rotation.stop();
-      if (prefersReducedMotion) rotation.set(target);
-      else
-        animate(rotation, target, { duration: ORBIT.turnDuration, ease: HERO_MOTION.smoothEase });
+  const elevation = useMotionValue(ORBIT.elevation);
+  const targetRef = useRef({ angle: 0, elevation: ORBIT.elevation });
+  const reduced = useReducedMotion();
+  const rotateTo = useCallback(
+    (axis: MotionValue<number>, degrees: number) => {
+      axis.stop();
+      if (reduced) axis.set(degrees);
+      else if (axis.get() !== degrees)
+        animate(axis, degrees, {
+          duration: ORBIT.turnDuration,
+          ease: HERO_MOTION.smoothEase,
+        });
     },
-    [rotation, prefersReducedMotion],
+    [reduced],
   );
 
+  const turn = useCallback(
+    (direction: -1 | 0 | 1, home = ORBIT.elevation) => {
+      const next = Math.round(targetRef.current.angle / ORBIT.step) + direction;
+      const reset = Math.round(rotation.get() / ORBIT.fullTurn) * ORBIT.fullTurn;
+      targetRef.current.angle = direction === 0 ? reset : next * ORBIT.step;
+      rotateTo(rotation, targetRef.current.angle);
+      if (direction === 0) {
+        targetRef.current.elevation = home;
+        rotateTo(elevation, home);
+      }
+    },
+    [rotation, elevation, rotateTo],
+  );
+
+  const tilt = useCallback(
+    (direction: -1 | 1) => {
+      targetRef.current.elevation = clampElevation(
+        targetRef.current.elevation + direction * ORBIT.elevationStep,
+      );
+      rotateTo(elevation, targetRef.current.elevation);
+    },
+    [elevation, rotateTo],
+  );
+
+  const topView = useCallback(() => {
+    // The projection starts on a diagonal. At 45° the motherboard labels read upright.
+    const angle =
+      Math.round((rotation.get() - ORBIT.step) / ORBIT.fullTurn) * ORBIT.fullTurn + ORBIT.step;
+    targetRef.current = { angle, elevation: ORBIT.maxElevation };
+    rotateTo(rotation, angle);
+    rotateTo(elevation, ORBIT.maxElevation);
+  }, [rotation, elevation, rotateTo]);
+
+  return { rotation, elevation, targetRef, turn, tilt, topView };
+}
+
+export const OrbitContext = createContext<ReturnType<typeof useOrbitState> | null>(null);
+
+function useAxis(axis: MotionValue<number>) {
+  const [value, setValue] = useState(() => axis.get());
+  const [moving, setMoving] = useState(false);
+  useMotionValueEvent(axis, 'change', setValue);
+  useMotionValueEvent(axis, 'animationStart', () => {
+    setMoving(true);
+  });
+  useMotionValueEvent(axis, 'animationComplete', () => {
+    setMoving(false);
+  });
+  useMotionValueEvent(axis, 'animationCancel', () => {
+    setMoving(false);
+  });
+  return { value, moving };
+}
+
+export function useOrbit(isEnabled: boolean, allowTilt = true, origin?: Point2D) {
+  const orbit = useContext(OrbitContext);
+  if (!orbit) throw new Error('OrbitContext is required');
+  const { rotation, elevation, turn, tilt } = orbit;
+  const horizontal = useAxis(rotation);
+  const vertical = useAxis(elevation);
+  const zoom = useRigZoom(isEnabled && allowTilt, origin);
+  const { isDragging, handlers } = useOrbitPointer(orbit, allowTilt, zoom);
+  const home = origin && isEnabled ? ORBIT.previewElevation : ORBIT.elevation;
+
   useEffect(() => {
-    if (!enabled) {
-      start.current = null;
-      moved.current = false;
-      turn(0);
-    }
+    if (origin) turn(0, home);
     return () => {
       rotation.stop();
+      elevation.stop();
     };
-  }, [enabled, rotation, turn]);
+  }, [origin, home, rotation, elevation, turn]);
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
-    setDragging(false);
-    moved.current = false;
-    rotation.stop();
-    const width = Math.min(event.currentTarget.clientWidth, window.innerWidth);
-    start.current = {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      angle: rotation.get(),
-      degreesPerPixel: ORBIT.fullTurn / width,
-    };
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    const origin = start.current;
-    if (origin?.pointerId !== event.pointerId) return;
-    const distance = event.clientX - origin.x;
-    if (!moved.current && Math.abs(distance) < ORBIT.dragThreshold) return;
-    if (!moved.current) {
-      moved.current = true;
-      setDragging(true);
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    rotation.set(origin.angle + distance * origin.degreesPerPixel);
-  }
-
-  function finish(event: PointerEvent<HTMLDivElement>) {
-    if (start.current?.pointerId !== event.pointerId) return;
-    start.current = null;
-    setDragging(false);
-  }
-
-  function onClickCapture(event: MouseEvent<HTMLDivElement>) {
-    if (moved.current && event.detail > 0) event.stopPropagation();
-    moved.current = false;
-  }
-
-  const handlers = enabled
-    ? {
-        onPointerDown,
-        onPointerMove,
-        onPointerUp: finish,
-        onPointerCancel: finish,
-        onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => {
-          if (event.currentTarget === event.target) finish(event);
-        },
-        onPointerLeave: finish,
-        onClickCapture,
-      }
-    : {};
-  return { handlers, angle, turn, isDragging: enabled && isDragging };
+  return {
+    handlers: isEnabled ? handlers : {},
+    angle: horizontal.value,
+    elevation: vertical.value,
+    zoom,
+    turn: (direction: -1 | 0 | 1) => {
+      turn(direction, home);
+      if (!direction) zoom.change(0);
+    },
+    tilt,
+    isTop:
+      vertical.value === ORBIT.maxElevation &&
+      horizontal.value === alignedTopAngle(horizontal.value),
+    topView: orbit.topView,
+    isRotating: isDragging || horizontal.moving || vertical.moving,
+  };
 }

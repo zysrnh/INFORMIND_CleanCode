@@ -2,20 +2,28 @@ import { ORBIT } from '@/constants/orbit';
 import type { BoxFaces, Point2D, Size3, Vec3 } from '@/types/iso';
 
 export const DIORAMA_VIEWBOX = '105 55 885 495';
-const COS_30 = Math.cos(Math.PI / 6);
-const SCALE = 29;
-// Screen radii of a unit disk stay constant throughout the horizontal orbit.
-export const UNIT_DISK = { x: SCALE * COS_30 * Math.SQRT2, y: SCALE / Math.SQRT2 };
-const ORIGIN_X = 520;
-const ORIGIN_Y = 215;
+export function clampElevation(degrees: number) {
+  return Math.min(ORBIT.maxElevation, Math.max(ORBIT.minElevation, degrees));
+}
 
-// Orbit around the centre of the white base. Zero degrees matches the landing illustration.
-const PIVOT_X = 6;
-const PIVOT_Y = 3.6;
-export const PLATFORM_CENTER = {
-  x: ORIGIN_X + (PIVOT_X - PIVOT_Y) * COS_30 * SCALE,
-  y: ORIGIN_Y + ((PIVOT_X + PIVOT_Y) * SCALE) / 2,
-};
+export function alignedTopAngle(angle: number) {
+  const quarter = ORBIT.fullTurn / 4;
+  return Math.round((angle - ORBIT.step) / quarter) * quarter + ORBIT.step;
+}
+
+function cameraBasis(tilt: number) {
+  if (tilt >= ORBIT.maxElevation) return { x: ORBIT.gridUnit, y: ORBIT.gridUnit, height: 0 };
+  const elevation = (clampElevation(tilt) * Math.PI) / 180;
+  return {
+    x: ORBIT.gridUnit,
+    y: ORBIT.gridUnit * Math.sin(elevation),
+    height: ORBIT.gridUnit * Math.cos(elevation),
+  };
+}
+
+// The centre stays fixed while the chassis orbits around its vertical axis.
+const PIVOT = 5.4;
+export const PLATFORM_CENTER = { x: 580, y: 335 };
 
 export const ORBIT_VIEWBOX = [
   PLATFORM_CENTER.x - ORBIT.fitWidth / 2,
@@ -30,13 +38,18 @@ export function formatPts(points: Point2D[]): string {
 
 type ProjectPoint = (x: number, y: number, z?: number) => Point2D;
 
-function createProjector(frontX: number, frontY: number): ProjectPoint {
+function createProjector(
+  frontX: number,
+  frontY: number,
+  basis: ReturnType<typeof cameraBasis>,
+): ProjectPoint {
   return (x, y, z = 0) => {
-    const dx = x - PIVOT_X;
-    const dy = y - PIVOT_Y;
+    const dx = x - PIVOT;
+    const dy = y - PIVOT;
     return {
-      x: PLATFORM_CENTER.x + (dx * frontY - dy * frontX) * COS_30 * SCALE,
-      y: PLATFORM_CENTER.y + ((dx * frontX + dy * frontY) / 2 - z) * SCALE,
+      x: PLATFORM_CENTER.x + ((dx * frontY - dy * frontX) * basis.x) / Math.SQRT2,
+      y:
+        PLATFORM_CENTER.y + ((dx * frontX + dy * frontY) * basis.y) / Math.SQRT2 - z * basis.height,
     };
   };
 }
@@ -63,7 +76,7 @@ function buildFaces(project: ProjectPoint, xIsNear: boolean, yIsNear: boolean) {
 }
 
 function createCircle(project: ProjectPoint) {
-  return (cx: number, cy: number, z: number, radius: number, segments = 20): string => {
+  return ({ x: cx, y: cy, z }: Vec3, radius: number, segments = 20): string => {
     const points = Array.from({ length: segments }, (_, index) => {
       const angle = (index / segments) * Math.PI * 2;
       return project(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, z);
@@ -72,19 +85,40 @@ function createCircle(project: ProjectPoint) {
   };
 }
 
-export function createProjection(degrees: number) {
-  const radians = ((degrees % 360) * Math.PI) / 180;
-  const frontX = Math.cos(radians) - Math.sin(radians);
-  const frontY = Math.cos(radians) + Math.sin(radians);
-  const project = createProjector(frontX, frontY);
+// Fit the longest diagonal at this elevation so horizontal drags never change zoom.
+export function orbitTransform(tilt: number, previewScale = 1) {
+  const basis = cameraBasis(tilt);
+  const projectedHeight =
+    ORBIT.chassisWidth * Math.SQRT2 * basis.y + ORBIT.chassisHeight * basis.height;
+  const scale = Math.min(1, (ORBIT.fitHeight - 12) / (projectedHeight * previewScale));
+  const lift = (ORBIT.centerOffsetY * basis.height) / cameraBasis(ORBIT.elevation).height;
+  const { x, y } = PLATFORM_CENTER;
+  return (
+    'translate(' +
+    [x, y - ORBIT.centerOffsetY].join(' ') +
+    ') scale(' +
+    String(scale) +
+    ') translate(' +
+    [-x, lift - y].join(' ') +
+    ')'
+  );
+}
+
+export function createProjection(degrees: number, tilt = ORBIT.elevation) {
+  const radians = ((degrees % ORBIT.fullTurn) * Math.PI) / 180;
+  const axis = radians - Math.PI / 4;
+  // An edge-on face has no visible surface. Remove trigonometric roundoff.
+  const frontX = Math.abs(Math.sin(axis)) < 1e-10 ? 0 : -Math.SQRT2 * Math.sin(axis);
+  const frontY = Math.abs(Math.cos(axis)) < 1e-10 ? 0 : Math.SQRT2 * Math.cos(axis);
+  const basis = cameraBasis(tilt);
+  const project = createProjector(frontX, frontY, basis);
   return {
     project,
+    basis,
     frontX,
     frontY,
     boxFaces: buildFaces(project, frontX >= 0, frontY >= 0),
     isoCircle: createCircle(project),
-    isoQuad: (a: Vec3, b: Vec3, c: Vec3, d: Vec3) =>
-      formatPts([a, b, c, d].map(({ x, y, z }) => project(x, y, z))),
   };
 }
 

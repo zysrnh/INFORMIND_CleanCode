@@ -101,33 +101,35 @@ code,
   font-family: var(--font-mono), ui-monospace, monospace;
 }
 
-.nb-card {
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  box-shadow: 3px 3px 0 var(--ink);
-  transition:
-    transform 220ms var(--ease-smooth),
-    box-shadow 220ms var(--ease-smooth),
-    background-color 220ms ease;
-}
-
-.nb-card-lg {
-  border: 2px solid var(--ink);
-  border-radius: 20px;
-  background-color: var(--surface);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-
+.nb-card,
+.nb-card-lg,
 .nb-interactive {
   border: 2px solid var(--ink);
-  border-radius: 9999px;
   box-shadow: 3px 3px 0 var(--ink);
+}
+
+.nb-card,
+.nb-interactive {
   transition:
     transform 220ms var(--ease-smooth),
     box-shadow 220ms var(--ease-smooth),
     background-color 220ms ease,
     color 220ms ease;
+}
+
+.nb-card,
+.nb-card-lg {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+}
+
+.nb-card-lg {
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.nb-interactive {
+  border-radius: 9999px;
 }
 
 .nb-interactive:hover {
@@ -149,16 +151,102 @@ code,
   outline-offset: 2px;
 }
 
+/* Landing page only. Match the steel case, ARGB fans and memory modules. */
+.deck-shell {
+  --ink: #192238;
+  --muted: #505f78;
+  --bg: #e9eef9;
+  --paper: #f4f7ff;
+  --surface: #fcfdff;
+  --grid-line: #dbe3f1;
+  --hero-grid: #dce5f6;
+  --pop-lilac: #b4a7ff;
+  --pop-lilac-soft: #edeaff;
+  --pop-blue: #95ddfa;
+  --pop-blue-soft: #def4ff;
+  --pop-mint: #81e2cc;
+  --pop-mint-soft: #def8f2;
+  --pop-orange: #ffa3ae;
+  --pop-orange-soft: #ffebef;
+  --pop-yellow: #ffdc8e;
+  --pop-yellow-soft: #fff5dd;
+  --pop-blush: #f2dafa;
+  --rig-highlight: #24c7f2;
+  --console-bg: #192238;
+  --console-text: #f4f7ff;
+  --console-ok: var(--pop-mint);
+  --console-fail: var(--pop-orange);
+}
+
+.deck-shell .nb-focus:focus-visible {
+  outline-color: #5d4ecd;
+}
+
+.board-backdrop {
+  background-color: #24314b;
+}
+.board-backdrop > svg {
+  opacity: 0.72;
+}
+.deck-part {
+  filter: drop-shadow(2px 4px 0 #0c152985);
+}
+.deck-frame {
+  box-shadow: 0 8px 22px #0a122855;
+  border-radius: 22px;
+}
+@media (width >= 64rem) {
+  .deck-shell {
+    --gutter: clamp(3.5rem, 5.75vw, 6.25rem);
+    padding-inline: var(--gutter);
+  }
+  .deck-ornaments {
+    --rail: max(var(--gutter), (100vw - 1320px) / 2);
+    --square: min(7rem, var(--rail) * 0.82);
+    --stick: min(11.5rem, var(--rail) * 1.75);
+  }
+  .deck-part:is([data-ornament='cpu'], [data-ornament='fan']) {
+    left: calc((var(--rail) - var(--square)) / 2);
+    width: var(--square);
+    aspect-ratio: 1;
+  }
+  .deck-part[data-ornament='cpu'] {
+    top: 6%;
+  }
+  .deck-part[data-ornament='fan'] {
+    bottom: 7%;
+  }
+  .deck-part:is([data-ornament='ram'], [data-ornament='ssd']) {
+    width: var(--stick);
+    right: calc((var(--rail) - var(--stick)) / 2 - 4px);
+    rotate: 90deg;
+    aspect-ratio: 2.65;
+  }
+  .deck-part[data-ornament='ram'] {
+    top: 13%;
+  }
+  .deck-part[data-ornament='ssd'] {
+    bottom: 14%;
+  }
+}
+@media (width >= 1580px) {
+  .deck-part:is([data-ornament='ram'], [data-ornament='ssd']) {
+    width: min(11.5rem, var(--rail) * 0.84);
+    right: max(3px, (var(--rail) - 12rem) / 2);
+    rotate: 0deg;
+  }
+}
+
 .bg-soft-dots {
   background-image: radial-gradient(var(--grid-line) 1.4px, transparent 1.4px);
   background-size: 22px 22px;
 }
 
 .bg-hero-blue-grid {
-  background-color: var(--surface);
+  background-color: var(--paper);
   background-image:
-    linear-gradient(to right, rgba(123, 184, 255, 0.42) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(123, 184, 255, 0.42) 1px, transparent 1px);
+    linear-gradient(to right, var(--hero-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -172,7 +260,7 @@ code,
 
 @layer components {
   .landing-section {
-    scroll-margin-top: 4rem;
+    scroll-margin-top: 3.625rem;
   }
 
   @media (min-width: 1024px) {
@@ -186,6 +274,577 @@ code,
 
     .landing-section::-webkit-scrollbar {
       display: none;
+    }
+  }
+}
+
+@media (width < 64rem) {
+  .deck-shell {
+    padding: max(1.35rem, env(safe-area-inset-top)) clamp(0.85rem, 4vw, 2.35rem)
+      max(1.6rem, env(safe-area-inset-bottom)) clamp(0.65rem, 3vw, 2rem);
+  }
+  .deck-ornaments [data-ornament='cpu'] {
+    width: 3.5rem;
+    height: 3.5rem;
+    top: 0;
+    left: 0;
+  }
+  .deck-ornaments [data-ornament='ram'] {
+    width: 5rem;
+    height: 2.5rem;
+    top: 0;
+    right: 0;
+  }
+  .deck-ornaments [data-ornament='fan'] {
+    width: 3.5rem;
+    height: 3.5rem;
+    bottom: -0.25rem;
+    left: -0.25rem;
+  }
+  .deck-ornaments [data-ornament='ssd'] {
+    width: 5rem;
+    height: 2.5rem;
+    bottom: 0;
+    right: 0;
+  }
+  .deck-rail {
+    width: min(100%, 30rem);
+  }
+  .deck-link {
+    flex: 1 0 auto;
+    min-height: 2.625rem;
+    font-size: clamp(0.625rem, 2.94vw, 0.875rem);
+    letter-spacing: -0.025em;
+    padding: 0 0.125rem;
+  }
+  .deck-shell .case-actions {
+    flex-wrap: wrap;
+  }
+  .deck-shell .case-actions button {
+    flex: 1 0 auto;
+    min-height: 2.5rem;
+    white-space: nowrap;
+    padding-inline: clamp(0.5rem, 2.3vw, 1rem);
+  }
+  .mobile-deck {
+    container: deck / size;
+  }
+  .mobile-deck .landing-section {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scroll-margin: 0;
+  }
+  .mobile-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .mobile-intro {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .mobile-intro .hero-copy {
+    padding: clamp(0.625rem, 4cqh, 2rem) 5cqw 0;
+  }
+  .mobile-intro h1 {
+    font-size: clamp(1.85rem, min(12.3cqw, 7cqh), 3.75rem);
+  }
+  .mobile-rig-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-width: 0;
+  }
+  .mobile-rig-view {
+    position: relative;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-touch-callout: none;
+    z-index: 1;
+  }
+  .mobile-intro .mobile-rig-stage {
+    height: 100%;
+    padding-left: 8cqw;
+    min-height: 9rem;
+  }
+  .mobile-intro .mobile-rig-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 20%;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, var(--hero-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hero-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .mobile-intro .mobile-rig-view {
+    width: min(86cqw, 46cqh);
+    max-height: 98%;
+    aspect-ratio: 650/560;
+  }
+  .mobile-intro .mobile-rig-view svg {
+    height: 100%;
+  }
+  .mobile-assembly {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 0 0.625rem 0.5rem;
+    gap: 0.5rem;
+  }
+  .mobile-assembly .mobile-rig-stage {
+    gap: 0.65rem;
+    padding: 0.25rem 0 0.375rem;
+  }
+  .mobile-assembly .mobile-rig-view {
+    touch-action: none;
+    overflow: clip;
+    aspect-ratio: 650 / 560;
+    width: min(100%, 49cqh);
+  }
+  .mobile-assembly .rig-controls {
+    overflow-x: hidden;
+    pointer-events: auto;
+    height: 100%;
+    overflow-y: auto;
+    padding: 0.125rem 0.375rem 0.5rem 0.0625rem;
+    scrollbar-width: thin;
+    scrollbar-color: #98a8c4 transparent;
+    container-type: inline-size;
+  }
+  .rig-controls > div {
+    flex-shrink: 0;
+  }
+  @container deck (width < 550px) {
+    .rig-controls[data-powered='true'] > :last-child {
+      order: -1;
+    }
+  }
+  @container (min-width: 310px) {
+    .rig-controls .inventory-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @container (max-width: 335px) {
+    .hero-actions a {
+      font-size: 0.8125rem;
+      padding-inline: 0.7rem;
+    }
+    .hero-actions button {
+      font-size: 0.75rem;
+    }
+  }
+  @container (max-height: 540px) {
+    .mobile-intro .hero-copy {
+      padding-top: 0.375rem;
+    }
+    .mobile-intro .hero-copy > p {
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      margin-top: 0.5rem;
+    }
+    .mobile-intro .hero-actions,
+    .mobile-intro .assembly-hint {
+      margin-top: 0.5rem;
+    }
+  }
+  @container (min-width: 550px) {
+    .mobile-intro {
+      grid-template-columns: 44% 56%;
+      grid-template-rows: minmax(100%, max-content);
+      align-items: safe center;
+    }
+    .mobile-intro .hero-copy {
+      padding: 1rem 0 1rem 3cqw;
+    }
+    .mobile-intro h1 {
+      font-size: clamp(1.75rem, min(6.3cqw, 14cqh), 3.5rem);
+    }
+    .mobile-intro .mobile-rig-stage {
+      padding-left: 0;
+    }
+    .mobile-intro .mobile-rig-stage::before {
+      left: 0;
+    }
+    .mobile-intro .mobile-rig-view {
+      width: min(54cqw, 98cqh);
+    }
+    .mobile-assembly {
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 39%);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .mobile-assembly .mobile-rig-stage {
+      height: 100%;
+    }
+    .mobile-assembly .mobile-rig-view {
+      width: min(100%, (100cqh - 5rem) * 1.16);
+    }
+    .mobile-assembly .rig-controls {
+      height: auto;
+      max-height: 100%;
+      align-self: safe center;
+    }
+  }
+  @container deck (min-width: 550px) and (max-height: 315px) {
+    .mobile-intro .hero-copy {
+      padding-block: 0.125rem;
+    }
+    .mobile-intro h1 {
+      font-size: clamp(1.6rem, 12cqh, 2.25rem);
+    }
+    .mobile-intro .hero-actions,
+    .mobile-intro .assembly-hint {
+      margin-top: 0.25rem;
+    }
+    .hero-actions a {
+      padding-inline: 0.625rem;
+      font-size: 0.8125rem;
+    }
+    .hero-actions button {
+      font-size: 0.75rem;
+    }
+  }
+  @container deck (min-width: 550px) and (aspect-ratio <= 1) {
+    .mobile-assembly {
+      grid-template-columns: 100%;
+      grid-template-rows: 57% minmax(0, 1fr);
+    }
+    .mobile-assembly .mobile-rig-view {
+      width: min(100%, (57cqh - 5rem) * 1.16);
+    }
+    .mobile-assembly .rig-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-self: start;
+      align-items: start;
+    }
+  }
+  @container deck (min-width: 650px) and (aspect-ratio > 1) {
+    .mobile-assembly {
+      grid-template-columns: max(10.75rem, 25%) minmax(0, 1fr) max(10.75rem, 25%);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+    .mobile-assembly .mobile-rig-stage,
+    .mobile-assembly .rig-controls {
+      display: contents;
+    }
+    .mobile-assembly .mobile-rig-view {
+      grid-column: 2;
+      grid-row: 1;
+      place-self: center;
+      width: min(100%, (100cqh - 4.75rem) * 1.16);
+    }
+    .mobile-rig-stage .rig-toolbar {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .rig-controls > .workflow-panel-left {
+      grid-column: 1;
+    }
+    .rig-controls > div:last-child {
+      grid-column: 3;
+    }
+    .rig-controls > div {
+      grid-row: 1 / -1;
+      pointer-events: auto;
+      max-height: 100%;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      align-self: start;
+    }
+    .rig-controls > div:last-child {
+      padding: 0 0.375rem 0.5rem 0;
+    }
+    .rig-controls > div:last-child > div {
+      flex-shrink: 0;
+    }
+    .rig-controls .inventory-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+@media (height <= 500px) and (width < 64rem) {
+  .deck-shell {
+    padding-block: 0.5rem 0.875rem;
+  }
+  .deck-shell header {
+    height: 2.625rem;
+  }
+  .deck-rail .deck-link {
+    min-height: 2.125rem;
+  }
+}
+
+.rig-window[data-preview='true'] {
+  clip-path: inset(0 0 0 calc(min(19%, 15.5rem) + 2.5rem));
+}
+.rig-zoom::before {
+  content: '';
+  height: 1.25rem;
+  width: 1px;
+  margin-inline: 0.25rem;
+  background: var(--ink);
+  opacity: 0.22;
+}
+.rig-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (width < 64rem) {
+  .mobile-rig-stage .rig-toolbar {
+    container: tools / inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+  @container tools (width < 376px) {
+    .rig-tools button {
+      width: 2.25rem;
+      min-width: 0;
+    }
+    .rig-tools button:nth-child(2) {
+      width: 4.25rem;
+      font-size: 0.8rem;
+    }
+    .rig-zoom button:nth-child(2) {
+      width: 3.2rem;
+    }
+  }
+  @container tools (width < 324px) {
+    .rig-tools button {
+      width: 2rem;
+      min-width: 0;
+    }
+    .rig-tools button:nth-child(2) {
+      width: 3.75rem;
+      font-size: 0.75rem;
+    }
+    .rig-zoom button:nth-child(2) {
+      width: 2.8rem;
+    }
+  }
+  @container tools (width < 292px) {
+    .rig-tools {
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: 1.25rem;
+      max-width: 12rem;
+    }
+    .rig-tools button {
+      height: 2rem;
+    }
+    .rig-zoom::before {
+      display: none;
+    }
+  }
+}
+
+.preview-info {
+  color: var(--ink);
+  text-align: left;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  overflow-y: auto;
+  min-width: 0;
+}
+.part-detail {
+  pointer-events: none;
+  color: #829ec7;
+  margin-top: 1.1rem;
+  padding: 0.35rem;
+  height: clamp(7.5rem, 18vh, 12rem);
+  --corner: linear-gradient(currentColor, currentColor);
+  background:
+    var(--corner) left top / 10px 2px,
+    var(--corner) left bottom / 10px 2px,
+    var(--corner) right top / 10px 2px,
+    var(--corner) right bottom / 10px 2px,
+    var(--corner) left top / 2px 10px,
+    var(--corner) left bottom / 2px 10px,
+    var(--corner) right top / 2px 10px,
+    var(--corner) right bottom / 2px 10px;
+  background-repeat: no-repeat;
+}
+.part-detail svg {
+  filter: drop-shadow(0 4px 0 #334b7221);
+}
+@media (width >= 64rem) {
+  .preview-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .part-detail {
+    order: 1;
+    min-height: 4rem;
+  }
+}
+@media (width < 64rem) {
+  .part-detail {
+    width: min(28%, 7.5rem);
+    height: 4.75rem;
+    float: right;
+    margin: 0 0 0.25rem 0.5rem;
+    padding: 0.125rem;
+    background: none;
+  }
+}
+.preview-label {
+  color: var(--muted);
+  font:
+    700 0.75rem/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+.preview-info h2 {
+  font-weight: 700;
+  font-size: clamp(1.4rem, 1.8vw, 1.7rem);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  margin-block: 0.7rem 0.55rem;
+}
+.preview-info p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.preview-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: 0.85rem;
+}
+.preview-action {
+  min-height: 2.5rem;
+  cursor: pointer;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.preview-action:hover {
+  color: var(--muted);
+}
+.preview-touch {
+  display: none;
+}
+@media (hover: none) {
+  .preview-touch {
+    display: inline;
+  }
+  .preview-mouse {
+    display: none;
+  }
+}
+@media (width >= 64rem) {
+  .preview-info {
+    position: absolute;
+    left: 2rem;
+    top: clamp(1.25rem, 5vh, 3.25rem);
+    width: min(19%, 15.5rem);
+    max-height: calc(100% - 5rem);
+  }
+}
+@media (width >= 64rem) and (height <= 46rem) {
+  .preview-info {
+    top: 1rem;
+    max-height: calc(100% - 2rem);
+  }
+  .preview-info h2 {
+    font-size: 1.25rem;
+    margin-block: 0.4rem;
+  }
+  .preview-info p {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .preview-actions,
+  .part-detail {
+    margin-top: 0.6rem;
+  }
+}
+@media (width < 64rem) {
+  .preview-info {
+    padding: 0.75rem 0.25rem 0;
+    max-height: 100%;
+    align-self: start;
+  }
+  .preview-info h2 {
+    margin-block: 0.4rem;
+    font-size: 1.35rem;
+  }
+  .preview-info p {
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .preview-actions {
+    font-size: 0.78rem;
+    margin-top: 0.35rem;
+  }
+  .mobile-assembly[data-preview='true'] {
+    grid-template-rows: clamp(10rem, 30cqh, 13rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .mobile-assembly[data-preview='true'] .preview-info {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .mobile-assembly[data-preview='true'] .mobile-rig-stage {
+    height: 100%;
+    grid-row: 2;
+    grid-column: 1;
+    display: flex;
+    justify-content: center;
+    container-type: size;
+  }
+  .mobile-assembly[data-preview='true'] .mobile-rig-view {
+    width: min(104%, (100cqh - 4rem) * 1.16);
+  }
+  @container deck (min-width:550px) and (aspect-ratio > 1) {
+    .mobile-assembly[data-preview='true'] {
+      grid-template-columns: 37% minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+    }
+    .mobile-assembly[data-preview='true'] .mobile-rig-stage {
+      display: contents;
+      container-type: normal;
+    }
+    .mobile-assembly[data-preview='true'] .mobile-rig-view {
+      grid-column: 2;
+      grid-row: 1;
+      place-self: center;
+      width: min(100%, (100cqh - 4.75rem) * 1.16);
+    }
+    .mobile-assembly[data-preview='true'] .rig-toolbar {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .mobile-assembly[data-preview='true'] .preview-info {
+      grid-row: 1 / -1;
+      padding-left: 0.75rem;
+    }
+  }
+  @container deck (max-height: 470px) {
+    .preview-info {
+      padding-top: 0.35rem;
+    }
+    .preview-info h2 {
+      margin-block: 0.2rem;
+      font-size: 1.18rem;
+    }
+    .preview-info p {
+      font-size: 0.8rem;
+    }
+    .preview-actions {
+      margin-top: 0.18rem;
     }
   }
 }
@@ -288,7 +947,7 @@ code,
 }
 
 .catalog-attention {
-  background-color: var(--pop-yellow);
+  background-color: var(--pop-blue);
   animation: catalog-attention 340ms ease-in-out 3 both;
 }
 
@@ -301,4 +960,10 @@ code,
   .catalog-attention {
     animation: none;
   }
+}
+
+/* Let pointer hits reach the exposed hardware through a cutaway wall. */
+.cutaway-wall,
+.cutaway-wall * {
+  pointer-events: none;
 }

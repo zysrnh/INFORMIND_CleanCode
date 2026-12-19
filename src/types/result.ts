@@ -48,3 +48,5 @@ export interface PostResult {
   recommendedPsuWattage: number;
   steps: PostStepResult[];
 }
+
+export type PostStatus = 'idle' | 'running' | 'passed' | 'failed';

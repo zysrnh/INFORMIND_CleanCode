@@ -77,13 +77,7 @@ export function buildIsoFaces(box: IsoBoxGeometry): IsoBoxFaces {
   };
 }
 
-export function buildIsoCirclePath(
-  cx: number,
-  cy: number,
-  z: number,
-  radius: number,
-  segments = 24,
-): string {
+export function buildIsoCirclePath([cx, cy, z]: Vertex, radius: number, segments = 24): string {
   const pts: IsoPoint2D[] = [];
   for (let i = 0; i < segments; i += 1) {
     const angle = (i / segments) * Math.PI * 2;
@@ -92,18 +86,7 @@ export function buildIsoCirclePath(
   return formatPoints(pts);
 }
 
-export function buildIsoQuad(
-  p1: readonly [number, number, number],
-  p2: readonly [number, number, number],
-  p3: readonly [number, number, number],
-  p4: readonly [number, number, number],
-): IsoQuad {
-  return {
-    points: formatPoints([
-      isoPoint(p1[0], p1[1], p1[2]),
-      isoPoint(p2[0], p2[1], p2[2]),
-      isoPoint(p3[0], p3[1], p3[2]),
-      isoPoint(p4[0], p4[1], p4[2]),
-    ]),
-  };
+type Vertex = readonly [number, number, number];
+export function buildIsoQuad(vertices: readonly [Vertex, Vertex, Vertex, Vertex]): IsoQuad {
+  return { points: formatPoints(vertices.map((point) => isoPoint(...point))) };
 }

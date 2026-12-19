@@ -13,12 +13,12 @@ export function RamLayer({ isActive }: RamLayerProps) {
   return (
     <g>
       {RAM_STICKS.map((stick, stickIndex) => {
-        const pinStrip = buildIsoQuad(
+        const pinStrip = buildIsoQuad([
           [stick.x + stick.w, stick.y + 0.15, stick.z + 0.02],
           [stick.x + stick.w, stick.y + stick.d - 0.15, stick.z + 0.02],
           [stick.x + stick.w, stick.y + stick.d - 0.15, stick.z + 0.22],
           [stick.x + stick.w, stick.y + 0.15, stick.z + 0.22],
-        );
+        ]);
 
         return (
           <g key={stickIndex}>
@@ -30,12 +30,12 @@ export function RamLayer({ isActive }: RamLayerProps) {
               strokeWidth={0.9}
             />
             {CHIP_OFFSETS.map((offset, chipIndex) => {
-              const chip = buildIsoQuad(
+              const chip = buildIsoQuad([
                 [stick.x + stick.w, stick.y + offset, stick.z + 0.45],
                 [stick.x + stick.w, stick.y + offset + 0.45, stick.z + 0.45],
                 [stick.x + stick.w, stick.y + offset + 0.45, stick.z + 1.05],
                 [stick.x + stick.w, stick.y + offset, stick.z + 1.05],
-              );
+              ]);
               return (
                 <polygon
                   key={chipIndex}

@@ -1,3 +1,4 @@
+import { BRAND } from '@/constants/hardware-names';
 import { IsoPart } from '@/components/iso/IsoPart';
 
 function DriveLabel() {
@@ -18,7 +19,7 @@ function DriveLabel() {
       <path d="M35 30H207V63L35 84Z" fill="#82CB52" />
       <path d="M35 59L206 45V78L35 103Z" fill="#24312D" />
       <text x="52" y="84" fill="white" fontSize="24" fontWeight="900" transform="rotate(-7 52 84)">
-        SEAGATE
+        {BRAND.sigate.toUpperCase()}
       </text>
       <text x="49" y="134" fontSize="32" fontWeight="900">
         2 TB
@@ -32,13 +33,17 @@ function DriveLabel() {
 export function HddModel({ isHighlighted }: { isHighlighted: boolean }) {
   return (
     <IsoPart
-      position={{ x: 8.76, y: 4.82, z: 0.08 }}
-      size={{ w: 2.71, d: 1.71, h: 0.47 }}
+      position={{ x: 7.32, y: 8.96, z: 0.08 }}
+      size={{ w: 3.13, d: 2.09, h: 0.62 }}
       tone="steel"
       highlighted={isHighlighted}
-      top={<DriveLabel />}
-      wide={<path d="M7 12H265" stroke="#3B465D" strokeWidth="19" />}
-      end={<path d="M10 21H158" stroke="#1C2232" strokeWidth="22" />}
+      top={
+        <g transform="scale(1.155 1.222)">
+          <DriveLabel />
+        </g>
+      }
+      wide={<path d="M9 21H304" stroke="#3B465D" strokeWidth="19" />}
+      end={<path d="M12 27H192" stroke="#1C2232" strokeWidth="22" />}
     />
   );
 }

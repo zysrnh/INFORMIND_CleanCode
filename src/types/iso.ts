@@ -58,15 +58,12 @@ export type HeroPartId =
 export type MountId = Exclude<HeroPartId, 'case'>;
 
 export interface HeroStep {
-  code: string;
   partId: HeroPartId;
   label: string;
   shortLabel: string;
   model: string;
   accent: PopAccentKey;
+  purpose: string;
   instruction: string;
   slotCenter: Vec3;
-  floatAmp: number;
-  floatDuration: number;
-  mobileVisible: boolean;
 }

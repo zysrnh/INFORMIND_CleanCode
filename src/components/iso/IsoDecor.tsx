@@ -1,41 +1,35 @@
+import { getMountLabel } from '@/engine/assembly';
+import { PartButton } from './PartButton';
 import { Fan } from './Fan';
 import { IsoPart } from './IsoPart';
 import { useProjection } from './ProjectionContext';
 import { THEME_COLORS } from '@/constants/theme';
 
-import { useAssembly } from '@/components/hero/AssemblyProvider';
+import { useWorkbench } from '@/hooks/useWorkbench';
 import { getStep } from '@/constants/assembly';
 import type { MountId } from '@/types/iso';
 import type { ReactNode } from 'react';
 
 function Supply({ id, children }: { id: MountId; children: ReactNode }) {
-  const { act, installed } = useAssembly();
-  const label = (installed.includes(id) ? 'Lepas ' : 'Pasang ') + getStep(id).model;
+  const { act, installed } = useWorkbench();
+  const label = getMountLabel(installed.includes(id), getStep(id).model);
   return (
-    <g
-      role="button"
-      aria-label={label}
-      tabIndex={0}
-      className="nb-focus cursor-pointer hover:brightness-125"
-      onClick={() => {
+    <PartButton
+      label={label}
+      className="cursor-pointer hover:brightness-125"
+      onActivate={() => {
         act(id);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          act(id);
-        }
       }}
     >
       <title>{label}</title>
       {children}
-    </g>
+    </PartButton>
   );
 }
 
 const SPARES = [0.78, 3.06];
 
-function PasteTube() {
+export function PasteTube() {
   const { project } = useProjection();
   const { x, y } = project(-1.38, 3.35, 0.55);
   return (
@@ -60,7 +54,7 @@ function PasteTube() {
   );
 }
 
-// Loose accessories sit on the yellow work mat in Beranda.
+// Loose accessories sit on the work mat in Beranda.
 export function IsoDecor() {
   return (
     <g>

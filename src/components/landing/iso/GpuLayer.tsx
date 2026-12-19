@@ -27,7 +27,7 @@ export function GpuLayer({ isActive }: GpuLayerProps) {
         return (
           <g key={index}>
             <polygon
-              points={buildIsoCirclePath(cx, fanCy, topZ, 0.62, 20)}
+              points={buildIsoCirclePath([cx, fanCy, topZ], 0.62, 20)}
               fill={isActive ? ISO_COLORS.accentSoft : ISO_COLORS.creamLeft}
               stroke={ISO_COLORS.ink}
               strokeWidth={1.3}
@@ -51,7 +51,7 @@ export function GpuLayer({ isActive }: GpuLayerProps) {
               );
             })}
             <polygon
-              points={buildIsoCirclePath(cx, fanCy, topZ + 0.02, 0.18, 12)}
+              points={buildIsoCirclePath([cx, fanCy, topZ + 0.02], 0.18, 12)}
               fill={ISO_COLORS.ink}
             />
           </g>
@@ -59,12 +59,12 @@ export function GpuLayer({ isActive }: GpuLayerProps) {
       })}
 
       {VENT_OFFSETS.map((offset, index) => {
-        const vent = buildIsoQuad(
+        const vent = buildIsoQuad([
           [x + offset, y + d, z + 0.25],
           [x + offset + 0.3, y + d, z + 0.25],
           [x + offset + 0.3, y + d, z + 0.62],
           [x + offset, y + d, z + 0.62],
-        );
+        ]);
         return (
           <polygon
             key={index}

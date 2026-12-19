@@ -5,29 +5,22 @@ import { HardwareOrnament, type HardwareOrnamentKind } from './backdrop/Hardware
 import { MicroDetail, type MicroDetailKind } from './backdrop/MicroDetails';
 import { PcbTraces } from './backdrop/PcbTraces';
 
-interface PrimaryPlacement {
+interface Placement<T> {
   id: string;
-  kind: HardwareOrnamentKind;
-  className: string;
+  kind: T;
   baseRotate: number;
   floatY: number;
   durationSec: number;
 }
 
-interface MicroPlacement {
-  id: string;
-  kind: MicroDetailKind;
+interface MicroPlacement extends Placement<MicroDetailKind> {
   className: string;
-  baseRotate: number;
-  floatY: number;
-  durationSec: number;
 }
 
-const PRIMARY_ORNAMENTS: readonly PrimaryPlacement[] = [
+const PRIMARY_ORNAMENTS: readonly Placement<HardwareOrnamentKind>[] = [
   {
     id: 'corner-cpu',
     kind: 'cpu',
-    className: 'top-2 left-2 h-24 w-24 xl:top-3 xl:left-4 xl:h-28 xl:w-28',
     baseRotate: -14,
     floatY: -4,
     durationSec: 11,
@@ -35,15 +28,13 @@ const PRIMARY_ORNAMENTS: readonly PrimaryPlacement[] = [
   {
     id: 'corner-ram',
     kind: 'ram',
-    className: 'top-3 -right-2 h-14 w-32 xl:top-4 xl:right-2 xl:h-16 xl:w-36',
-    baseRotate: 12,
+    baseRotate: 5,
     floatY: 4,
     durationSec: 13,
   },
   {
     id: 'corner-fan',
     kind: 'fan',
-    className: '-bottom-6 -left-6 h-28 w-28 xl:-bottom-5 xl:-left-4 xl:h-32 xl:w-32',
     baseRotate: -8,
     floatY: -3,
     durationSec: 15,
@@ -51,8 +42,7 @@ const PRIMARY_ORNAMENTS: readonly PrimaryPlacement[] = [
   {
     id: 'corner-ssd',
     kind: 'ssd',
-    className: 'right-2 bottom-2 h-13 w-32 xl:right-4 xl:bottom-3 xl:h-14 xl:w-36',
-    baseRotate: -16,
+    baseRotate: -5,
     floatY: 3.5,
     durationSec: 12,
   },
@@ -109,20 +99,24 @@ const MICRO_DETAILS: readonly MicroPlacement[] = [
   },
 ];
 
-export function DeckBackdrop() {
+export function DeckBackdrop({ showOnMobile = false }: { showOnMobile?: boolean }) {
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   return (
     <div
       aria-hidden="true"
-      className="bg-soft-dots pointer-events-none absolute inset-0 hidden overflow-hidden lg:block"
+      className={
+        'board-backdrop pointer-events-none absolute inset-0 overflow-hidden ' +
+        (showOnMobile ? 'deck-ornaments' : 'hidden lg:block')
+      }
     >
       <PcbTraces />
 
       {PRIMARY_ORNAMENTS.map((item) => (
         <motion.div
           key={item.id}
-          className={`absolute ${item.className}`}
+          className="deck-part absolute"
+          data-ornament={item.kind}
           initial={{ rotate: item.baseRotate, y: 0 }}
           animate={
             prefersReducedMotion
@@ -138,7 +132,7 @@ export function DeckBackdrop() {
               : { duration: item.durationSec, repeat: Infinity, ease: 'easeInOut' }
           }
         >
-          <HardwareOrnament kind={item.kind} prefersReducedMotion={prefersReducedMotion} />
+          <HardwareOrnament kind={item.kind} />
         </motion.div>
       ))}
 

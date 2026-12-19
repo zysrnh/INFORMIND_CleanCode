@@ -1,37 +1,86 @@
 'use client';
+
+import { motion, useReducedMotion } from 'framer-motion';
+import { useLayoutEffect, useRef } from 'react';
+import { HeroCopy } from '@/components/hero/HeroCopy';
 import { HeroScene } from '@/components/hero/HeroScene';
+import type { SectionId } from '@/constants/landing';
+import { HERO_MOTION } from '@/constants/theme';
 import { ORBIT_VIEWBOX } from '@/engine/iso';
+import { usePreview } from '@/hooks/usePreview';
 import { useOrbit } from '@/hooks/useOrbit';
 import { OrbitControls } from './OrbitControls';
 import { WorkflowPanels } from './WorkflowPanels';
 
-function MobileWorkflow() {
-  const orbit = useOrbit(true);
+interface MobileStageProps {
+  mode: 'beranda' | 'alur';
+  onNavigate: (next: SectionId) => void;
+}
+
+export function MobileHeroWorkflowStage({ mode, onNavigate }: MobileStageProps) {
+  const { expanded } = usePreview();
+  const isHero = mode === 'beranda';
+  const orbit = useOrbit(true, !isHero);
+  const { attach } = orbit.zoom;
+  const reduced = useReducedMotion();
+  const stageRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (stageRef.current) stageRef.current.scrollTop = 0;
+  }, [mode]);
+
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-4 px-3">
-      <div {...orbit.handlers} className="w-full touch-pan-y cursor-grab active:cursor-grabbing">
-        <HeroScene
-          angle={orbit.angle}
-          isDragging={orbit.isDragging}
-          isOrbitView
-          viewBox={ORBIT_VIEWBOX}
-          className="w-full"
-        />
+    <motion.section
+      ref={stageRef}
+      layoutScroll
+      data-preview={!isHero && !expanded}
+      id={mode}
+      aria-label={isHero ? 'Beranda' : 'Cara Kerja'}
+      className={
+        'landing-section mobile-stage ' + (isHero ? 'mobile-intro' : 'mobile-assembly bg-soft-dots')
+      }
+    >
+      {isHero && <HeroCopy onNavigate={onNavigate} />}
+      <div className="mobile-rig-stage">
+        <motion.div
+          layout={!reduced}
+          layoutDependency={mode + String(expanded)}
+          transition={{ layout: { duration: 0.45, ease: HERO_MOTION.smoothEase } }}
+          ref={attach}
+          {...orbit.handlers}
+          className="mobile-rig-view cursor-grab active:cursor-grabbing"
+        >
+          <motion.div className="h-full w-full" style={orbit.zoom.style}>
+            <HeroScene
+              angle={orbit.angle}
+              elevation={orbit.elevation}
+              isRotating={orbit.isRotating}
+              isOrbitView
+              viewBox={ORBIT_VIEWBOX}
+            />
+          </motion.div>
+        </motion.div>
+        {!isHero && (
+          <OrbitControls
+            zoom={orbit.zoom}
+            angle={orbit.angle}
+            onTurn={orbit.turn}
+            onTilt={orbit.tilt}
+            isTop={orbit.isTop}
+            onTop={orbit.topView}
+          />
+        )}
       </div>
-      <OrbitControls angle={orbit.angle} onTurn={orbit.turn} />
-      <WorkflowPanels />
-    </div>
+      {!isHero && <WorkflowPanels />}
+    </motion.section>
   );
 }
 
-export function WorkflowSection({ hideScene = false }: { hideScene?: boolean }) {
+export function WorkflowSection() {
   return (
     <section
       id="alur"
       aria-label="Cara Kerja"
-      className="landing-section bg-soft-dots relative overflow-hidden bg-surface py-10 sm:py-14 lg:py-0"
-    >
-      {!hideScene && <MobileWorkflow />}
-    </section>
+      className="landing-section bg-soft-dots relative overflow-hidden bg-surface"
+    />
   );
 }

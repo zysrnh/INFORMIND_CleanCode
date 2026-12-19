@@ -1,8 +1,8 @@
+import { BRAND, SERIES } from '@/constants/hardware-names';
 import { Fan } from '@/components/iso/Fan';
 import { IsoPart } from '@/components/iso/IsoPart';
-import { IsoPipe } from '@/components/iso/IsoPipe';
 import { THEME_COLORS } from '@/constants/theme';
-import { useProjection } from '@/components/iso/ProjectionContext';
+import { useFacing } from '@/components/iso/ProjectionContext';
 
 const RINGS = [32, 48, 64, 80, 96, 112];
 const MESH_ROWS = [18, 34, 50, 66, 82, 98, 114, 130, 146, 162];
@@ -41,10 +41,10 @@ function PsuBadge() {
         strokeWidth="3"
       />
       <text x="145" y="50" fontSize="26">
-        COOLER MASTER
+        {BRAND.kuler.toUpperCase()}
       </text>
       <text x="145" y="101" fontSize="43" fill={THEME_COLORS.gold}>
-        MWE GOLD
+        {SERIES.psu.toUpperCase()}
       </text>
       <text x="145" y="149" fontSize="41">
         650 <tspan fontSize="26">V3</tspan>
@@ -82,54 +82,51 @@ function PowerInlet() {
   );
 }
 
-export function PowerLeads({ isHighlighted }: { isHighlighted: boolean }) {
-  return (
-    <g>
-      <IsoPipe
-        start={{ x: 8.75, y: 1.73, z: 0.95 }}
-        control={{ x: 8.5, y: 2.07, z: 1.45 }}
-        end={{ x: 7.79, y: 2.6, z: 0.61 }}
-        color={THEME_COLORS.yellow}
-        thickness={4}
-      />
-      <IsoPipe
-        start={{ x: 8.75, y: 3.24, z: 0.85 }}
-        control={{ x: 8.4, y: 5.66, z: 2.14 }}
-        end={{ x: 5.99, y: 4.92, z: 1.65 }}
-        color={isHighlighted ? THEME_COLORS.orange : THEME_COLORS.cobalt}
-        thickness={4}
-      />
-      <IsoPipe
-        start={{ x: 9.17, y: 1.1, z: 0.55 }}
-        control={{ x: 6, y: -0.71, z: 0.9 }}
-        end={{ x: 1.78, y: 0.59, z: 0.72 }}
-        color={THEME_COLORS.lilac}
-        thickness={3}
-      />
-    </g>
-  );
-}
-
 export function PsuModel({ isHighlighted }: { isHighlighted: boolean }) {
-  const { frontX } = useProjection();
+  const { reverseX } = useFacing();
   return (
     <g>
       <IsoPart
-        position={{ x: 8.75, y: 1.1, z: 0.07 }}
-        size={{ w: 2.9, d: 2.6, h: 1.8 }}
+        position={{ x: -0.25, y: 8.36, z: 0.07 }}
+        size={{ w: 3.38, d: 3.03, h: 1.89 }}
         tone="slate"
         highlighted={isHighlighted}
-        top={<Guard />}
-        wide={<PsuBadge />}
+        top={
+          <g transform="scale(1.166)">
+            <Guard />
+          </g>
+        }
+        wide={
+          <g transform="scale(1.166 1.05)">
+            <PsuBadge />
+          </g>
+        }
         end={
-          frontX >= 0 ? (
-            <PowerInlet />
+          reverseX ? (
+            <g transform="scale(1.166 1.05)">
+              <PowerInlet />
+            </g>
           ) : (
-            <path
-              d="M25 74H91M121 74H226 M25 105H57 M121 105H195"
-              stroke="#171F2F"
-              strokeWidth="21"
-            />
+            <g transform="translate(34 78)">
+              {[0, 79, 158].map((offset) => (
+                <g key={offset} transform={'translate(' + String(offset) + ' 0)'}>
+                  <rect
+                    width="65"
+                    height="47"
+                    rx="6"
+                    fill="#101722"
+                    stroke="#65748A"
+                    strokeWidth="3"
+                  />
+                  <path
+                    d="M9 14H56M9 32H56"
+                    stroke="#A2AEC3"
+                    strokeWidth="7"
+                    strokeDasharray="4 10"
+                  />
+                </g>
+              ))}
+            </g>
           )
         }
       />

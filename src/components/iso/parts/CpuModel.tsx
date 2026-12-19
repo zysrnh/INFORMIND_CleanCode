@@ -1,7 +1,8 @@
+import { BRAND, SERIES } from '@/constants/hardware-names';
 import { IsoPart } from '@/components/iso/IsoPart';
 import { THEME_COLORS } from '@/constants/theme';
 
-function RyzenLid() {
+export function CpuLid() {
   return (
     <g>
       <path
@@ -13,10 +14,10 @@ function RyzenLid() {
       <path d="M6 145V165H26Z" fill={THEME_COLORS.gold} />
       <g textAnchor="middle" fontWeight="900" fill="#242F41">
         <text x="85" y="60" fontSize="22">
-          AMD
+          {BRAND.amb}
         </text>
-        <text x="85" y="93" fontSize="34">
-          RYZEN
+        <text x="85" y="93" fontSize="29">
+          {SERIES.cpu.toUpperCase()}
         </text>
         <text x="85" y="121" fontSize="21">
           5 7600
@@ -33,7 +34,7 @@ export function CpuModel({ isHighlighted }: { isHighlighted: boolean }) {
       size={{ w: 1.7, d: 1.7, h: 0.28 }}
       tone="tealDark"
       highlighted={isHighlighted}
-      top={<RyzenLid />}
+      top={<CpuLid />}
       wide={<path d="M8 17H162" stroke={THEME_COLORS.gold} strokeDasharray="4 7" strokeWidth="9" />}
     />
   );

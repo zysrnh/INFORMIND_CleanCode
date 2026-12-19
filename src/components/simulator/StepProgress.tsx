@@ -10,12 +10,6 @@ interface StepProgressProps {
   currentIndex: number;
 }
 
-function getSegmentColor(index: number, currentIndex: number): string {
-  if (index < currentIndex) return 'var(--pop-mint)';
-  if (index === currentIndex) return 'var(--pop-lilac)';
-  return 'transparent';
-}
-
 // Decorative: the step counter in StepPanel carries the same information for screen readers.
 export function StepProgress({ steps, currentIndex }: StepProgressProps) {
   return (
@@ -31,7 +25,7 @@ export function StepProgress({ steps, currentIndex }: StepProgressProps) {
             initial={false}
             animate={{
               scaleX: index <= currentIndex ? 1 : 0,
-              backgroundColor: getSegmentColor(index, currentIndex),
+              backgroundColor: index < currentIndex ? 'var(--pop-mint)' : 'var(--pop-lilac)',
             }}
             transition={SNAP_TRANSITION}
           />

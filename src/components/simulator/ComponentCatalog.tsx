@@ -34,7 +34,7 @@ export function ComponentCatalog({
   }
 
   return (
-    <ul className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
+    <ul className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pt-1 pb-1 [scrollbar-width:thin] lg:pt-0 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
       {items.map((item) => {
         const isSelected = item.id === selectedId;
         return (
@@ -48,7 +48,7 @@ export function ComponentCatalog({
               whileTap={{ scale: 0.98 }}
               animate={{ y: isSelected ? -2 : 0 }}
               transition={SNAP_TRANSITION}
-              className={`nb-focus relative flex min-h-11 w-full cursor-pointer flex-col gap-0.5 overflow-hidden rounded-xl border-2 border-ink p-3 text-left transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] ${
+              className={`nb-focus relative flex min-h-11 w-full cursor-pointer flex-col gap-0.5 overflow-hidden rounded-xl border-2 border-ink p-2.5 text-left lg:p-3 transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--ink)] ${
                 isSelected
                   ? 'bg-pop-lilac-soft shadow-[3px_3px_0_var(--ink)]'
                   : 'bg-surface shadow-[2px_2px_0_var(--ink)] hover:bg-pop-yellow-soft'

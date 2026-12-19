@@ -25,6 +25,11 @@ export const ACTION_LABELS = {
 } as const;
 
 export const SIMULATOR_TEXT = {
+  homeLabel: 'Kembali ke beranda EduRig',
+  home: 'Beranda',
+  openFirst: 'Buka tuas dulu',
+  alignedAngle: 'Posisi sejajar · 0°',
+  installHint: 'Seret / klik pasang',
   pageTitle: 'Simulator perakitan PC',
   pageEyebrow: 'EduRig · Lab rakit PC',
   catalogTitle: 'Katalog langkah ini',

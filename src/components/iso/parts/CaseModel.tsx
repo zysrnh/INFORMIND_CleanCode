@@ -1,73 +1,119 @@
-import { useAssembly } from '@/components/hero/AssemblyProvider';
+import { BRAND } from '@/constants/hardware-names';
+import { memo } from 'react';
+import { useRigPower } from '@/hooks/useRigPower';
 import { Fan } from '@/components/iso/Fan';
 import { IsoPart } from '@/components/iso/IsoPart';
 import { IsoBox } from '@/components/iso/IsoBox';
-import { useProjection } from '@/components/iso/ProjectionContext';
+import { useFacing, useProjection } from '@/components/iso/ProjectionContext';
 import { THEME_COLORS } from '@/constants/theme';
 
-const FAN_CENTRES = [143, 420, 697];
+const FAN_CENTRES = [210, 610, 1010];
 const MOUNTS = [
-  [120, 123],
-  [862, 123],
-  [120, 819],
-  [862, 819],
+  [128, 128],
+  [866, 128],
+  [128, 864],
+  [866, 864],
 ] as const;
-const FRONT = { x: 12.3, y: -0.6, z: 0.05 };
-const REAR = { x: -0.74, y: -0.6, z: 0.05 };
-const PANEL = { w: 0.44, d: 8.4, h: 2.55 };
-const TOP = { x: -0.35, y: -0.75, z: 0.05 };
-const ROOF = { w: 12.65, d: 0.43, h: 2.55 };
+const FRONT = { x: 11.1, y: -0.7, z: 0.05 };
+const REAR = { x: -0.74, y: -0.7, z: 0.05 };
+const PANEL = { w: 0.44, d: 12.2, h: 3.7 };
+const TOP = { x: -0.3, y: -0.7, z: 0.05 };
+const ROOF = { w: 11.4, d: 0.4, h: 3.7 };
+
+const BAY_RAILS = [
+  { x: 49, y: 910, w: 355, h: 314 },
+  { x: 797, y: 961, w: 343, h: 241 },
+];
+const CABLE_CLIPS = [208, 407, 606, 805];
+
+function CableChannel() {
+  return (
+    <g>
+      <rect
+        x="923"
+        y="85"
+        width="239"
+        height="802"
+        rx="21"
+        fill="#ACB9CE"
+        stroke="#8A9AB3"
+        strokeWidth="7"
+      />
+      <path d="M1015 125V840M1068 125V840" stroke="#8698B4" strokeWidth="12" />
+      <path
+        d="M961 195V290M961 560V687M496 1009H580M100 95H230"
+        stroke="#30394B"
+        strokeWidth="36"
+      />
+      {CABLE_CLIPS.map((y) => (
+        <g key={y}>
+          <rect
+            x="995"
+            y={y}
+            width="96"
+            height="31"
+            rx="8"
+            fill="#5F6E86"
+            stroke="#35415A"
+            strokeWidth="5"
+          />
+          <path d={'M1014 ' + String(y + 15) + 'h56'} stroke="#CDD8EB" strokeWidth="6" />
+        </g>
+      ))}
+      <path
+        d="M1130 126V850 M452 1143H738 M452 1177H738"
+        stroke="#697A97"
+        strokeWidth="16"
+        strokeDasharray="14 21"
+      />
+    </g>
+  );
+}
 
 function Tray() {
   return (
     <>
       <rect
-        x="34"
-        y="34"
-        width="1292"
-        height="812"
-        rx="20"
+        x="20"
+        y="20"
+        width="1200"
+        height="1200"
+        rx="22"
         fill="#CED7E6"
         stroke="#748298"
-        strokeWidth="15"
+        strokeWidth="13"
       />
       <rect
-        x="69"
+        x="66"
         y="70"
-        width="845"
-        height="781"
+        width="847"
+        height="830"
         rx="17"
         fill="#AAB7CB"
         stroke="#EAF0FA"
         strokeWidth="9"
       />
-      <rect
-        x="932"
-        y="155"
-        width="342"
-        height="321"
-        fill="#8D9CB1"
-        rx="13"
-        stroke="#EFF4FC"
-        strokeWidth="8"
-      />
-      <rect
-        x="932"
-        y="523"
-        width="342"
-        height="252"
-        fill="#8D9CB1"
-        rx="13"
-        stroke="#EFF4FC"
-        strokeWidth="8"
-      />
+      <CableChannel />
+      {BAY_RAILS.map(({ x, y, w, h }) => (
+        <g key={x} transform={'translate(' + String(x) + ' ' + String(y) + ')'}>
+          <rect width={w} height={h} rx="14" fill="#8190A4" stroke="#F0F4FB" strokeWidth="7" />
+          {[12, w - 12].map((left) => (
+            <path
+              key={left}
+              d={'M' + String(left) + ' 12v' + String(h - 24)}
+              stroke="#34415C"
+              strokeWidth="6"
+              strokeDasharray="10 14"
+            />
+          ))}
+        </g>
+      ))}
       <path
         d="M283 392H640V655H283Z M99 161H171V427H99Z M775 174V619"
         stroke="#8B9AAE"
         fill="none"
         strokeWidth="21"
       />
-      <path d="M1026 113H1190 M954 498H1088 M961 807H1129" stroke="#30394B" strokeWidth="22" />
       {MOUNTS.map(([x, y]) => (
         <circle
           key={x + y}
@@ -84,18 +130,24 @@ function Tray() {
 }
 
 function FrontLip() {
-  const { power } = useAssembly();
+  const power = useRigPower();
   return (
     <g>
-      <text x="59" y="49" fontSize="46" fill="#F8FAFF" fontWeight="900" letterSpacing="5">
-        MONTECH
+      <text x="59" y="39" fontSize="34" fill="#F8FAFF" fontWeight="900" letterSpacing="5">
+        {BRAND.montek.toUpperCase()}
       </text>
-      <path d="M430 36H1020" stroke="#111622" strokeWidth="28" strokeDasharray="10 15" />
-      <path d="M1080 35H1230" stroke="#7388AA" strokeWidth="14" strokeDasharray="50 30" />
+      <path
+        d="M370 26H915"
+        stroke="#111622"
+        strokeWidth="28"
+        strokeLinecap="butt"
+        strokeDasharray="10 15"
+      />
+      <path d="M980 26H1110" stroke="#7388AA" strokeWidth="14" strokeDasharray="50 30" />
       <circle
-        cx={1294}
-        cy={35}
-        r={21}
+        cx={1175}
+        cy={26}
+        r={16}
         stroke={power ? THEME_COLORS.mint : '#93A3B7'}
         strokeWidth="8"
         fill="#1E2330"
@@ -104,30 +156,67 @@ function FrontLip() {
   );
 }
 
-export function CaseModel() {
+// The cutaway keeps the power supply and drive accessible from the open side.
+function LowerWall() {
+  const { frontY } = useProjection();
+  const depth = Math.max(0, Math.min(1, -frontY * 2));
+  if (depth === 0) return null;
   return (
-    <>
+    <g opacity={depth}>
       <IsoPart
-        position={{ x: -0.8, y: -0.8, z: -0.65 }}
-        size={{ w: 13.6, d: 8.8, h: 0.7 }}
+        position={{ x: -0.3, y: 11.42, z: 0.05 }}
+        size={{ w: 11.4, d: 0.14, h: 3.7 }}
         tone="slate"
-        wide={<FrontLip />}
-        end={<path d="M50 36H824" stroke="#0E1727" strokeWidth="28" strokeDasharray="11 16" />}
-        top={<Tray />}
+        wide={
+          <g fill="none">
+            <path
+              d="M34 185H1106"
+              stroke="#1B2536"
+              strokeWidth="246"
+              strokeLinecap="butt"
+              strokeDasharray="11 23"
+            />
+            <path d="M34 115H1106M34 250H1106" stroke="#3B485D" strokeWidth="12" />
+          </g>
+        }
       />
-      <IsoBox
-        position={{ x: -0.32, y: 7.8, z: 0.05 }}
-        size={{ w: 12.62, d: 0.2, h: 0.15 }}
-        strokeWidth={1.1}
-        tone="graphite"
-      />
-    </>
+    </g>
   );
 }
 
+export const CaseModel = memo(function CaseModel() {
+  return (
+    <>
+      <IsoPart
+        position={{ x: -0.8, y: -0.8, z: -0.47 }}
+        size={{ w: 12.4, d: 12.4, h: 0.52 }}
+        tone="slate"
+        wide={<FrontLip />}
+        end={
+          <path
+            d="M50 26H1190"
+            stroke="#0E1727"
+            strokeWidth="28"
+            strokeLinecap="butt"
+            strokeDasharray="11 16"
+          />
+        }
+        top={<Tray />}
+      />
+      <IsoBox
+        position={{ x: -0.3, y: 11.46, z: 0.05 }}
+        size={{ w: 11.4, d: 0.14, h: 0.15 }}
+        strokeWidth={1.1}
+        tone="graphite"
+      />
+      <LowerWall />
+    </>
+  );
+});
+
 export function CaseGlass() {
   const { boxFaces } = useProjection();
-  const pane = boxFaces({ x: -0.74, y: -0.75, z: 2.59 }, { w: 13.48, d: 8.68, h: 0.08 });
+  const pane = boxFaces({ x: -0.74, y: -0.74, z: 3.75 }, { w: 12.28, d: 12.28, h: 0.08 });
   return (
     <g strokeLinejoin="round">
       <polygon
@@ -154,55 +243,64 @@ export function FanRack({ isHighlighted }: { isHighlighted: boolean }) {
       end={
         <>
           {FAN_CENTRES.map((x) => (
-            <Fan key={x} x={x} y={127} radius={114} rgb spinning />
+            <Fan key={x} x={x} y={185} radius={166} rgb spinning />
           ))}
         </>
       }
-      top={<path d="M21 19V818" stroke={THEME_COLORS.lilac} strokeWidth="8" />}
+      top={<path d="M21 19V1201" stroke={THEME_COLORS.lilac} strokeWidth="8" />}
     />
   );
 }
 
-export function RearWall({ fitted }: { fitted: boolean }) {
-  const { frontX } = useProjection();
+export const RearWall = memo(function RearWall({ fitted }: { fitted: boolean }) {
+  const { reverseX } = useFacing();
   return (
     <IsoPart
       position={REAR}
       size={PANEL}
       tone="slate"
       end={
-        <g transform={frontX > 0 ? 'translate(840 0) scale(-1 1)' : undefined}>
+        <g transform={!reverseX ? 'translate(1220 0) scale(-1 1)' : undefined}>
           {fitted ? (
-            <Fan x={140} y={128} radius={112} rgb spinning />
+            <g data-install="fans">
+              <Fan x={185} y={185} radius={151} rgb spinning />
+            </g>
           ) : (
-            <circle cx={140} cy={128} r="103" fill="#181F30" />
+            <circle cx={185} cy={185} r="145" fill="#181F30" />
           )}
           <rect
-            x="280"
+            x="358"
             y="43"
-            width="195"
-            height="181"
+            width="166"
+            height="285"
             rx="8"
             fill="#151D2C"
             stroke="#94A3BD"
             strokeWidth="5"
           />
           <path
-            d="M310 85H448 M310 132H448 M310 180H448"
+            d="M384 90H497 M384 145H497 M384 200H497 M384 255H497"
             stroke="#879AB6"
             strokeWidth={24}
             strokeDasharray="44 40"
           />
           <path
-            d="M528 52H803M528 99H803M528 146H803M528 193H803"
+            d="M575 89H884 M575 152H884 M575 215H884 M575 278H884"
             stroke="#1A2336"
-            strokeWidth={26}
+            strokeWidth={29}
+          />
+          <rect x="915" y="46" width="280" height="279" rx="12" fill="#1C2539" />
+          <path
+            d="M943 85H1165M943 124H1165M943 163H1165M943 202H1165M943 241H1165M943 280H1165"
+            stroke="#647188"
+            strokeWidth={14}
+            strokeDasharray="13 17"
           />
         </g>
       }
     />
   );
-}
+});
 
 export function TopFans({ isHighlighted }: { isHighlighted: boolean }) {
   return (
@@ -214,13 +312,14 @@ export function TopFans({ isHighlighted }: { isHighlighted: boolean }) {
       wide={
         <>
           <path
-            d="M30 126H282 M955 126H1236"
+            d="M30 185H180 M960 185H1110"
             stroke="#161F32"
-            strokeWidth="151"
+            strokeWidth="222"
+            strokeLinecap="butt"
             strokeDasharray="11 18"
           />
-          <Fan x={459} y={127} radius={115} spinning />
-          <Fan x={761} y={127} radius={115} spinning />
+          <Fan x={380} y={185} radius={165} spinning />
+          <Fan x={760} y={185} radius={165} spinning />
         </>
       }
     />
@@ -240,8 +339,8 @@ export function EmptyRack({ front }: { front: boolean }) {
               <circle
                 key={x}
                 cx={x}
-                cy={127}
-                r={107}
+                cy={185}
+                r={154}
                 fill="#151B28"
                 stroke="#67758A"
                 strokeWidth="9"
@@ -252,7 +351,13 @@ export function EmptyRack({ front }: { front: boolean }) {
       }
       wide={
         front ? undefined : (
-          <path d="M50 128H1215" stroke="#171D2E" strokeWidth="167" strokeDasharray="14 19" />
+          <path
+            d="M50 185H1090"
+            stroke="#171D2E"
+            strokeWidth="226"
+            strokeLinecap="butt"
+            strokeDasharray="14 19"
+          />
         )
       }
     />

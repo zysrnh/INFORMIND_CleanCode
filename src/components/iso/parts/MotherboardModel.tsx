@@ -1,14 +1,15 @@
+import { BRAND } from '@/constants/hardware-names';
 import { memo } from 'react';
 import { IsoPart } from '@/components/iso/IsoPart';
-import { useProjection } from '@/components/iso/ProjectionContext';
+import { useFacing } from '@/components/iso/ProjectionContext';
 import { THEME_COLORS } from '@/constants/theme';
 
 const DIMMS = [535, 575, 615, 655];
 const MOUNTS = [
   [28, 28],
   [766, 28],
-  [28, 720],
-  [769, 720],
+  [28, 764],
+  [769, 764],
 ] as const;
 const SIGNALS = [0, 8, 16, 24];
 const VRMS = [94, 132, 170, 208, 246, 284, 322];
@@ -18,7 +19,7 @@ function Circuitry() {
   return (
     <g fill="none">
       <path
-        d="M82 5L310 233V315L625 630H714L769 685 M317 753L14 450V408 M504 291L780 567"
+        d="M82 5L310 233V315L625 630H714L769 685 M317 798L14 450V408 M504 291L780 567"
         stroke="#C3D0E4"
         strokeWidth="24"
       />
@@ -39,7 +40,7 @@ function Circuitry() {
       <path d="M104 704H457 M80 419H475" stroke="#0F1422" strokeWidth="30" />
       <path d="M104 704H457 M80 419H475" stroke="#A6B3CE" strokeWidth="5" />
       <path
-        d="M739 112V350M755 112V350M517 705H711"
+        d="M739 112V350M755 112V350M517 752H711"
         stroke={THEME_COLORS.gold}
         strokeWidth="8"
         strokeDasharray="4 9"
@@ -129,26 +130,15 @@ const BoardPrint = memo(function BoardPrint() {
       <circle cx="686" cy="413" r="37" stroke="#121725" fill="#D1DBEA" strokeWidth="8" />
       <path d="M674 413H698 M686 401V425" stroke="#738398" strokeWidth="4" />
       <rect
-        x="641"
+        x="736"
         y="479"
-        width="130"
+        width="54"
         height="115"
         fill="#EEF2FA"
         stroke="#141A2B"
         strokeWidth="5"
       />
-      <path d="M646 494H766M646 505H766M646 569H766M646 578H766" stroke="#8391AE" strokeWidth="4" />
-      <text
-        x="707"
-        y="550"
-        fontStyle="italic"
-        textAnchor="middle"
-        fontSize="29"
-        fontWeight="900"
-        fill="#162230"
-      >
-        ASRock
-      </text>
+      <path d="M748 493V579M761 493V579M774 493V579" stroke="#8391AE" strokeWidth="5" />
       <text transform="translate(505 349) rotate(-90)" fill="white" fontSize="24" fontWeight="bold">
         B650M PRO RS
       </text>
@@ -172,7 +162,7 @@ export function MotherboardModel({ isHighlighted }: { isHighlighted: boolean }) 
     <g>
       <IsoPart
         position={{ x: 0.2, y: 0.2, z: 0.05 }}
-        size={{ w: 8, d: 7.56, h: 0.35 }}
+        size={{ w: 8, d: 8, h: 0.35 }}
         tone="pcb"
         highlighted={isHighlighted}
         top={<BoardPrint />}
@@ -205,7 +195,7 @@ function IoShield() {
             fill="white"
             fontWeight="900"
           >
-            ASRock
+            {BRAND.asroti}
           </text>
           <text
             transform="translate(55 305) rotate(-90)"
@@ -239,12 +229,16 @@ function IoShield() {
 }
 
 // Draw tall edge components last when looking from the back of the motherboard.
-export function BoardHeatsinks({ foreground }: { foreground: boolean }) {
-  const { frontX, frontY } = useProjection();
+export const BoardHeatsinks = memo(function BoardHeatsinks({
+  foreground,
+}: {
+  foreground: boolean;
+}) {
+  const { reverseX, reverseY } = useFacing();
   return (
     <g pointerEvents={foreground ? 'none' : undefined}>
-      {frontX < 0 === foreground && <IoShield />}
-      {frontY < 0 === foreground && (
+      {reverseX === foreground && <IoShield />}
+      {reverseY === foreground && (
         <IsoPart
           position={{ x: 2.21, y: 0.33, z: 0.4 }}
           size={{ w: 2.61, d: 0.64, h: 0.53 }}
@@ -255,4 +249,4 @@ export function BoardHeatsinks({ foreground }: { foreground: boolean }) {
       )}
     </g>
   );
-}
+});

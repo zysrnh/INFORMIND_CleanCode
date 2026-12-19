@@ -70,15 +70,13 @@ export const NAVBAR_COPY = {
   brand: 'edurig',
   glossaryCta: 'Glosarium',
   startCta: 'Mulai Rakit',
-  openMenuLabel: 'Buka menu navigasi',
-  closeMenuLabel: 'Tutup menu navigasi',
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'helper', label: 'Bantuan', href: '#helper', accent: 'mint' },
   { id: 'about', label: 'Tentang', href: '#about', accent: 'blue' },
-  { id: 'beranda', label: 'Beranda', href: '#beranda', accent: 'yellow' },
-  { id: 'alur', label: 'Cara Kerja', href: '#alur', accent: 'orange' },
+  { id: 'beranda', label: 'Beranda', href: '#beranda', accent: 'lilac' },
+  { id: 'alur', label: 'Cara Kerja', href: '#alur', accent: 'blue' },
   { id: 'kontak', label: 'Kontak', href: '#kontak', accent: 'lilac' },
 ];
 

@@ -2,7 +2,7 @@ import { memo, useId } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { HERO_MOTION, THEME_COLORS } from '@/constants/theme';
 
-import { useAssembly } from '@/components/hero/AssemblyProvider';
+import { useRigPower } from '@/hooks/useRigPower';
 
 interface FanProps {
   x: number;
@@ -24,7 +24,7 @@ const LOOP = {
 
 function Rotor({ spinning, rgb }: { spinning: boolean; rgb: boolean }) {
   const reduced = useReducedMotion();
-  const { power } = useAssembly();
+  const power = useRigPower();
   return (
     <motion.g
       key={power ? 'powered' : 'stationary'}
@@ -62,7 +62,7 @@ export const Fan = memo(function Fan({
   spinning = false,
 }: FanProps) {
   const id = useId();
-  const { power } = useAssembly();
+  const power = useRigPower();
   return (
     <g transform={'translate(' + [x, y].join(' ') + ') scale(' + String(radius / 100) + ')'}>
       {rgb && (
