@@ -70,7 +70,7 @@ export function MotherboardLayer({ isActive }: MotherboardLayerProps) {
       {SCREW_COORDS.map(([sx, sy], index) => (
         <polygon
           key={index}
-          points={buildIsoCirclePath(sx, sy, topZ + 0.01, 0.16, 12)}
+          points={buildIsoCirclePath([sx, sy, topZ + 0.01], 0.16, 12)}
           fill={ISO_COLORS.creamLeft}
           stroke={ISO_COLORS.ink}
           strokeWidth={1.2}

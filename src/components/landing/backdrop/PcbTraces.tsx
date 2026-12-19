@@ -1,92 +1,71 @@
-import { THEME_COLORS } from '@/constants/theme';
+import { useId } from 'react';
 
-interface TraceCorner {
-  id: string;
-  className: string;
-  paths: readonly string[];
-  pads: readonly [number, number][];
+const LANES = [0, 7, 14];
+const PADS = [
+  [73, 38],
+  [80, 45],
+  [87, 52],
+  [222, 91],
+  [214, 99],
+  [206, 107],
+  [108, 184],
+  [156, 175],
+  [167, 175],
+  [178, 175],
+] as const;
+
+function SolderMask() {
+  return (
+    <g stroke="#537099" strokeWidth="1.4" fill="none" strokeLinejoin="round">
+      {LANES.map((d) => (
+        <g key={d}>
+          <path transform={'translate(' + String(d) + ' ' + String(d) + ')'} d="M-14 10H45L73 38" />
+          <path
+            transform={'translate(0 ' + String(d) + ')'}
+            d="M320 10H273L241 42H189L168 63V101L132 137H98L73 162H0"
+          />
+          <path
+            transform={'translate(' + String(d) + ' 0)'}
+            d="M12 0V68L38 94V128L12 154V240 M286 0V25L246 65V112L223 135V181L253 211H286V240"
+          />
+          <path
+            transform={'translate(0 ' + String(d) + ')'}
+            d="M320 162H289L262 189H214L193 210H95L80 225H58V240"
+          />
+        </g>
+      ))}
+      <path d="M108 184H134L156 162H181L206 137V107 M214 99V137L184 167H164L156 175 M222 91V128" />
+      <path d="M0 202H48L84 166V135L106 113V86L83 63H66L47 44V0 M320 202H290L264 228V240" />
+      {PADS.map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="3.1" stroke="#c7aa73" fill="#17233d" strokeWidth="1.6" />
+      ))}
+      <g transform="translate(43 99)">
+        <path d="M-5 4H34M-5 11H34M-5 18H34M-5 25H34" stroke="#8b9bb6" strokeWidth="3" />
+        <rect width="29" height="29" rx="2" fill="#121c32" stroke="#7083a6" />
+        <circle cx="6" cy="6" r="2" fill="#9dacce" stroke="none" />
+      </g>
+      <path
+        d="M109 13H151M109 19H151 M276 144V98 M282 144V98"
+        stroke="#af996f"
+        strokeWidth="3.5"
+        strokeDasharray="3.5 4"
+      />
+      <path d="M19 184H33M19 192H33M177 33H191M177 41H191" stroke="#a0adc4" strokeWidth="5" />
+      <path d="M23 184H29M23 192H29M181 33H187M181 41H187" stroke="#344264" strokeWidth="5" />
+    </g>
+  );
 }
 
-const TRACE_CORNERS: readonly TraceCorner[] = [
-  {
-    id: 'trace-tl',
-    className: 'top-0 left-0 h-56 w-56',
-    paths: ['M 24 88 L 62 88 L 96 122 L 154 122', 'M 88 22 L 88 54 L 122 88'],
-    pads: [
-      [24, 88],
-      [154, 122],
-      [88, 22],
-      [122, 88],
-    ],
-  },
-  {
-    id: 'trace-tr',
-    className: 'top-0 right-0 h-56 w-56',
-    paths: ['M 200 94 L 156 94 L 124 62 L 68 62', 'M 140 20 L 140 48 L 108 80'],
-    pads: [
-      [200, 94],
-      [68, 62],
-      [140, 20],
-      [108, 80],
-    ],
-  },
-  {
-    id: 'trace-bl',
-    className: 'bottom-0 left-0 h-56 w-56',
-    paths: ['M 28 128 L 72 128 L 106 162 L 166 162', 'M 90 198 L 90 166 L 120 136'],
-    pads: [
-      [28, 128],
-      [166, 162],
-      [90, 198],
-      [120, 136],
-    ],
-  },
-  {
-    id: 'trace-br',
-    className: 'right-0 bottom-0 h-56 w-56',
-    paths: ['M 196 122 L 150 122 L 118 154 L 66 154', 'M 134 202 L 134 170 L 102 138'],
-    pads: [
-      [196, 122],
-      [66, 154],
-      [134, 202],
-      [102, 138],
-    ],
-  },
-];
-
 export function PcbTraces() {
+  const id = useId();
   return (
-    <>
-      {TRACE_CORNERS.map((corner) => (
-        <svg
-          key={corner.id}
-          viewBox="0 0 224 224"
-          className={`pointer-events-none absolute opacity-25 ${corner.className}`}
-        >
-          {corner.paths.map((d) => (
-            <path
-              key={d}
-              d={d}
-              fill="none"
-              stroke={THEME_COLORS.ink}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          ))}
-          {corner.pads.map(([cx, cy]) => (
-            <circle
-              key={`${String(cx)}-${String(cy)}`}
-              cx={cx}
-              cy={cy}
-              r="3.5"
-              fill={THEME_COLORS.paper}
-              stroke={THEME_COLORS.ink}
-              strokeWidth="2"
-            />
-          ))}
-        </svg>
-      ))}
-    </>
+    <svg width="100%" height="100%" className="absolute inset-0" aria-hidden="true">
+      <defs>
+        <pattern id={id} width="320" height="240" patternUnits="userSpaceOnUse">
+          <SolderMask />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={'url(#' + id + ')'} />
+    </svg>
   );
 }

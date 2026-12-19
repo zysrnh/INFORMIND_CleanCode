@@ -27,7 +27,7 @@ export function PsuLayer({ isActive }: PsuLayerProps) {
       />
       <IsoBox geometry={PSU_BOX} tone={isActive ? 'accent' : 'cream'} />
       <polygon
-        points={buildIsoCirclePath(x + w / 2, y + d / 2, topZ, 0.85, 20)}
+        points={buildIsoCirclePath([x + w / 2, y + d / 2, topZ], 0.85, 20)}
         fill={isActive ? ISO_COLORS.accentSoft : ISO_COLORS.creamLeft}
         stroke={ISO_COLORS.ink}
         strokeWidth={1.3}

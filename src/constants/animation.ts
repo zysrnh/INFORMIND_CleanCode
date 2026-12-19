@@ -11,7 +11,6 @@ export const FADE_IN_TRANSITION: Transition = {
   ease: 'easeOut',
 };
 
-export const DROP_IN_OFFSET_PX = 48;
 export const GHOST_HOVER_OFFSET_PX = 40;
 export const GHOST_BOB_PX = 6;
 export const DRAG_INSTALL_THRESHOLD_PX = 24;
@@ -26,4 +25,19 @@ export const PULSE_TRANSITION: Transition = {
   ease: 'easeInOut',
 };
 
-export const CABLE_DRAW_TRANSITION: Transition = { duration: 0.6, ease: 'easeOut' };
+export const AUTO_ASSEMBLE_INTERVAL_MS = 260;
+export const PREVIEW_POST_STEP_MS = 220;
+export const DRAG_THRESHOLD_PX = 5;
+export const SCROLL_SMOOTHING = 0.1;
+export const MS_PER_SECOND = 1000;
+export const HERO_COPY_TRANSITION_SEC = 0.42;
+
+export const PART_MOTION = {
+  enterMs: 330,
+  exitMs: 210,
+  staggerMs: 32,
+  enterEase: 'cubic-bezier(0.2, 0.75, 0.22, 1)',
+  exitEase: 'cubic-bezier(0.45, 0, 0.75, 0.3)',
+  lift: 50,
+  cableLift: 10,
+};

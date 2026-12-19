@@ -1,35 +1,20 @@
+import type { ReactNode } from 'react';
 import { motion, type PanInfo } from 'framer-motion';
 import {
   DRAG_INSTALL_THRESHOLD_PX,
   FADE_IN_TRANSITION,
-  GHOST_BOB_PX,
   GHOST_HOVER_OFFSET_PX,
   PULSE_TRANSITION,
   SHAKE_KEYFRAMES_PX,
   SHAKE_TRANSITION,
 } from '@/constants/animation';
-import { HARDWARE_VISUALS, ORIENTATION_MARKERS } from '@/constants/canvas';
-import type { SlotDefinition } from '@/constants/slots';
-import { RotatingMarker } from './IsoMarker';
-import { PartShape } from './PartShape';
-
+import { HOVER_KEYFRAMES } from '@/constants/rig';
 interface GhostPartProps {
-  slot: SlotDefinition;
-  rotationDeg: number;
   errorSequence: number | null;
   onInstall: () => void;
+  children: ReactNode;
 }
-
-const HOVER_KEYFRAMES = [
-  -GHOST_HOVER_OFFSET_PX,
-  -GHOST_HOVER_OFFSET_PX - GHOST_BOB_PX,
-  -GHOST_HOVER_OFFSET_PX,
-];
-
-/** The selected part hovering above its slot: tap it or drag it down to press it in. */
-export function GhostPart({ slot, rotationDeg, errorSequence, onInstall }: GhostPartProps) {
-  const marker = ORIENTATION_MARKERS[slot.category];
-
+export function GhostPart({ errorSequence, onInstall, children }: GhostPartProps) {
   function handleDragEnd(_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
     if (info.offset.y > DRAG_INSTALL_THRESHOLD_PX) onInstall();
   }
@@ -53,8 +38,7 @@ export function GhostPart({ slot, rotationDeg, errorSequence, onInstall }: Ghost
           onTap={onInstall}
           className="cursor-grab active:cursor-grabbing"
         >
-          <PartShape visual={HARDWARE_VISUALS[slot.category]} showMarkers={false} />
-          {marker && <RotatingMarker marker={marker} rotationDeg={rotationDeg} />}
+          {children}
         </motion.g>
       </motion.g>
     </motion.g>

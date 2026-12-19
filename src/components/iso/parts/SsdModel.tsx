@@ -1,14 +1,15 @@
+import { BRAND } from '@/constants/hardware-names';
 import { IsoPart } from '@/components/iso/IsoPart';
 import { THEME_COLORS } from '@/constants/theme';
 
-function NvmeLabel() {
+export function NvmeLabel() {
   return (
     <>
       <rect x="4" y="3" width="316" height="71" fill="#244E78" />
       <rect x="40" y="6" width="233" height="64" rx="5" fill="#F5F9FF" />
       <circle cx="18" cy="38" r="10" fill="#17263F" stroke={THEME_COLORS.gold} strokeWidth="5" />
       <text x="51" y="38" fontSize="33" fontWeight="900" fill="#14273E">
-        Kingston
+        {BRAND.kangston}
       </text>
       <text x="189" y="61" fontSize="24" fontWeight="900" fill="#14273E">
         1 TB

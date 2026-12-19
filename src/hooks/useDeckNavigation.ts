@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NAV_ITEMS, type SectionId } from '@/constants/landing';
+import { getScrollRegion, useMobileSection } from './useMobileSection';
 
 const DESKTOP_BREAKPOINT_PX = 1024;
 const WHEEL_COOLDOWN_MS = 520;
@@ -9,7 +10,6 @@ const WHEEL_RESET_MS = 180;
 const WHEEL_TRIGGER_PX = 36;
 const LINE_HEIGHT_PX = 24;
 const SCROLL_EDGE_TOLERANCE_PX = 2;
-const MIN_SCROLLABLE_OVERFLOW_PX = 24;
 const DEFAULT_SLIDE_INDEX = Math.max(
   0,
   NAV_ITEMS.findIndex((item) => item.id === 'beranda'),
@@ -46,10 +46,10 @@ function canScrollInnerSection(event: WheelEvent): boolean {
   if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return false;
   if (!(event.target instanceof Element)) return false;
 
-  const section = event.target.closest<HTMLElement>('.landing-section');
+  const section = getScrollRegion(event.target);
   if (!section) return false;
 
-  const isScrollable = section.scrollHeight - section.clientHeight > MIN_SCROLLABLE_OVERFLOW_PX;
+  const isScrollable = section.scrollHeight - section.clientHeight > SCROLL_EDGE_TOLERANCE_PX;
   if (!isScrollable) return false;
 
   if (event.deltaY > 0) {
@@ -111,6 +111,8 @@ export function useDeckNavigation(): DeckNavigationState {
     [totalSlides],
   );
 
+  useMobileSection(isDesktop, stepSlide);
+
   const handleNavigate = useCallback((id: SectionId) => {
     const nextIndex = NAV_ITEMS.findIndex((item) => item.id === id);
     if (nextIndex !== -1) {
@@ -125,15 +127,9 @@ export function useDeckNavigation(): DeckNavigationState {
         };
       });
     }
-
-    if (typeof window !== 'undefined' && window.innerWidth < DESKTOP_BREAKPOINT_PX) {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-    }
   }, []);
 
   useEffect(() => {
-    if (!isDesktop) return undefined;
-
     const handleWindowWheel = (event: WheelEvent): void => {
       if (event.ctrlKey) return;
 
@@ -173,7 +169,7 @@ export function useDeckNavigation(): DeckNavigationState {
     return () => {
       window.removeEventListener('wheel', handleWindowWheel);
     };
-  }, [isDesktop, stepSlide]);
+  }, [stepSlide]);
 
   useEffect(() => {
     if (!isDesktop) return undefined;

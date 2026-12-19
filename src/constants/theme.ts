@@ -31,6 +31,19 @@ export const THEME_COLORS = {
   blush: '#FFD6D6',
 } as const;
 
+// SVG ornaments share the same scoped CSS colors as the landing page controls.
+export const DECK_COLORS = {
+  ink: 'var(--ink)',
+  paper: 'var(--paper)',
+  white: 'var(--surface)',
+  blue: 'var(--pop-blue)',
+  lilac: 'var(--pop-lilac)',
+  silver: 'var(--pop-blue-soft)',
+  mint: 'var(--pop-mint)',
+  gold: 'var(--pop-yellow)',
+  rose: 'var(--pop-orange)',
+} as const;
+
 export const POP_ACCENT_STYLES: Readonly<
   Record<PopAccentKey, { bg: string; softBg: string; text: string }>
 > = {
@@ -44,7 +57,7 @@ export const POP_ACCENT_STYLES: Readonly<
 export const ISO_STROKE = {
   width: 2.1,
   thin: 1.4,
-  highlight: '#FF7A6B',
+  highlight: 'var(--rig-highlight, #FF7A6B)',
   ink: THEME_COLORS.ink,
 } as const;
 
@@ -67,14 +80,12 @@ function shadeHex(hex: string, factor: number): string {
 
 function createShadeSet(
   baseHex: string,
-  topFactor = 1.06,
-  leftFactor = 0.9,
-  rightFactor = 0.76,
+  { top, left, right }: { top: number; left: number; right: number },
 ): ShadeSet {
   return {
-    top: shadeHex(baseHex, topFactor),
-    left: shadeHex(baseHex, leftFactor),
-    right: shadeHex(baseHex, rightFactor),
+    top: shadeHex(baseHex, top),
+    left: shadeHex(baseHex, left),
+    right: shadeHex(baseHex, right),
   };
 }
 
@@ -83,15 +94,15 @@ export const ISO_SHADES: Readonly<Record<IsoToneName, ShadeSet>> = {
   slate: { top: '#57647B', left: '#3A455E', right: '#222B3E' },
   graphite: { top: '#363F52', left: '#212638', right: '#151A28' },
   pcb: { top: '#303748', left: '#1E263A', right: '#151B2C' },
-  paper: createShadeSet(THEME_COLORS.paper, 1.02, 0.94, 0.86),
-  white: createShadeSet(THEME_COLORS.white, 1.0, 0.95, 0.88),
-  orange: createShadeSet(THEME_COLORS.orange, 1.06, 0.91, 0.78),
-  teal: createShadeSet(THEME_COLORS.teal, 1.05, 0.9, 0.76),
-  tealDark: createShadeSet(THEME_COLORS.tealDark, 1.14, 0.9, 0.72),
-  tan: createShadeSet(THEME_COLORS.tan, 1.05, 0.91, 0.78),
-  ink: createShadeSet('#3A3430', 1.12, 0.84, 0.62),
-  cobalt: createShadeSet(THEME_COLORS.cobalt, 1.06, 0.9, 0.76),
-  yellow: createShadeSet(THEME_COLORS.yellow, 1.04, 0.91, 0.78),
-  lilac: createShadeSet(THEME_COLORS.lilac, 1.06, 0.9, 0.76),
-  mint: createShadeSet(THEME_COLORS.mint, 1.05, 0.9, 0.76),
+  paper: createShadeSet(THEME_COLORS.paper, { top: 1.02, left: 0.94, right: 0.86 }),
+  white: createShadeSet(THEME_COLORS.white, { top: 1.0, left: 0.95, right: 0.88 }),
+  orange: createShadeSet(THEME_COLORS.orange, { top: 1.06, left: 0.91, right: 0.78 }),
+  teal: createShadeSet(THEME_COLORS.teal, { top: 1.05, left: 0.9, right: 0.76 }),
+  tealDark: createShadeSet(THEME_COLORS.tealDark, { top: 1.14, left: 0.9, right: 0.72 }),
+  tan: createShadeSet(THEME_COLORS.tan, { top: 1.05, left: 0.91, right: 0.78 }),
+  ink: createShadeSet('#3A3430', { top: 1.12, left: 0.84, right: 0.62 }),
+  cobalt: createShadeSet(THEME_COLORS.cobalt, { top: 1.06, left: 0.9, right: 0.76 }),
+  yellow: createShadeSet(THEME_COLORS.yellow, { top: 1.04, left: 0.91, right: 0.78 }),
+  lilac: createShadeSet(THEME_COLORS.lilac, { top: 1.06, left: 0.9, right: 0.76 }),
+  mint: createShadeSet(THEME_COLORS.mint, { top: 1.05, left: 0.9, right: 0.76 }),
 };

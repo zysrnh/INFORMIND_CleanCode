@@ -1,10 +1,11 @@
+import { SERIES } from '@/constants/hardware-names';
 import { IsoPart } from '@/components/iso/IsoPart';
-import { useProjection } from '@/components/iso/ProjectionContext';
+import { useFacing } from '@/components/iso/ProjectionContext';
 import { THEME_COLORS } from '@/constants/theme';
 
 const STICKS = [5.95, 6.75];
 
-function FuryHeatSpreader() {
+export function RamHeatSpreader() {
   return (
     <>
       <path d="M3 107H317V121H3Z" fill={THEME_COLORS.gold} />
@@ -22,10 +23,10 @@ function FuryHeatSpreader() {
       />
       <g fontStyle="italic" fill="white" fontWeight="900" textAnchor="middle">
         <text x="76" y="82" fontSize="46">
-          FURY
+          {SERIES.ram}
         </text>
         <text x="240" y="56" fontSize="34">
-          BEAST
+          {SERIES.ramVariant}
         </text>
       </g>
     </>
@@ -33,17 +34,17 @@ function FuryHeatSpreader() {
 }
 
 export function RamModel({ isHighlighted }: { isHighlighted: boolean }) {
-  const { frontX } = useProjection();
+  const { reverseX } = useFacing();
   return (
     <g>
-      {(frontX >= 0 ? STICKS : [...STICKS].reverse()).map((x) => (
+      {(!reverseX ? STICKS : [...STICKS].reverse()).map((x) => (
         <IsoPart
           key={x}
           position={{ x, y: 0.92, z: 0.52 }}
           size={{ w: 0.24, d: 3.2, h: 1.25 }}
           tone="graphite"
           highlighted={isHighlighted}
-          end={<FuryHeatSpreader />}
+          end={<RamHeatSpreader />}
           top={
             <path
               d="M12 10V306"

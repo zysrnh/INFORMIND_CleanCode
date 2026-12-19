@@ -1,57 +1,18 @@
+import { Fragment, type ReactNode } from 'react';
+import type { CableId } from '@/types/cabling';
+import { ORBIT } from '@/constants/orbit';
+import { CableSlots, Wiring } from './Wiring';
+import { InspectablePart } from './InspectablePart';
 import { useProjection } from '@/components/iso/ProjectionContext';
-import {
-  CaseModel,
-  CaseGlass,
-  FanRack,
-  RearWall,
-  TopFans,
-  EmptyRack,
-} from '@/components/iso/parts/CaseModel';
-import { CoolerModel } from '@/components/iso/parts/CoolerModel';
-import { CpuModel } from '@/components/iso/parts/CpuModel';
-import { GpuModel } from '@/components/iso/parts/GpuModel';
-import { HddModel } from '@/components/iso/parts/HddModel';
-import { MotherboardModel, BoardHeatsinks } from '@/components/iso/parts/MotherboardModel';
-import { PowerLeads, PsuModel } from '@/components/iso/parts/PsuModel';
-import { RamModel } from '@/components/iso/parts/RamModel';
-import { SsdModel } from '@/components/iso/parts/SsdModel';
-import { ASSEMBLY_DRAG, getStep } from '@/constants/assembly';
-import { missingParent } from '@/engine/assembly';
-import type { MountId, HeroPartId } from '@/types/iso';
-import { useAssembly } from './AssemblyProvider';
+import { CaseModel, CaseGlass, RearWall } from '@/components/iso/parts/CaseModel';
+import { BoardHeatsinks } from '@/components/iso/parts/MotherboardModel';
+import { WORKBENCH_TEXT as TEXT, getStep } from '@/constants/assembly';
+import { getMountLabel, missingParent } from '@/engine/assembly';
+import { RigPowerContext } from '@/hooks/useRigPower';
+import { useWorkbench } from '@/hooks/useWorkbench';
+import type { MountId } from '@/types/iso';
+import { HardwareMount, type HardwareInteraction } from './HardwareMount';
 import { MountSlot } from './MountSlot';
-
-interface Interaction {
-  hover: (id: HeroPartId | null) => void;
-  hovered: HeroPartId | null;
-  rotating: boolean;
-}
-function Paste() {
-  const { isoCircle } = useProjection();
-  return (
-    <polygon
-      points={isoCircle(3.6, 2.7, 0.84, 0.36)}
-      fill="#A6B2C3"
-      stroke="#8796A7"
-      strokeWidth={1.2}
-    />
-  );
-}
-
-const MODELS = {
-  motherboard: MotherboardModel,
-  cpu: CpuModel,
-  cooler: CoolerModel,
-  psu: PsuModel,
-  gpu: GpuModel,
-  ram: RamModel,
-  ssd: SsdModel,
-  hdd: HddModel,
-  paste: Paste,
-  cables: PowerLeads,
-  fans: FanRack,
-  topfans: TopFans,
-};
 
 function orderParts(frontX: number, frontY: number): MountId[] {
   const parts: MountId[] = ['cpu', 'paste', 'cooler'];
@@ -59,143 +20,117 @@ function orderParts(frontX: number, frontY: number): MountId[] {
   else parts.unshift('ram');
   if (frontY >= 0) parts.push('gpu', 'ssd');
   else parts.unshift('ssd', 'gpu');
-  const side: MountId[] = frontY >= 0 ? ['psu', 'hdd'] : ['hdd', 'psu'];
-  if (frontX >= 0) return ['motherboard', ...parts, 'cables', ...side];
-  parts.splice(parts.indexOf('gpu') + 1, 0, 'cables');
-  return [...side, 'motherboard', ...parts];
+  // Hide the modular ends behind the PSU when viewing its AC inlet.
+  if (frontX < 0 && frontY >= 0) return ['motherboard', ...parts, 'hdd', 'cables', 'psu'];
+  if (frontY >= 0) return ['motherboard', ...parts, 'psu', 'hdd', 'cables'];
+  if (frontX < frontY) return ['hdd', 'motherboard', ...parts, 'cables', 'psu'];
+  return ['psu', 'hdd', 'motherboard', ...parts, 'cables'];
 }
 
-function Mount({ id, hover, hovered, rotating }: Interaction & { id: MountId }) {
-  const { installed, focus, act, closed, assembling, dragging, setDragging } = useAssembly();
-  const mounted = installed.includes(id);
-  const step = getStep(id);
-  const active = dragging ? dragging === id : hovered === id || focus === id;
-  const Model = MODELS[id];
-  const ready = !missingParent(id, installed);
-  const covered =
-    (id === 'paste' && installed.includes('cooler')) ||
-    (id === 'cpu' && installed.includes('cooler'));
-  if (!mounted && (!ready || closed || assembling)) return null;
+function DropTarget() {
+  const { dragging, closed, installed } = useWorkbench();
+  if (!dragging || closed || missingParent(dragging, installed)) return null;
+  return (
+    <g pointerEvents="all" data-mount={dragging}>
+      <MountSlot id={dragging} active />
+    </g>
+  );
+}
+
+function CasePanel({ isRotating }: Pick<HardwareInteraction, 'isRotating'>) {
+  const { closed } = useWorkbench();
+  const label = (closed ? TEXT.open : TEXT.close) + ' ' + TEXT.panel;
+  return (
+    <InspectablePart label={label} part="case" isRotating={isRotating}>
+      {closed ? <CaseGlass /> : <CaseModel />}
+    </InspectablePart>
+  );
+}
+
+interface HeroHardwareProps extends HardwareInteraction {
+  activeCable?: CableId;
+}
+interface CaseWallProps {
+  facing: number;
+  children: ReactNode;
+}
+function CaseWall({ facing, children }: CaseWallProps) {
+  const { closed } = useWorkbench();
+  if (closed || facing <= ORBIT.cutawayStart) return <g>{children}</g>;
+  const amount = Math.min(1, (facing - ORBIT.cutawayStart) / (Math.SQRT2 - ORBIT.cutawayStart));
   return (
     <g
-      role="button"
-      tabIndex={closed || covered ? -1 : 0}
-      aria-label={(mounted ? 'Lepas ' : 'Pasang ') + step.label}
-      aria-pressed={mounted}
-      aria-hidden={closed || covered}
-      className={
-        'nb-focus ' +
-        (closed
-          ? 'pointer-events-none'
-          : rotating
-            ? 'cursor-grabbing'
-            : 'pointer-events-auto cursor-pointer')
-      }
-      onMouseEnter={() => {
-        if (!rotating) hover(id);
-      }}
-      onMouseLeave={() => {
-        hover(null);
-      }}
-      onClick={() => {
-        act(id);
-        hover(null);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          act(id);
-        }
-      }}
-      onDragOver={(event) => {
-        if (dragging && !mounted) {
-          event.preventDefault();
-          event.dataTransfer.dropEffect = 'move';
-        }
-      }}
-      onDrop={(event) => {
-        if (!dragging) return;
-        event.preventDefault();
-        event.stopPropagation();
-        const matched =
-          !mounted && dragging === id && event.dataTransfer.getData(ASSEMBLY_DRAG) === id;
-        act(matched ? id : 'miss');
-        setDragging(null);
-      }}
+      opacity={1 - amount * (1 - ORBIT.wallOpacity)}
+      className={amount > 0.6 ? 'cutaway-wall' : undefined}
     >
-      {mounted ? (
-        <g className="pc-part-install">
-          <Model isHighlighted={active} />
-        </g>
-      ) : (
-        <>
-          {(id === 'fans' || id === 'topfans') && <EmptyRack front={id === 'fans'} />}
-          <MountSlot id={id} active={active} />
-        </>
-      )}
+      {children}
     </g>
   );
 }
 
-export function HeroHardware(props: Interaction) {
+function InternalHardware(props: HeroHardwareProps) {
   const { frontX, frontY } = useProjection();
-  const { closed, installed, act, dragging } = useAssembly();
-  const rear = (
-    <g
-      className="pointer-events-auto cursor-pointer"
-      onClick={() => {
-        act(closed ? 'case' : 'fans');
-      }}
-    >
-      <RearWall fitted={installed.includes('fans')} />
-    </g>
-  );
-  const front = <Mount {...props} id="fans" />;
-  const roof = <Mount {...props} id="topfans" />;
-  const toggle = () => {
-    act('case');
-    props.hover(null);
-  };
-  const panelProps = {
-    role: 'button',
-    tabIndex: 0,
-    'aria-label': closed ? 'Buka panel kaca' : 'Tutup panel kaca',
-    className: 'pointer-events-auto cursor-pointer nb-focus',
-    onClick: toggle,
-    onKeyDown: (event: React.KeyboardEvent<SVGGElement>) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        toggle();
-      }
-    },
-  };
+  const { installed } = useWorkbench();
   return (
     <>
-      <g {...(closed ? {} : panelProps)}>
-        <CaseModel />
-      </g>
-      {frontX >= 0 ? rear : front}
-      {frontY >= 0 && roof}
+      <Wiring layer="floor" {...props} />
       {orderParts(frontX, frontY).map((id) => (
-        <Mount key={id} {...props} id={id} />
+        <Fragment key={id}>
+          <HardwareMount {...props} id={id} />
+          {id === 'motherboard' && <Wiring layer="board" {...props} />}
+          {id === 'cables' && <Wiring layer="high" {...props} />}
+        </Fragment>
       ))}
       {installed.includes('motherboard') && (
-        <g className="pc-part-install">
+        <g data-install="motherboard">
           <BoardHeatsinks foreground />
         </g>
       )}
+    </>
+  );
+}
+export function HeroHardware(props: HeroHardwareProps) {
+  const { frontX, frontY } = useProjection();
+  const { closed, installed, connected, power } = useWorkbench();
+  const rear = (
+    <CaseWall key="rear" facing={-frontX}>
+      <InspectablePart
+        part="fans"
+        label={getMountLabel(installed.includes('fans'), getStep('fans').label)}
+        isDisabled={closed}
+        isRotating={props.isRotating}
+      >
+        <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
+          <RearWall fitted={installed.includes('fans')} />
+        </RigPowerContext.Provider>
+      </InspectablePart>
+    </CaseWall>
+  );
+  const front = (
+    <CaseWall key="front" facing={frontX}>
+      <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
+        <HardwareMount {...props} id="fans" />
+      </RigPowerContext.Provider>
+    </CaseWall>
+  );
+  const roof = (
+    <CaseWall key="roof" facing={-frontY}>
+      <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
+        <HardwareMount {...props} id="topfans" />
+      </RigPowerContext.Provider>
+    </CaseWall>
+  );
+  return (
+    <>
+      {closed ? <CaseModel /> : <CasePanel isRotating={props.isRotating} />}
+      {frontX >= 0 ? rear : front}
+      {frontY >= 0 && roof}
+      <InternalHardware {...props} />
       {frontY < 0 && roof}
       {frontX >= 0 ? front : rear}
-      {dragging && !closed && !missingParent(dragging, installed) && (
-        <g pointerEvents="none">
-          <MountSlot id={dragging} active />
-        </g>
-      )}
-      {closed && (
-        <g {...panelProps}>
-          <CaseGlass />
-        </g>
-      )}
+      <CableSlots {...props} />
+      <DropTarget />
+      {closed && <CasePanel isRotating={props.isRotating} />}
     </>
   );
 }

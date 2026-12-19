@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useEffect } from 'react';
+import { MS_PER_SECOND, SCROLL_SMOOTHING } from '@/constants/animation';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,7 +13,7 @@ export function SmoothScroll() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const lenis = new Lenis({
-      lerp: 0.1,
+      lerp: SCROLL_SMOOTHING,
       smoothWheel: true,
     });
 
@@ -21,7 +22,7 @@ export function SmoothScroll() {
     });
 
     const update = (time: number) => {
-      lenis.raf(time * 1000);
+      lenis.raf(time * MS_PER_SECOND);
     };
 
     gsap.ticker.add(update);

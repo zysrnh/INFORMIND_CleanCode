@@ -33,13 +33,39 @@ interface SlotActionsProps {
   onInstall: () => void;
 }
 
-function AttentionOverlay({ sequence }: { sequence: number }) {
+interface AdjustmentButtonProps {
+  target: NonNullable<ActionAttentionTarget>;
+  label: string;
+  onAdjust: () => void;
+  attentionTarget: ActionAttentionTarget;
+  attentionSequence: number | null;
+  isPressed?: boolean;
+}
+
+function AdjustmentButton({
+  target,
+  label,
+  onAdjust,
+  attentionTarget,
+  attentionSequence,
+  isPressed,
+}: AdjustmentButtonProps) {
   return (
-    <span
-      key={sequence}
-      aria-hidden="true"
-      className="catalog-attention pointer-events-none absolute inset-0"
-    />
+    <Button
+      variant="secondary"
+      className="relative flex-1 overflow-hidden"
+      aria-pressed={isPressed}
+      onClick={onAdjust}
+    >
+      {attentionTarget === target && attentionSequence !== null && (
+        <span
+          key={attentionSequence}
+          aria-hidden="true"
+          className="catalog-attention pointer-events-none absolute inset-0"
+        />
+      )}
+      <span className="relative z-10">{label}</span>
+    </Button>
   );
 }
 
@@ -52,36 +78,25 @@ function SlotActions({
   onRotate,
   onInstall,
 }: SlotActionsProps) {
+  const attention = { attentionTarget, attentionSequence };
   return (
     <>
       {slot.requiresLatch && (
-        <Button
-          variant="secondary"
-          className="relative flex-1 overflow-hidden"
-          aria-pressed={isLatchOpen}
-          onClick={onToggleLatch}
-        >
-          {attentionTarget === 'latch' && attentionSequence !== null && (
-            <AttentionOverlay sequence={attentionSequence} />
-          )}
-          <span className="relative z-10">
-            {isLatchOpen ? ACTION_LABELS.closeLatch : ACTION_LABELS.openLatch}
-          </span>
-        </Button>
+        <AdjustmentButton
+          target="latch"
+          label={isLatchOpen ? ACTION_LABELS.closeLatch : ACTION_LABELS.openLatch}
+          isPressed={isLatchOpen}
+          onAdjust={onToggleLatch}
+          {...attention}
+        />
       )}
       {slot.rotationStepDeg > 0 && (
-        <Button
-          variant="secondary"
-          className="relative flex-1 overflow-hidden"
-          onClick={onRotate}
-        >
-          {attentionTarget === 'rotate' && attentionSequence !== null && (
-            <AttentionOverlay sequence={attentionSequence} />
-          )}
-          <span className="relative z-10">
-            {ACTION_LABELS.rotate} {String(slot.rotationStepDeg)}°
-          </span>
-        </Button>
+        <AdjustmentButton
+          target="rotate"
+          label={ACTION_LABELS.rotate + ' ' + String(slot.rotationStepDeg) + '°'}
+          onAdjust={onRotate}
+          {...attention}
+        />
       )}
       <Button variant="lilac" className="flex-1" onClick={onInstall}>
         {ACTION_LABELS.install}
@@ -89,7 +104,6 @@ function SlotActions({
     </>
   );
 }
-
 function getPostLabel(isPostRunning: boolean, hasPostResult: boolean): string {
   if (isPostRunning) return ACTION_LABELS.postRunning;
   return hasPostResult ? ACTION_LABELS.restartPost : ACTION_LABELS.startPost;
@@ -135,8 +149,8 @@ function StepActions(props: ActionBarProps) {
 // Fixed to the bottom on small screens so actions stay within thumb reach while the page scrolls.
 export function ActionBar(props: ActionBarProps) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-ink bg-bg/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xs lg:static lg:mt-3 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-      <div className="mx-auto flex max-w-7xl gap-2.5">
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-ink bg-bg/95 px-3 pt-2 sm:px-4 sm:pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xs lg:static lg:mt-3 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+      <div className="mx-auto flex max-w-7xl gap-2 sm:gap-2.5 max-sm:[&>button]:px-1 max-sm:[&>button]:py-2 max-sm:[&>button]:text-[13px] max-[355px]:[&>button]:text-xs">
         <StepActions {...props} />
       </div>
     </div>

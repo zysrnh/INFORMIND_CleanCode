@@ -2,20 +2,16 @@
 
 import type { SectionId } from '@/constants/landing';
 import { HeroCopy } from './HeroCopy';
-import { HeroScene } from './HeroScene';
-
-const BERANDA_VIEWBOX = '248 90 650 455';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
-  hideScene?: boolean;
 }
 
-export function HeroSection({ onNavigate, hideScene = false }: HeroSectionProps) {
+export function HeroSection({ onNavigate }: HeroSectionProps) {
   return (
     <section
       id="beranda"
-      className="landing-section relative overflow-hidden bg-surface py-6 sm:py-8 lg:overflow-hidden lg:py-0"
+      className="landing-section relative overflow-hidden bg-surface pt-7 pb-3 sm:pt-9 sm:pb-5 lg:py-0"
     >
       {/* Light-blue thin grid on the right 58% hero area */}
       <div
@@ -27,15 +23,6 @@ export function HeroSection({ onNavigate, hideScene = false }: HeroSectionProps)
         <div className="lg:col-span-5 lg:pr-4">
           <HeroCopy onNavigate={onNavigate} />
         </div>
-
-        {!hideScene && (
-          <div className="flex items-center justify-center lg:col-span-7 lg:-ml-10">
-            <HeroScene
-              viewBox={BERANDA_VIEWBOX}
-              className="w-full max-w-[740px] lg:max-h-[clamp(360px,64dvh,640px)] lg:max-w-none"
-            />
-          </div>
-        )}
       </div>
     </section>
   );
