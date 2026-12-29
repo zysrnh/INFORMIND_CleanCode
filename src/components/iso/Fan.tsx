@@ -1,6 +1,5 @@
 import { memo, useId } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { HERO_MOTION, THEME_COLORS } from '@/constants/theme';
+import { THEME_COLORS } from '@/constants/theme';
 
 import { useRigPower } from '@/hooks/useRigPower';
 
@@ -15,21 +14,12 @@ interface FanProps {
 }
 
 const BLADES = Array.from({ length: 9 }, (_, index) => index * 40);
-const SPIN = { rotate: 360 };
-const LOOP = {
-  duration: HERO_MOTION.fanSpinDurationSec,
-  repeat: Infinity,
-  ease: 'linear',
-} as const;
 
 function Rotor({ spinning, rgb }: { spinning: boolean; rgb: boolean }) {
-  const reduced = useReducedMotion();
   const power = useRigPower();
   return (
-    <motion.g
-      key={power ? 'powered' : 'stationary'}
-      animate={spinning && power && !reduced ? SPIN : undefined}
-      transition={LOOP}
+    <g
+      className={spinning && power ? 'iso-fan-spin' : undefined}
       style={{ transformOrigin: '0px 0px' }}
     >
       {BLADES.map((angle) => (
@@ -48,7 +38,7 @@ function Rotor({ spinning, rgb }: { spinning: boolean; rgb: boolean }) {
           />
         </g>
       ))}
-    </motion.g>
+    </g>
   );
 }
 

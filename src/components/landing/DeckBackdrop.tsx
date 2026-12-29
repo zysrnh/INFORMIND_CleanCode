@@ -1,6 +1,4 @@
-'use client';
-
-import { motion, useReducedMotion } from 'framer-motion';
+import type { CSSProperties } from 'react';
 import { HardwareOrnament, type HardwareOrnamentKind } from './backdrop/HardwareOrnaments';
 import { MicroDetail, type MicroDetailKind } from './backdrop/MicroDetails';
 import { PcbTraces } from './backdrop/PcbTraces';
@@ -17,35 +15,25 @@ interface MicroPlacement extends Placement<MicroDetailKind> {
   className: string;
 }
 
+interface FloatCssVars extends CSSProperties {
+  '--base-rot': string;
+  '--float-y': string;
+  '--float-dur': string;
+}
+
+function buildFloatStyle(baseRotate: number, floatY: number, durationSec: number): FloatCssVars {
+  return {
+    '--base-rot': `${String(baseRotate)}deg`,
+    '--float-y': `${String(floatY)}px`,
+    '--float-dur': `${String(durationSec)}s`,
+  };
+}
+
 const PRIMARY_ORNAMENTS: readonly Placement<HardwareOrnamentKind>[] = [
-  {
-    id: 'corner-cpu',
-    kind: 'cpu',
-    baseRotate: -14,
-    floatY: -4,
-    durationSec: 11,
-  },
-  {
-    id: 'corner-ram',
-    kind: 'ram',
-    baseRotate: 5,
-    floatY: 4,
-    durationSec: 13,
-  },
-  {
-    id: 'corner-fan',
-    kind: 'fan',
-    baseRotate: -8,
-    floatY: -3,
-    durationSec: 15,
-  },
-  {
-    id: 'corner-ssd',
-    kind: 'ssd',
-    baseRotate: -5,
-    floatY: 3.5,
-    durationSec: 12,
-  },
+  { id: 'corner-cpu', kind: 'cpu', baseRotate: -14, floatY: -4, durationSec: 11 },
+  { id: 'corner-ram', kind: 'ram', baseRotate: 5, floatY: 4, durationSec: 13 },
+  { id: 'corner-fan', kind: 'fan', baseRotate: -8, floatY: -3, durationSec: 15 },
+  { id: 'corner-ssd', kind: 'ssd', baseRotate: -5, floatY: 3.5, durationSec: 12 },
 ];
 
 const MICRO_DETAILS: readonly MicroPlacement[] = [
@@ -100,8 +88,6 @@ const MICRO_DETAILS: readonly MicroPlacement[] = [
 ];
 
 export function DeckBackdrop({ showOnMobile = false }: { showOnMobile?: boolean }) {
-  const prefersReducedMotion = Boolean(useReducedMotion());
-
   return (
     <div
       aria-hidden="true"
@@ -113,43 +99,24 @@ export function DeckBackdrop({ showOnMobile = false }: { showOnMobile?: boolean 
       <PcbTraces />
 
       {PRIMARY_ORNAMENTS.map((item) => (
-        <motion.div
+        <div
           key={item.id}
-          className="deck-part absolute"
+          className="deck-part deck-float absolute"
           data-ornament={item.kind}
-          initial={{ rotate: item.baseRotate, y: 0 }}
-          animate={
-            prefersReducedMotion
-              ? { rotate: item.baseRotate, y: 0 }
-              : {
-                  y: [0, item.floatY, 0],
-                  rotate: [item.baseRotate, item.baseRotate + 2, item.baseRotate],
-                }
-          }
-          transition={
-            prefersReducedMotion
-              ? undefined
-              : { duration: item.durationSec, repeat: Infinity, ease: 'easeInOut' }
-          }
+          style={buildFloatStyle(item.baseRotate, item.floatY, item.durationSec)}
         >
           <HardwareOrnament kind={item.kind} />
-        </motion.div>
+        </div>
       ))}
 
       {MICRO_DETAILS.map((item) => (
-        <motion.div
+        <div
           key={item.id}
-          className={`absolute ${item.className}`}
-          initial={{ rotate: item.baseRotate, y: 0 }}
-          animate={prefersReducedMotion ? { y: 0 } : { y: [0, item.floatY, 0] }}
-          transition={
-            prefersReducedMotion
-              ? undefined
-              : { duration: item.durationSec, repeat: Infinity, ease: 'easeInOut' }
-          }
+          className={`deck-float absolute ${item.className}`}
+          style={buildFloatStyle(item.baseRotate, item.floatY, item.durationSec)}
         >
           <MicroDetail kind={item.kind} />
-        </motion.div>
+        </div>
       ))}
     </div>
   );

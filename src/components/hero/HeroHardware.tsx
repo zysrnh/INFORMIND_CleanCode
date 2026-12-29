@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, memo, type ReactNode } from 'react';
 import type { CableId } from '@/types/cabling';
 import { ORBIT } from '@/constants/orbit';
 import { CableSlots, Wiring } from './Wiring';
@@ -6,12 +6,7 @@ import { InspectablePart } from './InspectablePart';
 import { useProjection } from '@/components/iso/ProjectionContext';
 import { CaseModel, CaseGlass, EmptyRack, RearWall } from '@/components/iso/parts/CaseModel';
 import { BoardHeatsinks } from '@/components/iso/parts/MotherboardModel';
-import {
-  WORKBENCH_TEXT as TEXT,
-  EXPLODED_OFFSETS,
-  getStep,
-  type ExplodedPartId,
-} from '@/constants/assembly';
+import { WORKBENCH_TEXT as TEXT, EXPLODED_OFFSETS, getStep } from '@/constants/assembly';
 import { getMountLabel, missingParent } from '@/engine/assembly';
 import { RigPowerContext } from '@/hooks/useRigPower';
 import { useWorkbench } from '@/hooks/useWorkbench';
@@ -57,11 +52,6 @@ interface HeroHardwareProps extends HardwareInteraction {
   activeCable?: CableId;
   isExploded?: boolean;
 }
-
-interface InternalHardwareProps extends HeroHardwareProps {
-  hoveredExploded: ExplodedPartId | null;
-  onHoverExploded: (id: ExplodedPartId | null) => void;
-}
 interface CaseWallProps {
   facing: number;
   children: ReactNode;
@@ -80,7 +70,7 @@ function CaseWall({ facing, children }: CaseWallProps) {
   );
 }
 
-function InternalHardware({ hoveredExploded, onHoverExploded, ...props }: InternalHardwareProps) {
+function InternalHardware(props: HeroHardwareProps) {
   const { frontX, frontY } = useProjection();
   const { installed } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
@@ -90,7 +80,7 @@ function InternalHardware({ hoveredExploded, onHoverExploded, ...props }: Intern
       {isExploded && (
         <g pointerEvents="none" opacity={0.72}>
           {(['motherboard', 'psu', 'hdd'] as const).map((slotId) => (
-            <MountSlot key={slotId} id={slotId} active={hoveredExploded === slotId} />
+            <MountSlot key={slotId} id={slotId} active={false} />
           ))}
         </g>
       )}
@@ -99,12 +89,9 @@ function InternalHardware({ hoveredExploded, onHoverExploded, ...props }: Intern
         return (
           <Fragment key={id}>
             <ExplodedPart
-              id={id}
               config={EXPLODED_OFFSETS[id]}
               slotCenter={getStep(id).slotCenter}
               enabled={isExploded}
-              hoveredId={hoveredExploded}
-              onHover={onHoverExploded}
             >
               <HardwareMount {...props} id={id} />
               {id === 'motherboard' && installed.includes('motherboard') && (
@@ -115,7 +102,7 @@ function InternalHardware({ hoveredExploded, onHoverExploded, ...props }: Intern
               {isExploded && id === 'motherboard' && (
                 <g pointerEvents="none" opacity={0.65}>
                   {(['cpu', 'ram', 'ssd', 'gpu'] as const).map((slotId) => (
-                    <MountSlot key={slotId} id={slotId} active={hoveredExploded === slotId} />
+                    <MountSlot key={slotId} id={slotId} active={false} />
                   ))}
                 </g>
               )}
@@ -128,22 +115,14 @@ function InternalHardware({ hoveredExploded, onHoverExploded, ...props }: Intern
     </>
   );
 }
-export function HeroHardware(props: HeroHardwareProps) {
+export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps) {
   const { frontX, frontY } = useProjection();
   const { closed, installed, connected, power } = useWorkbench();
-  const [hoveredExploded, setHoveredExploded] = useState<ExplodedPartId | null>(null);
   const isExploded = Boolean(props.isExploded);
   const rearSlot = EXPLODED_OFFSETS.rear.slotCenter ?? { x: -0.5, y: 2.2, z: 2.1 };
   const rear = (
     <CaseWall key="rear" facing={-frontX}>
-      <ExplodedPart
-        id="rear"
-        config={EXPLODED_OFFSETS.rear}
-        slotCenter={rearSlot}
-        enabled={isExploded}
-        hoveredId={hoveredExploded}
-        onHover={setHoveredExploded}
-      >
+      <ExplodedPart config={EXPLODED_OFFSETS.rear} slotCenter={rearSlot} enabled={isExploded}>
         <InspectablePart
           part="fans"
           label={getMountLabel(installed.includes('fans'), getStep('fans').label)}
@@ -161,12 +140,9 @@ export function HeroHardware(props: HeroHardwareProps) {
     <CaseWall key="front" facing={frontX}>
       {isExploded && <EmptyRack front />}
       <ExplodedPart
-        id="fans"
         config={EXPLODED_OFFSETS.fans}
         slotCenter={getStep('fans').slotCenter}
         enabled={isExploded}
-        hoveredId={hoveredExploded}
-        onHover={setHoveredExploded}
       >
         <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
           <HardwareMount {...props} id="fans" />
@@ -178,12 +154,9 @@ export function HeroHardware(props: HeroHardwareProps) {
     <CaseWall key="roof" facing={-frontY}>
       {isExploded && <EmptyRack front={false} />}
       <ExplodedPart
-        id="topfans"
         config={EXPLODED_OFFSETS.topfans}
         slotCenter={getStep('topfans').slotCenter}
         enabled={isExploded}
-        hoveredId={hoveredExploded}
-        onHover={setHoveredExploded}
       >
         <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
           <HardwareMount {...props} id="topfans" />
@@ -192,20 +165,16 @@ export function HeroHardware(props: HeroHardwareProps) {
     </CaseWall>
   );
   return (
-    <>
+    <g className={isExploded ? 'exploded-rig' : undefined}>
       {closed ? <CaseModel /> : <CasePanel isRotating={props.isRotating} />}
       {frontX >= 0 ? rear : front}
       {frontY >= 0 && roof}
-      <InternalHardware
-        {...props}
-        hoveredExploded={hoveredExploded}
-        onHoverExploded={setHoveredExploded}
-      />
+      <InternalHardware {...props} />
       {frontY < 0 && roof}
       {frontX >= 0 ? front : rear}
       {!isExploded && <CableSlots {...props} />}
       <DropTarget />
       {closed && <CasePanel isRotating={props.isRotating} />}
-    </>
+    </g>
   );
-}
+});

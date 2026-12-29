@@ -184,12 +184,13 @@ code,
 
 .board-backdrop {
   background-color: #24314b;
+  contain: layout style paint;
 }
 .board-backdrop > svg {
   opacity: 0.72;
 }
 .deck-part {
-  filter: drop-shadow(2px 4px 0 #0c152985);
+  will-change: transform;
 }
 .deck-frame {
   box-shadow: 0 8px 22px #0a122855;
@@ -968,14 +969,127 @@ code,
   animation: catalog-attention 340ms ease-in-out 3 both;
 }
 
+@keyframes iso-fan-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.iso-fan-spin {
+  animation: iso-fan-spin 5.2s linear infinite;
+}
+
+@keyframes deck-float {
+  0%,
+  100% {
+    transform: rotate(var(--base-rot, 0deg)) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(calc(var(--base-rot, 0deg) + 1.5deg)) translate3d(0, var(--float-y, -4px), 0);
+  }
+}
+
+.deck-float {
+  animation: deck-float var(--float-dur, 12s) ease-in-out infinite;
+}
+
+@keyframes exploded-enter {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--exp-tx, 0px), var(--exp-ty, 0px), 0);
+  }
+}
+
+@keyframes exploded-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--exp-float-amp, -4px), 0);
+  }
+}
+
+@keyframes exploded-line-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.78;
+  }
+}
+
+.exploded-part {
+  transition: opacity 180ms ease;
+}
+
+.exploded-enter {
+  animation: exploded-enter 640ms cubic-bezier(0.22, 1.18, 0.36, 1) var(--exp-delay, 0s) both;
+}
+
+.exploded-float {
+  animation: exploded-float var(--exp-float-dur, 4.2s) ease-in-out
+    calc(var(--exp-delay, 0s) + 0.64s) infinite;
+}
+
+.exploded-lift {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exploded-line {
+  animation: exploded-line-in 380ms ease calc(var(--exp-delay, 0s) + 0.12s) both;
+  transition:
+    opacity 180ms ease,
+    stroke-width 180ms ease;
+}
+
+.exploded-dot {
+  opacity: 0.9;
+  transition: opacity 180ms ease;
+}
+
+.exploded-label {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.exploded-rig:has(.exploded-part:hover) .exploded-part:not(:hover) {
+  opacity: 0.34;
+}
+
+.exploded-part:hover .exploded-lift {
+  transform: translate3d(0, -10px, 0);
+}
+
+.exploded-part:hover .exploded-line {
+  stroke-width: 2.4;
+  opacity: 1;
+}
+
+.exploded-part:hover .exploded-dot,
+.exploded-part:hover .exploded-label {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pc-part-install,
   .pc-tooltip-in,
   .workflow-panel-left,
   .workflow-panel-right,
   .workflow-panel-up,
-  .catalog-attention {
+  .catalog-attention,
+  .iso-fan-spin,
+  .deck-float,
+  .exploded-float,
+  .exploded-line {
     animation: none;
+  }
+
+  .exploded-enter {
+    animation: none;
+    transform: translate3d(var(--exp-tx, 0px), var(--exp-ty, 0px), 0);
   }
 }
 
