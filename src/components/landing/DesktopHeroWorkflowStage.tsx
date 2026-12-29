@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { HeroScene } from '@/components/hero/HeroScene';
 import { ORBIT } from '@/constants/orbit';
 import { HERO_MOTION } from '@/constants/theme';
-import { PLATFORM_CENTER } from '@/engine/iso';
+import { EXPLODED_BOUNDS, PLATFORM_CENTER, computeExplodedFit } from '@/engine/iso';
 import { usePreview } from '@/hooks/usePreview';
 import { useOrbit } from '@/hooks/useOrbit';
 import { OrbitControls } from './OrbitControls';
@@ -61,14 +61,10 @@ function computeStageGeometry({ width, height }: StageSize): StageGeometry {
   const alurX = (VIEWBOX_CENTER_X - PLATFORM_CENTER.x) * scale;
   const alurY = (VIEWBOX_CENTER_Y - PLATFORM_CENTER.y + ORBIT.centerOffsetY) * scale;
 
-  const berandaFitScale = Math.min(
-    1.16,
-    (width - 64) / (ORBIT.fitWidth * scale * 1.06),
-    (height - 20) / (ORBIT.fitHeight * scale * 1.18),
-  );
-  const berandaScale = Math.max(0.84, berandaFitScale);
-  const berandaX = alurX * berandaScale;
-  const berandaY = alurY * berandaScale + height * 0.16;
+  const explodedFit = computeExplodedFit(width, height);
+  const berandaScale = explodedFit.scale / scale;
+  const berandaX = (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * explodedFit.scale;
+  const berandaY = (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * explodedFit.scale;
 
   // In preview, only the explanation on the left needs a gutter.
   const gutter = Math.min(248, width * 0.19) + 48;

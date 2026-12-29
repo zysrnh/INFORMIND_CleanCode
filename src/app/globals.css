@@ -171,7 +171,7 @@ code,
   --pop-yellow: #ffdc8e;
   --pop-yellow-soft: #fff5dd;
   --pop-blush: #f2dafa;
-  --rig-highlight: #24c7f2;
+  --rig-highlight: #8b74ff;
   --console-bg: #192238;
   --console-text: #f4f7ff;
   --console-ok: var(--pop-mint);
@@ -387,6 +387,23 @@ code,
   }
   .mobile-intro .mobile-rig-view svg {
     height: 100%;
+  }
+  .mobile-intro[data-exploded='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    align-items: stretch;
+  }
+  .mobile-intro[data-exploded='true'] .mobile-rig-stage {
+    height: 100%;
+    padding: 2rem 1rem;
+  }
+  .mobile-intro[data-exploded='true'] .mobile-rig-stage::before {
+    display: none;
+  }
+  .mobile-intro[data-exploded='true'] .mobile-rig-view {
+    width: min(92%, calc((100cqh - 14rem) * 1.23));
+    aspect-ratio: 756 / 614;
   }
   .mobile-assembly {
     grid-template-rows: auto minmax(0, 1fr);

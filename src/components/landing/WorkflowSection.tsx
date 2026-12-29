@@ -7,7 +7,7 @@ import { HeroScene } from '@/components/hero/HeroScene';
 import { HeroWordmark } from '@/components/hero/HeroWordmark';
 import type { SectionId } from '@/constants/landing';
 import { HERO_MOTION } from '@/constants/theme';
-import { ORBIT_VIEWBOX } from '@/engine/iso';
+import { EXPLODED_VIEWBOX, ORBIT_VIEWBOX } from '@/engine/iso';
 import { usePreview } from '@/hooks/usePreview';
 import { useOrbit } from '@/hooks/useOrbit';
 import { OrbitControls } from './OrbitControls';
@@ -35,6 +35,7 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
       ref={stageRef}
       layoutScroll
       data-preview={!isHero && !expanded}
+      data-exploded={isHero && !showCopy}
       id={mode}
       aria-label={isHero ? 'Beranda' : 'Cara Kerja'}
       className={
@@ -51,7 +52,10 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
           transition={{ layout: { duration: 0.45, ease: HERO_MOTION.smoothEase } }}
           ref={attach}
           {...orbit.handlers}
-          className="mobile-rig-view relative z-10 cursor-grab active:cursor-grabbing"
+          className={
+            'mobile-rig-view relative z-10 cursor-grab active:cursor-grabbing ' +
+            (isHero ? 'py-8' : '')
+          }
         >
           <motion.div className="h-full w-full" style={orbit.zoom.style}>
             <HeroScene
@@ -60,7 +64,7 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
               isRotating={orbit.isRotating}
               isOrbitView={!isHero}
               isExploded={isHero}
-              viewBox={ORBIT_VIEWBOX}
+              viewBox={isHero ? EXPLODED_VIEWBOX : ORBIT_VIEWBOX}
             />
           </motion.div>
         </motion.div>

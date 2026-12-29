@@ -75,7 +75,10 @@ export function LandingDeck() {
                     key={activeId}
                     initial={
                       prefersReducedMotion || isHeroWorkflowTransition
-                        ? { opacity: 0, zIndex: isHeroWorkflowTransition ? 0 : 20 }
+                        ? {
+                            opacity: 0,
+                            zIndex: isHeroWorkflowTransition ? 0 : isHeroOrWorkflow ? 10 : 20,
+                          }
                         : {
                             clipPath:
                               slide.direction === 1
@@ -86,7 +89,10 @@ export function LandingDeck() {
                     }
                     animate={
                       prefersReducedMotion || isHeroWorkflowTransition
-                        ? { opacity: 1, zIndex: isHeroWorkflowTransition ? 0 : 20 }
+                        ? {
+                            opacity: 1,
+                            zIndex: isHeroWorkflowTransition ? 0 : isHeroOrWorkflow ? 10 : 20,
+                          }
                         : { clipPath: 'inset(0% 0% 0% 0%)', zIndex: isHeroOrWorkflow ? 10 : 20 }
                     }
                     exit={

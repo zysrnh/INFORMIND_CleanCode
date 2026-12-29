@@ -2,6 +2,53 @@ import { ORBIT } from '@/constants/orbit';
 import type { BoxFaces, Point2D, Size3, Vec3 } from '@/types/iso';
 
 export const DIORAMA_VIEWBOX = '105 55 885 495';
+
+// Full projected bounding box of the 4-level exploded PC including float & hover lift.
+export const EXPLODED_BOUNDS = {
+  minX: 204,
+  maxX: 960,
+  minY: -20,
+  maxY: 594,
+  width: 756,
+  height: 614,
+  centerX: 582,
+  centerY: 287,
+} as const;
+
+export const EXPLODED_VIEWBOX = [
+  EXPLODED_BOUNDS.minX,
+  EXPLODED_BOUNDS.minY,
+  EXPLODED_BOUNDS.width,
+  EXPLODED_BOUNDS.height,
+].join(' ');
+
+export interface ExplodedFit {
+  scale: number;
+  pcWidth: number;
+  pcHeight: number;
+  centerColWidth: number;
+  fontSizePx: number;
+}
+
+const HERO_MIN_PAD_Y = 32;
+const HERO_PAD_X = 24;
+const HERO_PC_MAX_WIDTH_RATIO = 0.56;
+const HERO_OVERLAP_RATIO = 0.96;
+const WORDMARK_CHAR_RATIO = 1.82;
+
+export function computeExplodedFit(width: number, height: number): ExplodedFit {
+  const availH = Math.max(160, height - HERO_MIN_PAD_Y * 2);
+  const availW = Math.max(320, width - HERO_PAD_X * 2);
+  const maxPcW = availW * HERO_PC_MAX_WIDTH_RATIO;
+  const scale = Math.min(maxPcW / EXPLODED_BOUNDS.width, availH / EXPLODED_BOUNDS.height);
+  const pcWidth = EXPLODED_BOUNDS.width * scale;
+  const pcHeight = EXPLODED_BOUNDS.height * scale;
+  const centerColWidth = pcWidth * HERO_OVERLAP_RATIO;
+  const sideColWidth = Math.max(80, (availW - centerColWidth) / 2);
+  const fittedFont = Math.floor((sideColWidth - 12) / WORDMARK_CHAR_RATIO);
+  const fontSizePx = Math.max(80, Math.min(220, fittedFont));
+  return { scale, pcWidth, pcHeight, centerColWidth, fontSizePx };
+}
 export function clampElevation(degrees: number) {
   return Math.min(ORBIT.maxElevation, Math.max(ORBIT.minElevation, degrees));
 }
