@@ -33,7 +33,7 @@ export function MobileHeroWorkflowStage({ mode, onNavigate }: MobileStageProps) 
       ref={stageRef}
       layoutScroll
       data-preview={!isHero && !expanded}
-      id={mode}
+      id={isHero ? 'beranda' : undefined}
       aria-label={isHero ? 'Beranda' : 'Cara Kerja'}
       className={
         'landing-section mobile-stage ' + (isHero ? 'mobile-intro' : 'mobile-assembly bg-soft-dots')

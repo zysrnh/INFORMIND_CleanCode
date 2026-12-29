@@ -68,17 +68,7 @@ export function Navbar({ activeId, onNavigate, children }: NavbarProps) {
       <div className={activeId === 'alur' ? '' : 'lg:hidden'}>
         {activeId === 'alur' ? (
           <ControlsToggle />
-        ) : activeId === 'beranda' ? (
-          <button
-            type="button"
-            className="nb-focus min-h-11 cursor-pointer text-xs font-bold underline underline-offset-4"
-            onClick={() => {
-              onNavigate('helper');
-            }}
-          >
-            {NAVBAR_COPY.glossaryCta}
-          </button>
-        ) : (
+        ) : activeId === 'beranda' ? null : (
           <Button variant="compactPrimary" className="min-h-9 px-3 py-1 text-xs" href="/simulator">
             {NAVBAR_COPY.startCta} ↗
           </Button>
