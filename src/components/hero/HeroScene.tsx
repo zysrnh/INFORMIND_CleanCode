@@ -1,6 +1,7 @@
 'use client';
 import { usePreview } from '@/hooks/usePreview';
 import { useMemo } from 'react';
+import { AssemblyBase } from '@/components/iso/AssemblyBase';
 import { useProjection, ProjectionProvider } from '@/components/iso/ProjectionContext';
 import { WORKBENCH_TEXT as TEXT, getStep } from '@/constants/assembly';
 import { HERO_COPY } from '@/constants/landing';
@@ -104,6 +105,7 @@ export function HeroScene({
       className={'h-auto w-full overflow-visible select-none ' + className}
     >
       <title>{HERO_COPY.illustrationTitle}</title>
+      <AssemblyBase isOrbitView={isOrbitView} />
       <ProjectionProvider value={projection}>
         <g transform={orbitTransform(elevation, previewScale)}>
           <HeroHardware {...visiblePart} isRotating={isRotating} />
