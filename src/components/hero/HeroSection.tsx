@@ -1,86 +1,28 @@
 'use client';
 
-import { HardwareModel } from '@/components/iso/HardwareModel';
-import { ProjectionProvider } from '@/components/iso/ProjectionContext';
-import { CaseModel, RearWall } from '@/components/iso/parts/CaseModel';
-import { BoardHeatsinks } from '@/components/iso/parts/MotherboardModel';
-import { getStep } from '@/constants/assembly';
-import { DEFAULT_PROJECTION } from '@/engine/iso';
-import { RigPowerContext } from '@/hooks/useRigPower';
-import type { MountId } from '@/types/iso';
+import type { SectionId } from '@/constants/landing';
+import { HeroCopy } from './HeroCopy';
 
-// Keep every component aligned to its real mounting location, gently lifted along Z.
-const EXPLODED_PARTS = [
-  { id: 'topfans', lift: 1.1 },
-  { id: 'motherboard', lift: 0.5 },
-  { id: 'cpu', lift: 1.4 },
-  { id: 'cooler', lift: 2.45 },
-  { id: 'ram', lift: 1.6 },
-  { id: 'gpu', lift: 1.7 },
-  { id: 'ssd', lift: 1.15 },
-  { id: 'psu', lift: 0.85 },
-  { id: 'hdd', lift: 0.7 },
-  { id: 'fans', lift: 0.55 },
-] satisfies readonly { id: Exclude<MountId, 'cables'>; lift: number }[];
-
-function ExplodedHardware() {
-  const { project } = DEFAULT_PROJECTION;
-  const origin = project(0, 0, 0);
-  return (
-    <svg viewBox="210 10 750 550" className="exploded-hero-art" aria-hidden="true">
-      <ProjectionProvider value={DEFAULT_PROJECTION}>
-        <RigPowerContext.Provider value={false}>
-          <ellipse cx="580" cy="445" rx="260" ry="86" fill="#091c54" opacity="0.17" />
-          <CaseModel />
-          <RearWall fitted />
-          {EXPLODED_PARTS.map(({ id, lift }) => {
-            const lifted = project(0, 0, lift);
-            const center = getStep(id).slotCenter;
-            const socket = project(center.x, center.y, center.z);
-            const end = project(center.x, center.y, center.z + lift);
-            return (
-              <g key={id}>
-                <path
-                  d={`M${String(socket.x)} ${String(socket.y)}L${String(end.x)} ${String(end.y)}`}
-                  stroke="#b9d6ff"
-                  strokeWidth="1.2"
-                  strokeDasharray="3 5"
-                  opacity="0.6"
-                />
-                <g transform={`translate(0 ${String(lifted.y - origin.y)})`}>
-                  <HardwareModel id={id} />
-                  {id === 'motherboard' && <BoardHeatsinks foreground />}
-                </g>
-              </g>
-            );
-          })}
-        </RigPowerContext.Provider>
-      </ProjectionProvider>
-    </svg>
-  );
+interface HeroSectionProps {
+  onNavigate: (id: SectionId) => void;
 }
 
-export function HeroSection() {
+export function HeroSection({ onNavigate }: HeroSectionProps) {
   return (
-    <section id="beranda" className="exploded-hero" aria-labelledby="hero-title">
-      <div className="hero-heading">
-        <p className="section-eyebrow">SIMULATOR RAKIT PC · EDURIG</p>
-        <h1 id="hero-title">
-          Rakit PC.
-          <br />
-          <span>Tanpa Takut Salah.</span>
-        </h1>
-      </div>
-      <div className="exploded-hero-stage">
-        <ExplodedHardware />
-      </div>
-      <div className="hero-caption">
-        <p>
-          Kenali komponennya. Pahami susunannya.
-          <br />
-          Mulai perjalanan merakit PC dari sini.
-        </p>
-        <span aria-hidden="true">SCROLL UNTUK JELAJAHI ↓</span>
+    <section
+      id="beranda"
+      className="landing-section relative overflow-hidden bg-surface pt-7 pb-3 sm:pt-9 sm:pb-5 lg:py-0"
+    >
+      {/* Light-blue thin grid on the right 58% hero area */}
+      <div
+        aria-hidden="true"
+        className="bg-hero-blue-grid pointer-events-none absolute top-0 right-0 bottom-0 z-0 hidden w-[58%] lg:block"
+      />
+
+      <div className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-6 px-4 sm:px-7 lg:h-full lg:grid-cols-12 lg:gap-0 lg:px-10">
+        <div className="lg:col-span-5 lg:pr-4">
+          <HeroCopy onNavigate={onNavigate} />
+        </div>
       </div>
     </section>
   );
