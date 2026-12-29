@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useLayoutEffect, useRef } from 'react';
 import { HeroCopy } from '@/components/hero/HeroCopy';
 import { HeroScene } from '@/components/hero/HeroScene';
+import { HeroWordmark } from '@/components/hero/HeroWordmark';
 import type { SectionId } from '@/constants/landing';
 import { HERO_MOTION } from '@/constants/theme';
 import { ORBIT_VIEWBOX } from '@/engine/iso';
@@ -42,14 +43,15 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
       }
     >
       {isHero && showCopy && <HeroCopy onNavigate={onNavigate} />}
-      <div className="mobile-rig-stage">
+      <div className="mobile-rig-stage relative">
+        {isHero && <HeroWordmark orientation="vertical" />}
         <motion.div
           layout={!reduced}
           layoutDependency={mode + String(expanded)}
           transition={{ layout: { duration: 0.45, ease: HERO_MOTION.smoothEase } }}
           ref={attach}
           {...orbit.handlers}
-          className="mobile-rig-view cursor-grab active:cursor-grabbing"
+          className="mobile-rig-view relative z-10 cursor-grab active:cursor-grabbing"
         >
           <motion.div className="h-full w-full" style={orbit.zoom.style}>
             <HeroScene

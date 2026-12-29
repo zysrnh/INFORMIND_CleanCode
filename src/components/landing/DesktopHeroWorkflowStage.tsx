@@ -62,13 +62,13 @@ function computeStageGeometry({ width, height }: StageSize): StageGeometry {
   const alurY = (VIEWBOX_CENTER_Y - PLATFORM_CENTER.y + ORBIT.centerOffsetY) * scale;
 
   const berandaFitScale = Math.min(
-    0.84,
-    (width - 110) / (ORBIT.fitWidth * scale * 1.18),
-    (height - 44) / (ORBIT.fitHeight * scale * 1.38),
+    1.16,
+    (width - 64) / (ORBIT.fitWidth * scale * 1.06),
+    (height - 20) / (ORBIT.fitHeight * scale * 1.18),
   );
-  const berandaScale = Math.max(0.62, berandaFitScale);
+  const berandaScale = Math.max(0.84, berandaFitScale);
   const berandaX = alurX * berandaScale;
-  const berandaY = alurY * berandaScale + height * 0.14;
+  const berandaY = alurY * berandaScale + height * 0.16;
 
   // In preview, only the explanation on the left needs a gutter.
   const gutter = Math.min(248, width * 0.19) + 48;

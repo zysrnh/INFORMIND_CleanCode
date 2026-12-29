@@ -2,6 +2,7 @@
 
 import type { SectionId } from '@/constants/landing';
 import { HeroCopy } from './HeroCopy';
+import { HeroWordmark } from './HeroWordmark';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
@@ -19,6 +20,8 @@ export function HeroSection({ onNavigate, showCopy = false }: HeroSectionProps) 
         aria-hidden="true"
         className="bg-hero-blue-grid pointer-events-none absolute inset-0 z-0 hidden lg:block"
       />
+
+      <HeroWordmark orientation="horizontal" />
 
       {showCopy && (
         <div className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-6 px-4 sm:px-7 lg:h-full lg:grid-cols-12 lg:gap-0 lg:px-10">
