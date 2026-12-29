@@ -14,13 +14,8 @@ import { WorkflowPanels } from './WorkflowPanels';
 
 const SVG_W = 885;
 const SVG_H = 495;
-const ASM_W_RATIO = 650 / SVG_W;
 const ASM_CENTER_DX_RATIO = (PLATFORM_CENTER.x - 105) / SVG_W - 0.5;
 const ASM_CENTER_DY_RATIO = (PLATFORM_CENTER.y - ORBIT.centerOffsetY - 55) / SVG_H - 0.5;
-const ASM_ASPECT = 650 / ORBIT.fitHeight;
-const HERO_INNER_MAX_W = 1180;
-const HERO_INNER_PAD_X = 80;
-const HERO_COL7_SHIFT_X = 40;
 const VIEWBOX_CENTER_X = 105 + SVG_W / 2;
 const VIEWBOX_CENTER_Y = 55 + SVG_H / 2;
 
@@ -55,11 +50,6 @@ interface DesktopHeroWorkflowStageProps {
 }
 
 function computeStageGeometry({ width, height }: StageSize): StageGeometry {
-  const innerW = Math.min(width, HERO_INNER_MAX_W) - HERO_INNER_PAD_X;
-  const col7W = (7 / 12) * innerW + HERO_COL7_SHIFT_X;
-  const maxBerandaH = Math.min(640, height * 0.91);
-  const asmWBeranda = Math.min(col7W, maxBerandaH * ASM_ASPECT);
-
   // Reserve the side panels and keep the full rotating chassis in view.
   const scale = Math.min(
     ORBIT.maxScale,
@@ -68,13 +58,17 @@ function computeStageGeometry({ width, height }: StageSize): StageGeometry {
   );
   const baseSvgW = SVG_W * scale;
   const baseSvgH = SVG_H * scale;
-  const berandaScale = asmWBeranda / (baseSvgW * ASM_W_RATIO);
   const alurX = (VIEWBOX_CENTER_X - PLATFORM_CENTER.x) * scale;
   const alurY = (VIEWBOX_CENTER_Y - PLATFORM_CENTER.y + ORBIT.centerOffsetY) * scale;
 
-  const berandaCenterX = width / 2 + (5 / 24) * innerW - HERO_COL7_SHIFT_X / 2;
-  const berandaX = berandaCenterX - width / 2 - ASM_CENTER_DX_RATIO * baseSvgW * berandaScale;
-  const berandaY = -ASM_CENTER_DY_RATIO * baseSvgH * berandaScale;
+  const berandaFitScale = Math.min(
+    0.84,
+    (width - 110) / (ORBIT.fitWidth * scale * 1.18),
+    (height - 44) / (ORBIT.fitHeight * scale * 1.38),
+  );
+  const berandaScale = Math.max(0.62, berandaFitScale);
+  const berandaX = alurX * berandaScale;
+  const berandaY = alurY * berandaScale + height * 0.14;
 
   // In preview, only the explanation on the left needs a gutter.
   const gutter = Math.min(248, width * 0.19) + 48;
@@ -169,13 +163,14 @@ export function DesktopHeroWorkflowStage({
           className={
             isAlur
               ? 'pointer-events-auto touch-none cursor-grab active:cursor-grabbing'
-              : 'pointer-events-none'
+              : 'pointer-events-auto'
           }
         >
           <motion.div className="h-full w-full" style={orbit.zoom.style}>
             <HeroScene
               previewScale={preview ? geo.heightRatio : 1}
               isOrbitView={isAlur}
+              isExploded={!isAlur}
               angle={orbit.angle}
               elevation={orbit.elevation}
               isRotating={orbit.isRotating}

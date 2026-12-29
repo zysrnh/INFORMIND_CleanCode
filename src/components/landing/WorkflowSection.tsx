@@ -15,9 +15,10 @@ import { WorkflowPanels } from './WorkflowPanels';
 interface MobileStageProps {
   mode: 'beranda' | 'alur';
   onNavigate: (next: SectionId) => void;
+  showCopy?: boolean;
 }
 
-export function MobileHeroWorkflowStage({ mode, onNavigate }: MobileStageProps) {
+export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: MobileStageProps) {
   const { expanded } = usePreview();
   const isHero = mode === 'beranda';
   const orbit = useOrbit(true, !isHero);
@@ -36,10 +37,11 @@ export function MobileHeroWorkflowStage({ mode, onNavigate }: MobileStageProps) 
       id={mode}
       aria-label={isHero ? 'Beranda' : 'Cara Kerja'}
       className={
-        'landing-section mobile-stage ' + (isHero ? 'mobile-intro' : 'mobile-assembly bg-soft-dots')
+        'landing-section mobile-stage ' +
+        (isHero ? 'mobile-intro bg-hero-blue-grid' : 'mobile-assembly bg-soft-dots')
       }
     >
-      {isHero && <HeroCopy onNavigate={onNavigate} />}
+      {isHero && showCopy && <HeroCopy onNavigate={onNavigate} />}
       <div className="mobile-rig-stage">
         <motion.div
           layout={!reduced}
@@ -54,7 +56,8 @@ export function MobileHeroWorkflowStage({ mode, onNavigate }: MobileStageProps) 
               angle={orbit.angle}
               elevation={orbit.elevation}
               isRotating={orbit.isRotating}
-              isOrbitView
+              isOrbitView={!isHero}
+              isExploded={isHero}
               viewBox={ORBIT_VIEWBOX}
             />
           </motion.div>

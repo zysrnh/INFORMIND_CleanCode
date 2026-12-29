@@ -43,6 +43,170 @@ export const START_REQUIRED: readonly MountId[] = [
   'gpu',
 ];
 
+export type ExplodedPartId = Exclude<MountId, 'cables'> | 'rear';
+
+export interface ExplodedConfig {
+  dx: number;
+  dy: number;
+  dz: number;
+  level: 2 | 3 | 4;
+  delay: number;
+  floatAmp: number;
+  floatDuration: number;
+  shadowRx: number;
+  shadowRy: number;
+  shortLabel: string;
+  slotCenter?: { x: number; y: number; z: number };
+}
+
+export const EXPLODED_OFFSETS: Readonly<Record<ExplodedPartId, ExplodedConfig>> = {
+  motherboard: {
+    dx: 0,
+    dy: 0,
+    dz: 1.45,
+    level: 2,
+    delay: 0.12,
+    floatAmp: 3.2,
+    floatDuration: 4.8,
+    shadowRx: 58,
+    shadowRy: 24,
+    shortLabel: 'Motherboard',
+  },
+  hdd: {
+    dx: 0,
+    dy: 0,
+    dz: 1.55,
+    level: 2,
+    delay: 0.16,
+    floatAmp: 3.8,
+    floatDuration: 4.2,
+    shadowRx: 24,
+    shadowRy: 11,
+    shortLabel: 'HDD',
+  },
+  psu: {
+    dx: 0,
+    dy: 0,
+    dz: 1.65,
+    level: 2,
+    delay: 0.2,
+    floatAmp: 3.4,
+    floatDuration: 4.6,
+    shadowRx: 34,
+    shadowRy: 15,
+    shortLabel: 'PSU',
+  },
+  ssd: {
+    dx: 0,
+    dy: 0,
+    dz: 3.05,
+    level: 3,
+    delay: 0.34,
+    floatAmp: 4.6,
+    floatDuration: 3.7,
+    shadowRx: 18,
+    shadowRy: 8,
+    shortLabel: 'SSD M.2',
+  },
+  cpu: {
+    dx: 0,
+    dy: 0,
+    dz: 3.2,
+    level: 3,
+    delay: 0.38,
+    floatAmp: 4.4,
+    floatDuration: 4.1,
+    shadowRx: 20,
+    shadowRy: 9,
+    shortLabel: 'CPU',
+  },
+  paste: {
+    dx: 0,
+    dy: 0,
+    dz: 3.9,
+    level: 3,
+    delay: 0.42,
+    floatAmp: 4.0,
+    floatDuration: 3.9,
+    shadowRx: 12,
+    shadowRy: 6,
+    shortLabel: 'Pasta',
+  },
+  ram: {
+    dx: 0,
+    dy: 0,
+    dz: 4.65,
+    level: 4,
+    delay: 0.52,
+    floatAmp: 5.2,
+    floatDuration: 3.5,
+    shadowRx: 26,
+    shadowRy: 11,
+    shortLabel: 'RAM',
+  },
+  gpu: {
+    dx: 0,
+    dy: 0,
+    dz: 4.85,
+    level: 4,
+    delay: 0.56,
+    floatAmp: 4.8,
+    floatDuration: 4.4,
+    shadowRx: 46,
+    shadowRy: 18,
+    shortLabel: 'GPU',
+  },
+  cooler: {
+    dx: 0,
+    dy: 0,
+    dz: 5.1,
+    level: 4,
+    delay: 0.6,
+    floatAmp: 5.4,
+    floatDuration: 3.8,
+    shadowRx: 26,
+    shadowRy: 12,
+    shortLabel: 'Cooler',
+  },
+  fans: {
+    dx: 2.4,
+    dy: 0,
+    dz: 0,
+    level: 2,
+    delay: 0.24,
+    floatAmp: 3.5,
+    floatDuration: 4.5,
+    shadowRx: 22,
+    shadowRy: 10,
+    shortLabel: 'Fan Depan',
+  },
+  topfans: {
+    dx: 0,
+    dy: -2.2,
+    dz: 0,
+    level: 2,
+    delay: 0.28,
+    floatAmp: 3.8,
+    floatDuration: 4.3,
+    shadowRx: 24,
+    shadowRy: 10,
+    shortLabel: 'Fan Atas',
+  },
+  rear: {
+    dx: -2.2,
+    dy: 0,
+    dz: 0,
+    level: 2,
+    delay: 0.3,
+    floatAmp: 3.4,
+    floatDuration: 4.9,
+    shadowRx: 20,
+    shadowRy: 9,
+    shortLabel: 'Fan Belakang',
+    slotCenter: { x: -0.5, y: 2.2, z: 2.1 },
+  },
+};
+
 export function getStep(id: HeroPartId) {
   const found = HERO_STEPS.find((step) => step.partId === id);
   if (!found) throw new Error('Missing hardware description for ' + id);
