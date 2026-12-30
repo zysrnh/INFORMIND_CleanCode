@@ -127,14 +127,11 @@ function WiringLayer({
   props: HeroHardwareProps;
 }) {
   if (isExploded && !isClosing) return null;
-  if (isClosing) {
-    return (
-      <g data-workflow-accessories="" style={{ opacity: 0 }}>
-        <Wiring layer={layer} {...props} />
-      </g>
-    );
-  }
-  return <Wiring layer={layer} {...props} />;
+  return (
+    <g data-workflow-accessories="" style={isClosing ? { opacity: 0 } : undefined}>
+      <Wiring layer={layer} {...props} />
+    </g>
+  );
 }
 
 function InternalHardware(props: HeroHardwareProps) {

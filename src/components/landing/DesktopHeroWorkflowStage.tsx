@@ -301,7 +301,7 @@ export function DesktopHeroWorkflowStage({
           <motion.div className="h-full w-full" style={orbit.zoom.style}>
             <HeroScene
               previewScale={transition.activePreviewScale}
-              isOrbitView={isAlur}
+              isOrbitView={isAlur || transition.phase === 'returning'}
               isExploded={transition.isExploded}
               isClosing={transition.isClosing}
               skipExplodeEntrance={hasEntered}
