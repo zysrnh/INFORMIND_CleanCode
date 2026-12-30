@@ -57,7 +57,7 @@ export const HERO_COPY = {
   titleLine1: 'Rakit PC',
   titleLine2: 'Tanpa Takut',
   titleLine3: 'Salah.',
-  subtitle: 'Simulasi rakit PC 2.5D dengan cek soket, daya PSU & uji POST.',
+  subtitle: 'Belajar rakit PC lewat simulasi 2.5D. Cek soket, hitung daya, uji POST.',
   idleHint: 'Klik komponen untuk melepasnya. Klik slot + untuk memasang kembali.',
   primaryCta: 'Mulai Rakit PC',
   secondaryCta: 'Lihat Cara Kerja',

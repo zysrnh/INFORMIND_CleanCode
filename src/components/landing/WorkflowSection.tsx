@@ -2,10 +2,12 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { useLayoutEffect, useRef } from 'react';
+import { HeroBackdrop } from '@/components/hero/HeroBackdrop';
 import { HeroCopy } from '@/components/hero/HeroCopy';
 import { HeroScene } from '@/components/hero/HeroScene';
 import { HeroWordmark } from '@/components/hero/HeroWordmark';
-import type { SectionId } from '@/constants/landing';
+import { Button } from '@/components/ui/Button';
+import { HERO_COPY, type SectionId } from '@/constants/landing';
 import { HERO_MOTION } from '@/constants/theme';
 import { EXPLODED_VIEWBOX, ORBIT_VIEWBOX } from '@/engine/iso';
 import { usePreview } from '@/hooks/usePreview';
@@ -39,12 +41,13 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
       id={mode}
       aria-label={isHero ? 'Beranda' : 'Cara Kerja'}
       className={
-        'landing-section mobile-stage ' +
-        (isHero ? 'mobile-intro bg-hero-blue-grid' : 'mobile-assembly bg-soft-dots')
+        'landing-section mobile-stage relative ' +
+        (isHero ? 'mobile-intro bg-surface' : 'mobile-assembly bg-soft-dots')
       }
     >
+      {isHero && <HeroBackdrop />}
       {isHero && showCopy && <HeroCopy onNavigate={onNavigate} />}
-      <div className="mobile-rig-stage relative">
+      <div className="mobile-rig-stage relative z-10">
         {isHero && <HeroWordmark orientation="vertical" />}
         <motion.div
           layout={!reduced}
@@ -54,7 +57,7 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
           {...orbit.handlers}
           className={
             'mobile-rig-view relative z-10 cursor-grab active:cursor-grabbing ' +
-            (isHero ? 'py-8' : '')
+            (isHero ? 'py-4' : '')
           }
         >
           <motion.div className="h-full w-full" style={orbit.zoom.style}>
@@ -68,6 +71,16 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
             />
           </motion.div>
         </motion.div>
+        {isHero && !showCopy && (
+          <div className="relative z-20 mt-2 flex flex-col items-center gap-2 px-3 text-center">
+            <p className="max-w-[420px] text-xs leading-snug font-medium text-ink sm:text-sm">
+              {HERO_COPY.subtitle}
+            </p>
+            <Button variant="lilac" href="/simulator" className="px-4 py-1.5 text-xs sm:text-sm">
+              {HERO_COPY.primaryCta}
+            </Button>
+          </div>
+        )}
         {!isHero && (
           <OrbitControls
             zoom={orbit.zoom}

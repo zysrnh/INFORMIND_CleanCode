@@ -43,8 +43,8 @@ export function HeroWordmark({ orientation }: HeroWordmarkProps) {
     return (
       <h1
         aria-label="EduRig"
-        style={{ fontSize: 'clamp(72px, 21vw, 118px)' }}
-        className="pointer-events-none absolute inset-0 z-[5] flex flex-col items-center justify-between pt-10 pb-12 leading-none font-bold tracking-[-0.06em] uppercase select-none"
+        style={{ fontSize: 'clamp(62px, 18vw, 108px)' }}
+        className="pointer-events-none absolute inset-0 z-[5] flex flex-col items-center justify-between pt-8 pb-28 leading-none font-bold tracking-[-0.06em] uppercase select-none"
       >
         <motion.span
           aria-hidden="true"
