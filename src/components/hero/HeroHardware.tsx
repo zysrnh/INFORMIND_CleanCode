@@ -128,7 +128,11 @@ function WiringLayer({
 }) {
   if (isExploded && !isClosing) return null;
   return (
-    <g data-workflow-accessories="" style={isClosing ? { opacity: 0 } : undefined}>
+    <g
+      data-workflow-accessories=""
+      data-cable-layer={layer}
+      style={isClosing ? { opacity: 0 } : undefined}
+    >
       <Wiring layer={layer} {...props} />
     </g>
   );

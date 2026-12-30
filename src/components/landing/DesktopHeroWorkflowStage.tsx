@@ -6,6 +6,7 @@ import { HeroScene } from '@/components/hero/HeroScene';
 import { ORBIT } from '@/constants/orbit';
 import { HERO_MOTION } from '@/constants/theme';
 import { EXPLODED_BOUNDS, PLATFORM_CENTER, computeExplodedFit } from '@/engine/iso';
+import { useExploreExplode } from '@/hooks/useExploreExplode';
 import { useHeroAutoRotate } from '@/hooks/useHeroAutoRotate';
 import { useHeroWorkflowTransition, type HeroStagePhase } from '@/hooks/useHeroWorkflowTransition';
 import { useOrbit } from '@/hooks/useOrbit';
@@ -207,12 +208,19 @@ export function DesktopHeroWorkflowStage({
   const orbit = useOrbit(isOrbitInteractive, true, RIG_ORIGIN);
   const { attach } = orbit.zoom;
 
+  const explore = useExploreExplode({
+    enabled: isExploreExploded,
+    isAlurSettled: isOrbitInteractive,
+    prefersReducedMotion,
+    rigRootRef,
+  });
+
   const berandaPose = useMemo(
     () => ({ x: geo.berandaX, y: geo.berandaY, scale: geo.berandaScale }),
     [geo.berandaScale, geo.berandaX, geo.berandaY],
   );
   const alurPose = useMemo(() => {
-    if (isExploreExploded) {
+    if (explore.useExplodedPose) {
       return {
         x: geo.exploreExplodedX,
         y: geo.exploreExplodedY,
@@ -223,6 +231,7 @@ export function DesktopHeroWorkflowStage({
       ? { x: geo.previewX, y: geo.previewY, scale: geo.previewScale }
       : { x: geo.alurX, y: geo.alurY, scale: 1 };
   }, [
+    explore.useExplodedPose,
     geo.alurX,
     geo.alurY,
     geo.exploreExplodedScale,
@@ -231,7 +240,6 @@ export function DesktopHeroWorkflowStage({
     geo.previewScale,
     geo.previewX,
     geo.previewY,
-    isExploreExploded,
     preview,
   ]);
 
@@ -269,22 +277,27 @@ export function DesktopHeroWorkflowStage({
   }, [transition.berandaCycle, transition.phase]);
 
   const hasEntered = enteredCycle === transition.berandaCycle;
+  const stageClosing = transition.isClosing || explore.isClosing;
+  const sceneExploded = transition.isExploded || explore.isExploded;
+  const sceneSkipEntrance =
+    transition.phase === 'alur' ? explore.hasEntered || explore.isClosing : hasEntered;
 
   return (
     <motion.div
       aria-hidden={false}
       exit={{ opacity: 0, transition: { duration: 0.24, ease: HERO_MOTION.smoothEase } }}
-      data-stage-closing={transition.isClosing ? 'true' : undefined}
+      data-stage-closing={stageClosing ? 'true' : undefined}
       className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
     >
       <div
         className={
           transition.phase === 'alur'
-            ? 'rig-window absolute inset-x-0 bottom-0'
+            ? 'rig-window pointer-events-auto absolute inset-x-0 bottom-0 touch-none cursor-grab active:cursor-grabbing'
             : 'absolute inset-0'
         }
         style={transition.phase === 'alur' ? { top: mainTopPx } : undefined}
         data-preview={transition.phase === 'alur' && preview}
+        {...(isOrbitInteractive ? orbit.handlers : {})}
       >
         <motion.div
           ref={(node) => {
@@ -317,10 +330,9 @@ export function DesktopHeroWorkflowStage({
             if (transition.phase === 'beranda') heroRotate.resume();
           }}
           title={transition.phase === 'beranda' ? 'Klik untuk memutar sisi PC' : undefined}
-          {...(isOrbitInteractive ? orbit.handlers : {})}
           className={
             isOrbitInteractive
-              ? 'pointer-events-auto touch-none cursor-grab active:cursor-grabbing'
+              ? 'pointer-events-auto'
               : transition.phase === 'beranda'
                 ? 'pointer-events-auto cursor-pointer'
                 : 'pointer-events-none'
@@ -329,14 +341,14 @@ export function DesktopHeroWorkflowStage({
           <motion.div className="h-full w-full" style={orbit.zoom.style}>
             <HeroScene
               previewScale={
-                transition.phase === 'alur' && isExploreExploded ? 1 : transition.activePreviewScale
+                transition.phase === 'alur' && explore.useExplodedPose
+                  ? 1
+                  : transition.activePreviewScale
               }
               isOrbitView
-              isExploded={
-                transition.isExploded || (transition.phase === 'alur' && isExploreExploded)
-              }
-              isClosing={transition.isClosing}
-              skipExplodeEntrance={transition.phase === 'alur' ? false : hasEntered}
+              isExploded={sceneExploded}
+              isClosing={stageClosing}
+              skipExplodeEntrance={sceneSkipEntrance}
               angle={transition.activeAngle}
               elevation={transition.activeElevation}
               isRotating={
