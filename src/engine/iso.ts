@@ -3,16 +3,16 @@ import type { BoxFaces, Point2D, Size3, Vec3 } from '@/types/iso';
 
 export const DIORAMA_VIEWBOX = '105 55 885 495';
 
-// Full symmetric projected bounding box of the 4-level exploded PC across all 4 angles.
+// Tight symmetric projected bounding box of the 4-level exploded PC across all 4 angles.
 export const EXPLODED_BOUNDS = {
-  minX: 185,
-  maxX: 975,
-  minY: -54,
-  maxY: 622,
-  width: 790,
-  height: 676,
+  minX: 210,
+  maxX: 950,
+  minY: -22,
+  maxY: 582,
+  width: 740,
+  height: 604,
   centerX: 580,
-  centerY: 284,
+  centerY: 280,
 } as const;
 
 export const EXPLODED_VIEWBOX = [

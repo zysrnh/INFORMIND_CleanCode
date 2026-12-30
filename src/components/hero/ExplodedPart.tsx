@@ -16,6 +16,7 @@ interface ExplodedCssVars extends CSSProperties {
   '--exp-tx': string;
   '--exp-ty': string;
   '--exp-delay': string;
+  '--exp-wave-delay': string;
   '--exp-float-amp': string;
   '--exp-float-dur': string;
 }
@@ -45,6 +46,7 @@ export const ExplodedPart = memo(function ExplodedPart({
     '--exp-tx': `${tx.toFixed(1)}px`,
     '--exp-ty': `${ty.toFixed(1)}px`,
     '--exp-delay': `${String(config.delay)}s`,
+    '--exp-wave-delay': `${String(config.waveDelay)}s`,
     '--exp-float-amp': `${String(-config.floatAmp)}px`,
     '--exp-float-dur': `${String(config.floatDuration)}s`,
   };

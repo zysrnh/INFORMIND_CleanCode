@@ -1170,8 +1170,8 @@ code,
 }
 
 .exploded-float {
-  animation: exploded-float var(--exp-float-dur, 4.2s) ease-in-out
-    calc(var(--exp-delay, 0s) + 0.75s) infinite;
+  animation: exploded-float var(--exp-float-dur, 3.4s) ease-in-out
+    calc(var(--exp-delay, 0s) + 0.75s + var(--exp-wave-delay, 0s)) infinite;
 }
 
 .exploded-lift {
@@ -1206,7 +1206,7 @@ code,
 }
 
 .exploded-rig[data-entered='true'] .exploded-float {
-  animation-delay: 0s;
+  animation-delay: calc(-1 * var(--exp-wave-delay, 0s));
 }
 
 .exploded-rig:has(.exploded-part:hover) .exploded-part:not(:hover) {

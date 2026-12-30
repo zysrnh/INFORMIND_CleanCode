@@ -39,12 +39,12 @@ export function HeroSection() {
     <section
       id="beranda"
       aria-label="Beranda"
-      className="relative grid h-full max-h-dvh grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-surface pt-9 pb-5 lg:pt-12 lg:pb-7"
+      className="relative grid h-full max-h-dvh grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-surface pt-8 pb-4 lg:pt-10 lg:pb-6"
     >
       <HeroBackdrop />
 
       {/* Visual (EDU | PC | RIG) */}
-      <div className="relative z-10 flex min-h-0 flex-col items-center justify-center gap-3 px-4 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8 lg:px-6 lg:py-4">
+      <div className="relative z-10 flex min-h-0 flex-col items-center justify-center gap-3 px-4 py-1 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6 lg:px-5 lg:py-2">
         <h1 className="sr-only">EduRig</h1>
 
         <motion.span
@@ -63,7 +63,7 @@ export function HeroSection() {
           onPointerEnter={pause}
           onPointerLeave={resume}
           title="Klik untuk memutar sisi PC"
-          className="flex h-full min-h-0 max-h-full cursor-pointer items-center justify-center lg:max-w-[42vw]"
+          className="flex h-full min-h-0 max-h-full cursor-pointer items-center justify-center lg:max-w-[48vw]"
         >
           <HeroScene
             isExploded
@@ -71,7 +71,7 @@ export function HeroSection() {
             angle={angle}
             isRotating={isRotating}
             viewBox={EXPLODED_VIEWBOX}
-            className="h-full max-h-full w-auto max-w-[88vw] lg:max-w-[42vw]"
+            className="h-full max-h-full w-auto max-w-[92vw] lg:max-w-[48vw]"
           />
         </div>
 
