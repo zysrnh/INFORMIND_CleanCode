@@ -169,19 +169,31 @@ export const LANDING_FAQS: readonly FaqItem[] = [
     id: 'faq-guest',
     question: 'Apakah EduRig bisa dicoba tanpa membuat akun?',
     answer:
-      'Bisa. Pengunjung tamu dapat mengeksplorasi pratinjau slot komponen 2.5D dan panduan glosarium langsung di Beranda. Untuk menyimpan rakitan dan mengerjakan misi tercatat, silakan masuk melalui halaman login.',
+      'Bisa. Pengunjung tamu dapat mengeksplorasi pratinjau PC 2.5D dan panduan komponen langsung di Beranda dan Eksplorasi. Untuk menyimpan rakitan dan mengerjakan misi belajar, masuk melalui halaman login.',
   },
   {
     id: 'faq-spec',
     question: 'Apakah butuh laptop spesifikasi tinggi untuk menjalankan 2.5D?',
     answer:
-      'Tidak. EduRig merender visual isometrik 2.5D menggunakan SVG interaktif yang ringan sehingga berjalan lancar di browser laptop standar maupun ponsel.',
+      'Tidak. EduRig merender visual isometrik 2.5D menggunakan Layered Interactive SVG yang ringan sehingga berjalan lancar di browser laptop standar maupun ponsel tanpa GPU 3D berat.',
   },
   {
     id: 'faq-check',
     question: 'Apa saja yang diperiksa oleh sistem validasi EduRig?',
     answer:
-      'Engine EduRig memeriksa kecocokan soket CPU dan motherboard, kesesuaian tipe RAM DDR4/DDR5, kelengkapan kabel daya utama, serta batas aman total konsumsi daya (TDP) terhadap PSU.',
+      'Engine EduRig memeriksa kecocokan soket CPU dan motherboard (AM4/AM5/LGA1700), tipe RAM (DDR4/DDR5), kelengkapan kabel daya utama, serta total TDP terhadap kapasitas watt PSU.',
+  },
+  {
+    id: 'faq-post',
+    question: 'Kenapa simulasi POST bisa gagal atau menampilkan error?',
+    answer:
+      'Uji POST akan gagal jika komponen inti belum terpasang, soket CPU/RAM tidak cocok, kabel daya ATX/EPS/PCIe belum tersambung, atau kapasitas PSU lebih kecil dari total TDP rakitan.',
+  },
+  {
+    id: 'faq-controls',
+    question: 'Bagaimana cara mengontrol tampilan 2.5D di Eksplorasi?',
+    answer:
+      'Seret kanvas untuk memutar PC 360°, gunakan roda mouse untuk zoom, dan tekan tombol Explode untuk melihat posisi serta fungsi tiap komponen secara terpisah.',
   },
 ];
 
