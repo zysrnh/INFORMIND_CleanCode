@@ -44,7 +44,7 @@ export function HeroSection() {
       <HeroBackdrop />
 
       {/* Visual (EDU | PC | RIG) */}
-      <div className="relative z-10 flex min-h-0 flex-col items-center justify-center gap-3 px-4 py-1 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-6 lg:px-5 lg:py-2">
+      <div className="relative z-10 flex min-h-0 flex-col items-center justify-center gap-3 px-4 py-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-6 lg:px-8 lg:py-2">
         <h1 className="sr-only">EduRig</h1>
 
         <motion.span
@@ -52,8 +52,8 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { x: 24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={titleTransition}
-          style={{ fontSize: 'clamp(80px, 12.5vw, 215px)' }}
-          className="leading-none font-bold tracking-[-0.06em] text-text uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-end lg:text-right"
+          style={{ fontSize: 'clamp(72px, 10.2vw, 180px)' }}
+          className="leading-none font-bold tracking-[-0.06em] text-text uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-center lg:text-center"
         >
           EDU
         </motion.span>
@@ -63,7 +63,7 @@ export function HeroSection() {
           onPointerEnter={pause}
           onPointerLeave={resume}
           title="Klik untuk memutar sisi PC"
-          className="flex h-full min-h-0 max-h-full cursor-pointer items-center justify-center lg:max-w-[48vw]"
+          className="flex h-full min-h-0 max-h-full cursor-pointer items-center justify-center lg:max-w-[46vw]"
         >
           <HeroScene
             isExploded
@@ -71,7 +71,7 @@ export function HeroSection() {
             angle={angle}
             isRotating={isRotating}
             viewBox={EXPLODED_VIEWBOX}
-            className="h-full max-h-full w-auto max-w-[92vw] lg:max-w-[48vw]"
+            className="h-full max-h-full w-auto max-w-[92vw] lg:max-w-[46vw]"
           />
         </div>
 
@@ -80,8 +80,8 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { x: -24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={titleTransition}
-          style={{ fontSize: 'clamp(80px, 12.5vw, 215px)' }}
-          className="leading-none font-bold tracking-[-0.06em] text-text-secondary uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-start lg:text-left"
+          style={{ fontSize: 'clamp(72px, 10.2vw, 180px)' }}
+          className="leading-none font-bold tracking-[-0.06em] text-text-secondary uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-center lg:text-center"
         >
           RIG
         </motion.span>
