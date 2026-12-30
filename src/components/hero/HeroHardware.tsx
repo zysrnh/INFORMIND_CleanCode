@@ -183,6 +183,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
   const { closed, installed, connected, power } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
   const isClosing = Boolean(props.isClosing);
+  const isClosed = closed && !isExploded;
   const rear = (
     <CaseWall key="rear" facing={-frontX} isExploded={isExploded}>
       <ExplodedPart
@@ -228,8 +229,8 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
       data-entered={props.skipExplodeEntrance ? 'true' : undefined}
       data-closing={isClosing ? 'true' : undefined}
     >
-      {closed ? (
-        <CaseModel hideLowerWall={isExploded && !isClosing} fadeInLowerWall={isClosing} />
+      {isClosed ? (
+        <CaseModel fadeInLowerWall={isClosing} />
       ) : (
         <CasePanel
           isRotating={props.isRotating}
@@ -245,7 +246,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
       {frontX >= 0 ? front : rear}
       {!isExploded && <CableSlots {...props} />}
       <DropTarget />
-      {closed && (
+      {isClosed && (
         <CasePanel isRotating={props.isRotating} isExploded={isExploded} isClosing={isClosing} />
       )}
     </g>

@@ -42,16 +42,62 @@ function renderSection({ id, onNavigate }: RenderSectionParams): ReactNode {
   }
 }
 
+function ExplodeToggleButton({ active, onToggle }: { active: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onToggle}
+      className={
+        'nb-focus inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md border-2 border-border px-3 text-xs font-bold shadow-[var(--shadow-sm)] transition-colors duration-200 lg:min-h-10 lg:px-4 lg:text-sm ' +
+        (active ? 'bg-accent text-on-accent' : 'bg-surface text-text hover:bg-surface-alt')
+      }
+    >
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+        <path d="m2 12 10 5 10-5" />
+        <path d="m2 17 10 5 10-5" />
+      </svg>
+      {active ? 'Rakit' : 'Explode'}
+    </button>
+  );
+}
+
 export function LandingDeck() {
-  const { slide, activeId, isDesktop, handleNavigate } = useDeckNavigation();
+  const { slide, activeId, isDesktop, handleNavigate: rawNavigate } = useDeckNavigation();
   const stageHostRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const [stagePhase, setStagePhase] = useState<HeroStagePhase>('beranda');
+  const [isExploreExploded, setIsExploreExploded] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const handleNavigate = (next: SectionId): void => {
+    if (next !== 'alur') setIsExploreExploded(false);
+    rawNavigate(next);
+  };
 
   const isHero = activeId === 'beranda';
   const isAlur = activeId === 'alur';
+  const exploreExploded = isAlur && isExploreExploded;
+  const exploreToggle = isAlur ? (
+    <ExplodeToggleButton
+      active={exploreExploded}
+      onToggle={() => {
+        setIsExploreExploded((prev) => !prev);
+      }}
+    />
+  ) : undefined;
   const isHeroOrAlur = isHero || isAlur;
   const isFromOrToHero = isHero || slide.previousId === 'beranda';
   const isHeroWorkflowTransition =
@@ -110,7 +156,11 @@ export function LandingDeck() {
                         (showWorkflowNavbar ? 'pointer-events-auto' : 'pointer-events-none')
                       }
                     >
-                      <Navbar activeId={activeId} onNavigate={handleNavigate} />
+                      <Navbar
+                        activeId={activeId}
+                        onNavigate={handleNavigate}
+                        rightAction={exploreToggle}
+                      />
                     </motion.div>
 
                     <main ref={mainRef} className="relative flex-1 overflow-hidden">
@@ -175,6 +225,7 @@ export function LandingDeck() {
                     <DesktopHeroWorkflowStage
                       key="shared-desktop-rig-stage"
                       mode={isAlur ? 'alur' : 'beranda'}
+                      isExploreExploded={exploreExploded}
                       stageHostRef={stageHostRef}
                       heroSlotRef={heroSlotRef}
                       mainRef={mainRef}
@@ -221,14 +272,22 @@ export function LandingDeck() {
                     className="absolute inset-0 flex h-full min-h-0 w-full flex-col bg-surface"
                   >
                     <div className="shrink-0 pt-4">
-                      <Navbar activeId={activeId} onNavigate={handleNavigate} />
+                      <Navbar
+                        activeId={activeId}
+                        onNavigate={handleNavigate}
+                        rightAction={exploreToggle}
+                      />
                     </div>
                     <main
                       className="mobile-deck relative min-h-0 flex-1 overflow-hidden"
                       data-lenis-prevent=""
                     >
                       {isAlur ? (
-                        <MobileHeroWorkflowStage mode="alur" onNavigate={handleNavigate} />
+                        <MobileHeroWorkflowStage
+                          mode="alur"
+                          isExploreExploded={exploreExploded}
+                          onNavigate={handleNavigate}
+                        />
                       ) : (
                         <motion.div
                           key={activeId}

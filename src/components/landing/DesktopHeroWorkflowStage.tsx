@@ -45,11 +45,15 @@ interface StageGeometry {
   previewX: number;
   previewY: number;
   previewScale: number;
+  exploreExplodedX: number;
+  exploreExplodedY: number;
+  exploreExplodedScale: number;
   heightRatio: number;
 }
 
 interface DesktopHeroWorkflowStageProps {
   mode: 'beranda' | 'alur';
+  isExploreExploded?: boolean;
   stageHostRef: RefObject<HTMLDivElement | null>;
   heroSlotRef: RefObject<HTMLDivElement | null>;
   mainRef: RefObject<HTMLElement | null>;
@@ -99,6 +103,16 @@ function computeStageGeometry(
   const previewY = alurBaseY * previewScale + mainOffsetY;
   const heightRatio = Math.max(1, (previewScale * scale * ORBIT.fitHeight) / mainHeight);
 
+  // Fit the 4-level exploded view comfortably inside the exploration stage.
+  const exploreFitScale = Math.min(
+    (width - 64) / EXPLODED_BOUNDS.width,
+    (mainHeight - 40) / EXPLODED_BOUNDS.height,
+  );
+  const exploreExplodedScale = exploreFitScale / scale;
+  const exploreExplodedX = (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * exploreFitScale;
+  const exploreExplodedY =
+    (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * exploreFitScale + mainOffsetY;
+
   return {
     baseSvgW,
     baseSvgH,
@@ -110,12 +124,16 @@ function computeStageGeometry(
     previewX,
     previewY,
     previewScale,
+    exploreExplodedX,
+    exploreExplodedY,
+    exploreExplodedScale,
     heightRatio,
   };
 }
 
 export function DesktopHeroWorkflowStage({
   mode,
+  isExploreExploded = false,
   stageHostRef,
   heroSlotRef,
   mainRef,
@@ -193,13 +211,29 @@ export function DesktopHeroWorkflowStage({
     () => ({ x: geo.berandaX, y: geo.berandaY, scale: geo.berandaScale }),
     [geo.berandaScale, geo.berandaX, geo.berandaY],
   );
-  const alurPose = useMemo(
-    () =>
-      preview
-        ? { x: geo.previewX, y: geo.previewY, scale: geo.previewScale }
-        : { x: geo.alurX, y: geo.alurY, scale: 1 },
-    [geo.alurX, geo.alurY, geo.previewScale, geo.previewX, geo.previewY, preview],
-  );
+  const alurPose = useMemo(() => {
+    if (isExploreExploded) {
+      return {
+        x: geo.exploreExplodedX,
+        y: geo.exploreExplodedY,
+        scale: geo.exploreExplodedScale,
+      };
+    }
+    return preview
+      ? { x: geo.previewX, y: geo.previewY, scale: geo.previewScale }
+      : { x: geo.alurX, y: geo.alurY, scale: 1 };
+  }, [
+    geo.alurX,
+    geo.alurY,
+    geo.exploreExplodedScale,
+    geo.exploreExplodedX,
+    geo.exploreExplodedY,
+    geo.previewScale,
+    geo.previewX,
+    geo.previewY,
+    isExploreExploded,
+    preview,
+  ]);
 
   const targetHomeElev = preview ? ORBIT.previewElevation : ORBIT.elevation;
   const targetPreviewScale = preview ? geo.heightRatio : 1;
@@ -294,11 +328,15 @@ export function DesktopHeroWorkflowStage({
         >
           <motion.div className="h-full w-full" style={orbit.zoom.style}>
             <HeroScene
-              previewScale={transition.activePreviewScale}
+              previewScale={
+                transition.phase === 'alur' && isExploreExploded ? 1 : transition.activePreviewScale
+              }
               isOrbitView
-              isExploded={transition.isExploded}
+              isExploded={
+                transition.isExploded || (transition.phase === 'alur' && isExploreExploded)
+              }
               isClosing={transition.isClosing}
-              skipExplodeEntrance={hasEntered}
+              skipExplodeEntrance={transition.phase === 'alur' ? false : hasEntered}
               angle={transition.activeAngle}
               elevation={transition.activeElevation}
               isRotating={

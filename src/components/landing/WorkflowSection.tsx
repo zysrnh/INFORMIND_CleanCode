@@ -15,13 +15,20 @@ import { useOrbit } from '@/hooks/useOrbit';
 
 interface MobileStageProps {
   mode: 'beranda' | 'alur';
+  isExploreExploded?: boolean;
   onNavigate: (next: SectionId) => void;
   showCopy?: boolean;
 }
 
-export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: MobileStageProps) {
+export function MobileHeroWorkflowStage({
+  mode,
+  isExploreExploded = false,
+  onNavigate,
+  showCopy = false,
+}: MobileStageProps) {
   const { expanded } = usePreview();
   const isHero = mode === 'beranda';
+  const showExploded = isHero || isExploreExploded;
   const orbit = useOrbit(true, !isHero);
   const { attach } = orbit.zoom;
   const reduced = useReducedMotion();
@@ -64,8 +71,8 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
               elevation={orbit.elevation}
               isRotating={orbit.isRotating}
               isOrbitView={!isHero}
-              isExploded={isHero}
-              viewBox={isHero ? EXPLODED_VIEWBOX : ORBIT_VIEWBOX}
+              isExploded={showExploded}
+              viewBox={showExploded ? EXPLODED_VIEWBOX : ORBIT_VIEWBOX}
             />
           </motion.div>
         </motion.div>
