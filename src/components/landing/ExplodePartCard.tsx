@@ -6,11 +6,17 @@ import { HERO_MOTION } from '@/constants/theme';
 
 interface ExplodePartCardProps {
   partId: ExplodedPartId;
+  isPinned?: boolean;
   prefersReducedMotion: boolean;
   onClose: () => void;
 }
 
-export function ExplodePartCard({ partId, prefersReducedMotion, onClose }: ExplodePartCardProps) {
+export function ExplodePartCard({
+  partId,
+  isPinned = false,
+  prefersReducedMotion,
+  onClose,
+}: ExplodePartCardProps) {
   const step = getStep(partId);
 
   return (
@@ -18,60 +24,33 @@ export function ExplodePartCard({ partId, prefersReducedMotion, onClose }: Explo
       key={partId}
       role="region"
       aria-label={`Detail komponen ${step.label}`}
-      initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 16 }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: HERO_MOTION.smoothEase }}
-      className="pointer-events-auto absolute right-5 bottom-5 z-30 w-[min(90vw,330px)] rounded-lg border-2 border-border bg-surface p-4 text-left shadow-[var(--shadow-md)] lg:top-1/2 lg:right-8 lg:bottom-auto lg:w-[320px] lg:-translate-y-1/2 lg:p-5"
+      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: HERO_MOTION.smoothEase }}
+      className="pointer-events-none absolute right-5 bottom-5 left-5 z-30 max-w-[300px] text-left lg:top-1/2 lg:right-auto lg:bottom-auto lg:left-10 lg:w-[270px] lg:-translate-y-1/2"
     >
-      <div className="flex items-start justify-between gap-3">
-        <span className="font-mono text-[11px] font-bold tracking-wider text-accent uppercase">
-          {step.model}
-        </span>
+      <div className="font-mono text-[11px] font-bold tracking-wider text-accent uppercase">
+        {step.model}
+      </div>
+
+      <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-text lg:text-[26px] lg:leading-tight">
+        {step.label}
+      </h2>
+
+      <p className="mt-3 text-sm leading-relaxed text-text-secondary">{step.purpose}</p>
+
+      <p className="mt-2.5 text-xs leading-relaxed text-text-muted">{step.instruction}</p>
+
+      {isPinned && (
         <button
           type="button"
           onClick={onClose}
-          aria-label="Tutup detail komponen"
-          className="nb-focus -mt-1 -mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-alt text-text transition-colors hover:bg-accent hover:text-on-accent"
+          className="nb-focus pointer-events-auto mt-3 cursor-pointer text-xs font-bold text-text underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent"
         >
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          >
-            <path d="M5 5l10 10M15 5 5 15" />
-          </svg>
+          ← Kembali
         </button>
-      </div>
-
-      <h2 className="mt-1.5 text-xl font-bold tracking-tight text-text">{step.label}</h2>
-
-      <div className="mt-3 border-t border-border pt-3">
-        <div className="font-mono text-[11px] font-bold tracking-wider text-text-muted uppercase">
-          Fungsi & Kegunaan
-        </div>
-        <p className="mt-1 text-sm leading-relaxed text-text-secondary">{step.purpose}</p>
-      </div>
-
-      <div className="mt-3 border-t border-border pt-3">
-        <div className="font-mono text-[11px] font-bold tracking-wider text-text-muted uppercase">
-          Posisi Pemasangan
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-text-secondary">{step.instruction}</p>
-      </div>
-
-      <button
-        type="button"
-        onClick={onClose}
-        className="nb-focus mt-4 w-full cursor-pointer rounded-md border-2 border-border bg-surface-alt px-3 py-2 text-xs font-bold text-text transition-colors hover:bg-accent hover:text-on-accent"
-      >
-        Lihat semua komponen
-      </button>
+      )}
     </motion.aside>
   );
 }

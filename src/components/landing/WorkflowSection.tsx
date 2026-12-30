@@ -32,11 +32,7 @@ export function MobileHeroWorkflowStage({
   const isHero = mode === 'beranda';
   const showExploded = isHero || isExploreExploded;
   const focusedPart: ExplodedPartId | null =
-    !isHero &&
-    isExploreExploded &&
-    selection.pinned &&
-    selection.hovered &&
-    selection.hovered in EXPLODED_OFFSETS
+    !isHero && isExploreExploded && selection.hovered && selection.hovered in EXPLODED_OFFSETS
       ? (selection.hovered as ExplodedPartId)
       : null;
   const orbit = useOrbit(true, !isHero);
@@ -102,6 +98,7 @@ export function MobileHeroWorkflowStage({
         {focusedPart && (
           <ExplodePartCard
             partId={focusedPart}
+            isPinned={selection.pinned}
             prefersReducedMotion={Boolean(reduced)}
             onClose={() => {
               inspect(null);
