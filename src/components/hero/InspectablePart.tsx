@@ -9,9 +9,16 @@ interface InspectablePartProps extends Omit<ComponentProps<typeof PartButton>, '
   part: HeroPartId;
   cable?: CableId;
   isRotating: boolean;
+  isReadOnly?: boolean;
 }
 
-export function InspectablePart({ part, cable, isRotating, ...props }: InspectablePartProps) {
+export function InspectablePart({
+  part,
+  cable,
+  isRotating,
+  isReadOnly = false,
+  ...props
+}: InspectablePartProps) {
   const { act } = useWorkbench();
   const { preview, inspect, selection } = usePreview();
   const touch = useRef(false);
@@ -20,7 +27,7 @@ export function InspectablePart({ part, cable, isRotating, ...props }: Inspectab
   return (
     <PartButton
       {...props}
-      className={isRotating ? 'cursor-grabbing' : 'cursor-pointer'}
+      className={isRotating ? 'cursor-grabbing' : isReadOnly ? 'cursor-default' : 'cursor-pointer'}
       onPointerDown={(event) => {
         touch.current = event.pointerType === 'touch';
       }}
@@ -41,6 +48,10 @@ export function InspectablePart({ part, cable, isRotating, ...props }: Inspectab
         if (selected && !selection.pinned) inspect(null);
       }}
       onActivate={() => {
+        if (isReadOnly) {
+          inspect(part, cable, true);
+          return;
+        }
         if (preview && touch.current) {
           touch.current = false;
           inspect(part, cable, true);

@@ -38,11 +38,16 @@ function DropTarget() {
   );
 }
 
-function CasePanel({ isRotating }: Pick<HardwareInteraction, 'isRotating'>) {
+function CasePanel({
+  isRotating,
+  isReadOnly = false,
+}: Pick<HardwareInteraction, 'isRotating'> & { isReadOnly?: boolean }) {
   const { closed } = useWorkbench();
-  const label = (closed ? TEXT.open : TEXT.close) + ' ' + TEXT.panel;
+  const label = isReadOnly
+    ? getStep('case').label
+    : (closed ? TEXT.open : TEXT.close) + ' ' + TEXT.panel;
   return (
-    <InspectablePart label={label} part="case" isRotating={isRotating}>
+    <InspectablePart label={label} part="case" isRotating={isRotating} isReadOnly={isReadOnly}>
       {closed ? <CaseGlass /> : <CaseModel />}
     </InspectablePart>
   );
@@ -95,7 +100,7 @@ function InternalHardware(props: HeroHardwareProps) {
               slotCenter={getStep(id).slotCenter}
               enabled={isExploded && installed.includes(id)}
             >
-              <HardwareMount {...props} id={id} />
+              <HardwareMount {...props} id={id} isReadOnly={isExploded} />
               {id === 'motherboard' && installed.includes('motherboard') && (
                 <g data-install="motherboard">
                   <BoardHeatsinks foreground />
@@ -131,7 +136,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
         enabled={isExploded && installed.includes('rearfan')}
       >
         <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
-          <HardwareMount {...props} id="rearfan" />
+          <HardwareMount {...props} id="rearfan" isReadOnly={isExploded} />
         </RigPowerContext.Provider>
       </ExplodedPart>
     </CaseWall>
@@ -145,7 +150,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
         enabled={isExploded && installed.includes('fans')}
       >
         <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
-          <HardwareMount {...props} id="fans" />
+          <HardwareMount {...props} id="fans" isReadOnly={isExploded} />
         </RigPowerContext.Provider>
       </ExplodedPart>
     </CaseWall>
@@ -158,14 +163,14 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
         enabled={isExploded && installed.includes('topfans')}
       >
         <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
-          <HardwareMount {...props} id="topfans" />
+          <HardwareMount {...props} id="topfans" isReadOnly={isExploded} />
         </RigPowerContext.Provider>
       </ExplodedPart>
     </CaseWall>
   );
   return (
     <g className={isExploded ? 'exploded-rig' : undefined}>
-      {closed ? <CaseModel /> : <CasePanel isRotating={props.isRotating} />}
+      {closed ? <CaseModel /> : <CasePanel isRotating={props.isRotating} isReadOnly={isExploded} />}
       {frontX >= 0 ? rear : front}
       {frontY >= 0 && roof}
       <InternalHardware {...props} />

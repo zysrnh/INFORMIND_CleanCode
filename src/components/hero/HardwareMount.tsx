@@ -14,6 +14,7 @@ export interface HardwareInteraction {
 }
 interface HardwareMountProps extends HardwareInteraction {
   id: MountId;
+  isReadOnly?: boolean;
 }
 function Rack({ id }: { id: MountId }) {
   if (id === 'rearfan') return <RearWall fitted={false} />;
@@ -44,6 +45,7 @@ export const HardwareMount = memo(function HardwareMount({
   id,
   hovered,
   isRotating,
+  isReadOnly = false,
 }: HardwareMountProps) {
   const { installed, focus, closed, isAssembling, dragging } = useWorkbench();
   const isInstalled = installed.includes(id);
@@ -54,12 +56,13 @@ export const HardwareMount = memo(function HardwareMount({
     return <Rack id={id} />;
   return (
     <InspectablePart
-      label={getMountLabel(isInstalled, getStep(id).label)}
-      aria-pressed={isInstalled}
+      label={isReadOnly ? getStep(id).label : getMountLabel(isInstalled, getStep(id).label)}
+      aria-pressed={isReadOnly ? undefined : isInstalled}
       data-mount={isInstalled ? undefined : id}
       isDisabled={closed || isCovered}
       part={id}
       isRotating={isRotating}
+      isReadOnly={isReadOnly}
     >
       <MountContent id={id} isInstalled={isInstalled} isActive={isActive} />
     </InspectablePart>
