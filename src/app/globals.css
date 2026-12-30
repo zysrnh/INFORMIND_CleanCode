@@ -202,7 +202,7 @@ code,
     padding-inline: var(--gutter);
   }
   .deck-ornaments {
-    --rail: max(var(--gutter), (100vw - 1320px) / 2);
+    --rail: max(var(--gutter), (100vw - 1480px) / 2);
     --square: min(7rem, var(--rail) * 0.82);
     --stick: min(11.5rem, var(--rail) * 1.75);
   }
@@ -296,7 +296,7 @@ code,
 @media (width < 64rem) {
   .deck-shell {
     padding: max(1.35rem, env(safe-area-inset-top)) clamp(0.85rem, 4vw, 2.35rem)
-      max(2.35rem, env(safe-area-inset-bottom)) clamp(0.65rem, 3vw, 2rem);
+      max(1.5rem, env(safe-area-inset-bottom)) clamp(0.65rem, 3vw, 2rem);
   }
   .deck-ornaments [data-ornament='cpu'] {
     width: 3.5rem;
