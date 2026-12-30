@@ -63,7 +63,8 @@ function computeStageGeometry({ width, height }: StageSize): StageGeometry {
 
   const explodedFit = computeExplodedFit(width, height);
   const berandaScale = explodedFit.scale / scale;
-  const berandaX = (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * explodedFit.scale;
+  const berandaX =
+    (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * explodedFit.scale + explodedFit.centerOffsetX;
   const berandaY =
     (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * explodedFit.scale + explodedFit.centerOffsetY;
 

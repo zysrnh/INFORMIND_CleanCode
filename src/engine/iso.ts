@@ -28,14 +28,16 @@ export interface ExplodedFit {
   pcHeight: number;
   centerColWidth: number;
   fontSizePx: number;
+  centerOffsetX: number;
   centerOffsetY: number;
 }
 
 export const HERO_TOP_PAD = 24;
 export const HERO_BOTTOM_SAFE = 48;
 const HERO_PAD_X = 16;
-const HERO_PC_MAX_WIDTH_RATIO = 0.6;
-const HERO_OVERLAP_RATIO = 0.78;
+const HERO_PC_MAX_WIDTH_RATIO = 0.56;
+const HERO_OVERLAP_RATIO = 0.9;
+const HERO_OPTICAL_OFFSET_X = 12;
 const WORDMARK_CHAR_RATIO = 1.54;
 
 export function computeExplodedFit(width: number, height: number): ExplodedFit {
@@ -49,8 +51,9 @@ export function computeExplodedFit(width: number, height: number): ExplodedFit {
   const sideColWidth = Math.max(80, (availW - centerColWidth) / 2);
   const fittedFont = Math.floor((sideColWidth - 6) / WORDMARK_CHAR_RATIO);
   const fontSizePx = Math.max(80, Math.min(280, fittedFont));
+  const centerOffsetX = HERO_OPTICAL_OFFSET_X * scale;
   const centerOffsetY = (HERO_TOP_PAD - HERO_BOTTOM_SAFE) / 2;
-  return { scale, pcWidth, pcHeight, centerColWidth, fontSizePx, centerOffsetY };
+  return { scale, pcWidth, pcHeight, centerColWidth, fontSizePx, centerOffsetX, centerOffsetY };
 }
 export function clampElevation(degrees: number) {
   return Math.min(ORBIT.maxElevation, Math.max(ORBIT.minElevation, degrees));
