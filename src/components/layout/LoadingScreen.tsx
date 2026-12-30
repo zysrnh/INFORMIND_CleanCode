@@ -44,7 +44,7 @@ export function LoadingScreen() {
         viewBox="-18 -18 156 156"
         shapeRendering="geometricPrecision"
         aria-hidden="true"
-        className="size-24 sm:size-28"
+        className="size-44 sm:size-52"
       >
         <BrandCubePaths animated />
       </svg>
