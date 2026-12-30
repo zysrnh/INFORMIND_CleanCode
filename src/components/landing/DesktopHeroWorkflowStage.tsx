@@ -278,7 +278,7 @@ export function DesktopHeroWorkflowStage({
 
   const transition = useHeroWorkflowTransition({
     mode,
-    isExploreExploded: explore.isExploded,
+    isExploreExploded: explore.phase === 'exploded',
     berandaPose,
     alurPose,
     targetHomeElev,

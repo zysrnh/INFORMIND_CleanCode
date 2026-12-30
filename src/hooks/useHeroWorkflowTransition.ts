@@ -29,7 +29,8 @@ const ACCESSORY_FADE_DELAY_MS = 320;
 const ACCESSORY_FADE_DURATION_MS = 300;
 const ZOOM_OVERLAP_DELAY_SEC = 0.29;
 const ZOOM_GLIDE_DURATION_SEC = 0.56;
-const RETURN_GLIDE_DURATION_SEC = 0.38;
+const RETURN_PROJ_DURATION_SEC = 0.24;
+const RETURN_GLIDE_DURATION_SEC = 0.42;
 const PART_CLOSE_EASE = 'cubic-bezier(0.32, 0, 0.2, 1)';
 
 interface TransitionConfig {
@@ -104,6 +105,7 @@ export function useHeroWorkflowTransition({
 
   const tokenRef = useRef(0);
   const prevModeRef = useRef(mode);
+  const isReturnGlidingRef = useRef(false);
   const waapiRef = useRef<Animation[]>([]);
   const latestRef = useRef({
     berandaPose,
@@ -141,6 +143,7 @@ export function useHeroWorkflowTransition({
   // Keep idle pose synchronized when container resizes or preview panel toggles.
   useLayoutEffect(() => {
     if (phase === 'beranda' || phase === 'rotating') {
+      if (isReturnGlidingRef.current) return;
       rigX.set(berandaPose.x);
       rigY.set(berandaPose.y);
       rigScale.set(berandaPose.scale);
@@ -285,6 +288,7 @@ export function useHeroWorkflowTransition({
     if (prevMode === mode) return undefined;
 
     const token = ++tokenRef.current;
+    isReturnGlidingRef.current = false;
     cancelWaapi();
     heroRotate.cancel();
     stopMotionGroup([rigX, rigY, rigScale, elevMv, previewScaleMv, returnAngleMv]);
@@ -400,20 +404,33 @@ export function useHeroWorkflowTransition({
         }
       }
 
-      const returnTransition = {
+      const projTransition = {
+        duration: RETURN_PROJ_DURATION_SEC,
+        ease: HERO_MOTION.smoothEase,
+      };
+      const glideTransition = {
         duration: RETURN_GLIDE_DURATION_SEC,
         ease: HERO_MOTION.smoothEase,
       };
-      const controls = [
-        animate(returnAngleMv, currentAngle + delta, returnTransition),
-        animate(elevMv, ORBIT.elevation, returnTransition),
-        animate(previewScaleMv, 1, returnTransition),
-        animate(rigX, heroPose.x, returnTransition),
-        animate(rigY, heroPose.y, returnTransition),
-        animate(rigScale, heroPose.scale, returnTransition),
+
+      const projControls = [
+        animate(elevMv, ORBIT.elevation, projTransition),
+        animate(previewScaleMv, 1, projTransition),
+      ];
+      if (Math.abs(delta) > 0.5) {
+        projControls.push(animate(returnAngleMv, currentAngle + delta, projTransition));
+      } else {
+        returnAngleMv.set(0);
+      }
+
+      isReturnGlidingRef.current = true;
+      const glideControls = [
+        animate(rigX, heroPose.x, glideTransition),
+        animate(rigY, heroPose.y, glideTransition),
+        animate(rigScale, heroPose.scale, glideTransition),
       ];
 
-      await Promise.all(controls.map((c) => c.finished));
+      await Promise.all(projControls.map((c) => c.finished));
       if (tokenRef.current !== token) return;
       heroRotate.snapToDefault();
       if (!wasExploded) {
@@ -421,6 +438,11 @@ export function useHeroWorkflowTransition({
       }
       setStayExplodedOnReturn(false);
       setPhase('beranda');
+
+      await Promise.all(glideControls.map((c) => c.finished));
+      if (tokenRef.current === token) {
+        isReturnGlidingRef.current = false;
+      }
     };
 
     void Promise.resolve().then(runToBeranda);
