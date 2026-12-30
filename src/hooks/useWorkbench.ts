@@ -8,9 +8,13 @@ import {
   useState,
   type Dispatch,
 } from 'react';
-import { AUTO_ASSEMBLE_INTERVAL_MS, PART_MOTION } from '@/constants/animation';
-import { MOUNT_ORDER } from '@/constants/assembly';
-import { EMPTY_BUILD, updateAssembly, type Assembly, type AssemblyAction } from '@/engine/assembly';
+import { PART_MOTION } from '@/constants/animation';
+import {
+  INITIAL_BUILD,
+  updateAssembly,
+  type Assembly,
+  type AssemblyAction,
+} from '@/engine/assembly';
 import { physicalParts, type PhysicalPart } from '@/engine/wiring';
 import type { MountId } from '@/types/iso';
 
@@ -41,11 +45,10 @@ export function useWorkbench() {
 
 export function useWorkbenchState(): Workbench {
   const prefersReducedMotion = useReducedMotion();
-  const [state, dispatch] = useReducer(updateAssembly, EMPTY_BUILD);
+  const [state, dispatch] = useReducer(updateAssembly, INITIAL_BUILD);
   const [pending, setPending] = useState<Removal | null>(null);
   const [isManual, setManual] = useState(false);
   const [dragging, setDragging] = useState<MountId | null>(null);
-  const nextPart = isManual ? undefined : MOUNT_ORDER[state.installed.length];
 
   const act: Dispatch<AssemblyAction> = useCallback(
     (action) => {
@@ -76,27 +79,13 @@ export function useWorkbenchState(): Workbench {
     };
   }, [pending]);
 
-  useEffect(() => {
-    if (!nextPart) return;
-    if (prefersReducedMotion) {
-      dispatch('fill');
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      dispatch(nextPart === 'cables' ? 'fill' : nextPart);
-    }, AUTO_ASSEMBLE_INTERVAL_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [nextPart, prefersReducedMotion]);
-
   return {
     ...state,
     focus: pending?.focus ?? state.focus,
     isManual,
     leaving: pending?.parts ?? NO_PARTS,
     act,
-    isAssembling: !!nextPart && !prefersReducedMotion,
+    isAssembling: false,
     dragging,
     setDragging,
   };
