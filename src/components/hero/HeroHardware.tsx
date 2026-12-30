@@ -87,6 +87,7 @@ function CasePanel({
 interface HeroHardwareProps extends HardwareInteraction {
   activeCable?: CableId;
   isExploded?: boolean;
+  skipExplodeEntrance?: boolean;
 }
 interface CaseWallProps {
   facing: number;
@@ -187,7 +188,10 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
     </CaseWall>
   );
   return (
-    <g className={isExploded ? 'exploded-rig' : undefined}>
+    <g
+      className={isExploded ? 'exploded-rig' : undefined}
+      data-entered={props.skipExplodeEntrance ? 'true' : undefined}
+    >
       {closed ? (
         <CaseModel hideLowerWall={isExploded} />
       ) : (

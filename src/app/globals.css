@@ -1195,6 +1195,20 @@ code,
   transition: opacity 160ms ease;
 }
 
+.exploded-rig[data-entered='true'] .exploded-enter {
+  animation: none;
+  transform: translate3d(var(--exp-tx, 0px), var(--exp-ty, 0px), 0);
+}
+
+.exploded-rig[data-entered='true'] .exploded-line {
+  animation: none;
+  opacity: 0.78;
+}
+
+.exploded-rig[data-entered='true'] .exploded-float {
+  animation-delay: 0s;
+}
+
 .exploded-rig:has(.exploded-part:hover) .exploded-part:not(:hover) {
   opacity: 0.34;
 }

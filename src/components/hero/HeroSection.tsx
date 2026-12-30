@@ -1,6 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { HERO_COPY } from '@/constants/landing';
 import { EXPLODED_VIEWBOX } from '@/engine/iso';
 import { useHeroAutoRotate } from '@/hooks/useHeroAutoRotate';
@@ -9,10 +10,27 @@ import { HeroScene } from './HeroScene';
 
 const SPLIT_SPRING = { type: 'spring' as const, stiffness: 120, damping: 19, mass: 0.95 };
 const SPLIT_DELAY_SEC = 0.32;
+const ENTRANCE_SETTLE_MS = 1150;
 
 export function HeroSection() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const { angle, isRotating, rotateNext, pause, resume } = useHeroAutoRotate();
+  const [hasEntered, setHasEntered] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setHasEntered(true);
+    }, ENTRANCE_SETTLE_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const handleRotateClick = (): void => {
+    setHasEntered(true);
+    rotateNext();
+  };
+
   const titleTransition = prefersReducedMotion
     ? { duration: 0 }
     : { ...SPLIT_SPRING, delay: SPLIT_DELAY_SEC };
@@ -41,7 +59,7 @@ export function HeroSection() {
         </motion.span>
 
         <div
-          onClick={rotateNext}
+          onClick={handleRotateClick}
           onPointerEnter={pause}
           onPointerLeave={resume}
           title="Klik untuk memutar sisi PC"
@@ -49,6 +67,7 @@ export function HeroSection() {
         >
           <HeroScene
             isExploded
+            skipExplodeEntrance={hasEntered}
             angle={angle}
             isRotating={isRotating}
             viewBox={EXPLODED_VIEWBOX}
