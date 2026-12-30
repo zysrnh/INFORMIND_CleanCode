@@ -5,12 +5,12 @@ export const DIORAMA_VIEWBOX = '105 55 885 495';
 
 // Full symmetric projected bounding box of the 4-level exploded PC across all 4 angles.
 export const EXPLODED_BOUNDS = {
-  minX: 190,
-  maxX: 970,
-  minY: -36,
-  maxY: 604,
-  width: 780,
-  height: 640,
+  minX: 185,
+  maxX: 975,
+  minY: -54,
+  maxY: 622,
+  width: 790,
+  height: 676,
   centerX: 580,
   centerY: 284,
 } as const;

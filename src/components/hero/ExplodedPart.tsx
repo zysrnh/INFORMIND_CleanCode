@@ -7,6 +7,7 @@ import type { ExplodedConfig } from '@/constants/assembly';
 interface ExplodedPartProps {
   config: ExplodedConfig;
   slotCenter: { x: number; y: number; z: number };
+  anchorOffsetZ?: number;
   enabled: boolean;
   children: ReactNode;
 }
@@ -22,6 +23,7 @@ interface ExplodedCssVars extends CSSProperties {
 export const ExplodedPart = memo(function ExplodedPart({
   config,
   slotCenter,
+  anchorOffsetZ = 0,
   enabled,
   children,
 }: ExplodedPartProps) {
@@ -33,9 +35,11 @@ export const ExplodedPart = memo(function ExplodedPart({
   const tx = shifted.x - origin.x;
   const ty = shifted.y - origin.y;
   const start = project(slotCenter.x, slotCenter.y, slotCenter.z);
+  const anchor =
+    anchorOffsetZ !== 0 ? project(slotCenter.x, slotCenter.y, slotCenter.z + anchorOffsetZ) : start;
   const endX = start.x + tx;
   const endY = start.y + ty;
-  const shadowOpacity = Math.max(0.06, 0.22 - (config.level - 1) * 0.05);
+  const shadowOpacity = Math.max(0.06, 0.2 - (config.level - 1) * 0.045);
 
   const vars: ExplodedCssVars = {
     '--exp-tx': `${tx.toFixed(1)}px`,
@@ -49,8 +53,8 @@ export const ExplodedPart = memo(function ExplodedPart({
     <g className="exploded-part" style={vars}>
       <g pointerEvents="none">
         <ellipse
-          cx={start.x}
-          cy={start.y}
+          cx={anchor.x}
+          cy={anchor.y}
           rx={config.shadowRx}
           ry={config.shadowRy}
           fill="var(--text)"
@@ -58,8 +62,8 @@ export const ExplodedPart = memo(function ExplodedPart({
         />
         <line
           className="exploded-line"
-          x1={start.x}
-          y1={start.y}
+          x1={anchor.x}
+          y1={anchor.y}
           x2={endX}
           y2={endY - 4}
           stroke="var(--accent)"
@@ -68,8 +72,8 @@ export const ExplodedPart = memo(function ExplodedPart({
         />
         <circle
           className="exploded-dot"
-          cx={start.x}
-          cy={start.y}
+          cx={anchor.x}
+          cy={anchor.y}
           r={2.6}
           fill="var(--accent)"
           stroke="var(--text)"

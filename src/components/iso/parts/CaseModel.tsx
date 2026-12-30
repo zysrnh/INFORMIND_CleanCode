@@ -184,7 +184,11 @@ function LowerWall() {
   );
 }
 
-export const CaseModel = memo(function CaseModel() {
+export const CaseModel = memo(function CaseModel({
+  hideLowerWall = false,
+}: {
+  hideLowerWall?: boolean;
+}) {
   return (
     <>
       <IsoPart
@@ -209,7 +213,7 @@ export const CaseModel = memo(function CaseModel() {
         strokeWidth={1.1}
         tone="graphite"
       />
-      <LowerWall />
+      {!hideLowerWall && <LowerWall />}
     </>
   );
 });

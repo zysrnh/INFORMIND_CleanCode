@@ -4,9 +4,14 @@ import { ORBIT } from '@/constants/orbit';
 import { CableSlots, Wiring } from './Wiring';
 import { InspectablePart } from './InspectablePart';
 import { useProjection } from '@/components/iso/ProjectionContext';
-import { CaseModel, CaseGlass, EmptyRack } from '@/components/iso/parts/CaseModel';
+import { CaseModel, CaseGlass } from '@/components/iso/parts/CaseModel';
 import { BoardHeatsinks } from '@/components/iso/parts/MotherboardModel';
-import { WORKBENCH_TEXT as TEXT, EXPLODED_OFFSETS, getStep } from '@/constants/assembly';
+import {
+  WORKBENCH_TEXT as TEXT,
+  EXPLODED_OFFSETS,
+  getStep,
+  type ExplodedPartId,
+} from '@/constants/assembly';
 import { missingParent } from '@/engine/assembly';
 import { RigPowerContext } from '@/hooks/useRigPower';
 import { useWorkbench } from '@/hooks/useWorkbench';
@@ -14,6 +19,19 @@ import type { MountId } from '@/types/iso';
 import { ExplodedPart } from './ExplodedPart';
 import { HardwareMount, type HardwareInteraction } from './HardwareMount';
 import { MountSlot } from './MountSlot';
+
+const EXPLODED_INTERNAL_IDS: readonly ExplodedPartId[] = [
+  'motherboard',
+  'psu',
+  'hdd',
+  'ssd',
+  'cpu',
+  'ram',
+  'gpu',
+  'cooler',
+];
+
+const BOARD_MOUNTED_IDS = new Set<MountId>(['cpu', 'ssd', 'ram', 'gpu', 'cooler']);
 
 function orderParts(frontX: number, frontY: number): MountId[] {
   const parts: MountId[] = ['cpu', 'paste', 'cooler'];
@@ -26,6 +44,18 @@ function orderParts(frontX: number, frontY: number): MountId[] {
   if (frontY >= 0) return ['motherboard', ...parts, 'psu', 'hdd', 'cables'];
   if (frontX < frontY) return ['hdd', 'motherboard', ...parts, 'cables', 'psu'];
   return ['psu', 'hdd', 'motherboard', ...parts, 'cables'];
+}
+
+function orderExplodedParts(frontX: number, frontY: number): ExplodedPartId[] {
+  return [...EXPLODED_INTERNAL_IDS].sort((a, b) => {
+    const levelDiff = EXPLODED_OFFSETS[a].level - EXPLODED_OFFSETS[b].level;
+    if (levelDiff !== 0) return levelDiff;
+    const posA = getStep(a).slotCenter;
+    const posB = getStep(b).slotCenter;
+    const depthA = posA.x * frontX + posA.y * frontY;
+    const depthB = posB.x * frontX + posB.y * frontY;
+    return depthA - depthB;
+  });
 }
 
 function DropTarget() {
@@ -41,14 +71,15 @@ function DropTarget() {
 function CasePanel({
   isRotating,
   isReadOnly = false,
-}: Pick<HardwareInteraction, 'isRotating'> & { isReadOnly?: boolean }) {
+  isExploded = false,
+}: Pick<HardwareInteraction, 'isRotating'> & { isReadOnly?: boolean; isExploded?: boolean }) {
   const { closed } = useWorkbench();
   const label = isReadOnly
     ? getStep('case').label
     : (closed ? TEXT.open : TEXT.close) + ' ' + TEXT.panel;
   return (
     <InspectablePart label={label} part="case" isRotating={isRotating} isReadOnly={isReadOnly}>
-      {closed ? <CaseGlass /> : <CaseModel />}
+      {closed ? <CaseGlass /> : <CaseModel hideLowerWall={isExploded} />}
     </InspectablePart>
   );
 }
@@ -59,11 +90,12 @@ interface HeroHardwareProps extends HardwareInteraction {
 }
 interface CaseWallProps {
   facing: number;
+  isExploded?: boolean;
   children: ReactNode;
 }
-function CaseWall({ facing, children }: CaseWallProps) {
+function CaseWall({ facing, isExploded = false, children }: CaseWallProps) {
   const { closed } = useWorkbench();
-  if (closed || facing <= ORBIT.cutawayStart) return <g>{children}</g>;
+  if (closed || isExploded || facing <= ORBIT.cutawayStart) return <g>{children}</g>;
   const amount = Math.min(1, (facing - ORBIT.cutawayStart) / (Math.SQRT2 - ORBIT.cutawayStart));
   return (
     <g
@@ -79,16 +111,20 @@ function InternalHardware(props: HeroHardwareProps) {
   const { frontX, frontY } = useProjection();
   const { installed } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
+  const ordered = isExploded ? orderExplodedParts(frontX, frontY) : orderParts(frontX, frontY);
+  const boardDz = EXPLODED_OFFSETS.motherboard.dz;
+
   return (
     <>
       {!isExploded && <Wiring layer="floor" {...props} />}
-      {orderParts(frontX, frontY).map((id) => {
+      {ordered.map((id) => {
         if (id === 'cables') return null;
         return (
           <Fragment key={id}>
             <ExplodedPart
               config={EXPLODED_OFFSETS[id]}
               slotCenter={getStep(id).slotCenter}
+              anchorOffsetZ={isExploded && BOARD_MOUNTED_IDS.has(id) ? boardDz : 0}
               enabled={isExploded && installed.includes(id)}
             >
               <HardwareMount {...props} id={id} isReadOnly={isExploded} />
@@ -106,12 +142,13 @@ function InternalHardware(props: HeroHardwareProps) {
     </>
   );
 }
+
 export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps) {
   const { frontX, frontY } = useProjection();
   const { closed, installed, connected, power } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
   const rear = (
-    <CaseWall key="rear" facing={-frontX}>
+    <CaseWall key="rear" facing={-frontX} isExploded={isExploded}>
       <ExplodedPart
         config={EXPLODED_OFFSETS.rearfan}
         slotCenter={getStep('rearfan').slotCenter}
@@ -124,8 +161,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
     </CaseWall>
   );
   const front = (
-    <CaseWall key="front" facing={frontX}>
-      {isExploded && installed.includes('fans') && <EmptyRack front />}
+    <CaseWall key="front" facing={frontX} isExploded={isExploded}>
       <ExplodedPart
         config={EXPLODED_OFFSETS.fans}
         slotCenter={getStep('fans').slotCenter}
@@ -138,7 +174,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
     </CaseWall>
   );
   const roof = (
-    <CaseWall key="roof" facing={-frontY}>
+    <CaseWall key="roof" facing={-frontY} isExploded={isExploded}>
       <ExplodedPart
         config={EXPLODED_OFFSETS.topfans}
         slotCenter={getStep('topfans').slotCenter}
@@ -152,7 +188,11 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
   );
   return (
     <g className={isExploded ? 'exploded-rig' : undefined}>
-      {closed ? <CaseModel /> : <CasePanel isRotating={props.isRotating} isReadOnly={isExploded} />}
+      {closed ? (
+        <CaseModel hideLowerWall={isExploded} />
+      ) : (
+        <CasePanel isRotating={props.isRotating} isReadOnly={isExploded} isExploded={isExploded} />
+      )}
       {frontX >= 0 ? rear : front}
       {frontY >= 0 && roof}
       <InternalHardware {...props} />
@@ -160,7 +200,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
       {frontX >= 0 ? front : rear}
       {!isExploded && <CableSlots {...props} />}
       <DropTarget />
-      {closed && <CasePanel isRotating={props.isRotating} />}
+      {closed && <CasePanel isRotating={props.isRotating} isExploded={isExploded} />}
     </g>
   );
 });
