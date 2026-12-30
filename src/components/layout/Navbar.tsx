@@ -48,27 +48,37 @@ interface NavbarProps {
 }
 
 export function Navbar({ activeId, onNavigate, children }: NavbarProps) {
+  const isHero = activeId === 'beranda';
+
   return (
-    <header className="relative z-30 flex h-12 shrink-0 items-center justify-between px-3 sm:h-14 sm:px-6 lg:h-16 lg:px-8">
-      <button
-        type="button"
-        onClick={() => {
-          onNavigate('beranda');
-        }}
-        className="nb-focus flex min-h-11 cursor-pointer items-center gap-2 rounded-full py-1 lg:gap-2.5"
-      >
-        <span className="flex size-8 items-center justify-center rounded-xl border-2 border-ink bg-pop-lilac font-mono text-xs font-bold text-ink shadow-[2px_2px_0_var(--ink)] lg:size-9">
-          ER
-        </span>
-        <span className="text-lg font-bold tracking-tight text-ink lg:text-xl">
-          {NAVBAR_COPY.brand}
-        </span>
-      </button>
+    <header
+      className={
+        isHero
+          ? 'pointer-events-none absolute inset-x-0 top-0 z-30 flex h-12 items-center justify-end px-3 sm:h-14 sm:px-6 lg:hidden'
+          : 'relative z-30 flex h-12 shrink-0 items-center justify-between px-3 sm:h-14 sm:px-6 lg:h-16 lg:px-8'
+      }
+    >
+      {!isHero && (
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate('beranda');
+          }}
+          className="nb-focus flex min-h-11 cursor-pointer items-center gap-2 rounded-full py-1 lg:gap-2.5"
+        >
+          <span className="flex size-8 items-center justify-center rounded-xl border-2 border-ink bg-pop-lilac font-mono text-xs font-bold text-ink shadow-[2px_2px_0_var(--ink)] lg:size-9">
+            ER
+          </span>
+          <span className="text-lg font-bold tracking-tight text-ink lg:text-xl">
+            {NAVBAR_COPY.brand}
+          </span>
+        </button>
+      )}
       {children}
-      <div className={activeId === 'alur' ? '' : 'lg:hidden'}>
+      <div className={activeId === 'alur' ? '' : 'pointer-events-auto lg:hidden'}>
         {activeId === 'alur' ? (
           <ControlsToggle />
-        ) : activeId === 'beranda' ? (
+        ) : isHero ? (
           <button
             type="button"
             className="nb-focus min-h-11 cursor-pointer text-xs font-bold underline underline-offset-4"

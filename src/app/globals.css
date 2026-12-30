@@ -397,13 +397,13 @@ code,
   }
   .mobile-intro[data-exploded='true'] .mobile-rig-stage {
     height: 100%;
-    padding: 2rem 1rem;
+    padding: 2.75rem 1rem 4.75rem;
   }
   .mobile-intro[data-exploded='true'] .mobile-rig-stage::before {
     display: none;
   }
   .mobile-intro[data-exploded='true'] .mobile-rig-view {
-    width: min(92%, calc((100cqh - 14rem) * 1.23));
+    width: min(94%, calc((100cqh - 15.5rem) * 1.23));
     aspect-ratio: 756 / 614;
   }
   .mobile-assembly {

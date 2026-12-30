@@ -164,7 +164,11 @@ export function LandingDeck() {
                 />
               )}
 
-            <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} />
+            <DeckBottomRail
+              activeId={activeId}
+              onNavigate={handleNavigate}
+              floating={activeId === 'beranda'}
+            />
           </div>
         </div>
       </div>

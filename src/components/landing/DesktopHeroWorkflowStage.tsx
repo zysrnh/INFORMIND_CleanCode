@@ -64,7 +64,8 @@ function computeStageGeometry({ width, height }: StageSize): StageGeometry {
   const explodedFit = computeExplodedFit(width, height);
   const berandaScale = explodedFit.scale / scale;
   const berandaX = (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * explodedFit.scale;
-  const berandaY = (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * explodedFit.scale;
+  const berandaY =
+    (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * explodedFit.scale + explodedFit.centerOffsetY;
 
   // In preview, only the explanation on the left needs a gutter.
   const gutter = Math.min(248, width * 0.19) + 48;

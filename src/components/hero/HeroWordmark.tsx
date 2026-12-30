@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { computeExplodedFit } from '@/engine/iso';
+import { HERO_BOTTOM_SAFE, HERO_TOP_PAD, computeExplodedFit } from '@/engine/iso';
 
 const SPLIT_SPRING = { type: 'spring' as const, stiffness: 120, damping: 19, mass: 0.95 };
 const SPLIT_DELAY_SEC = 0.14;
@@ -43,8 +43,8 @@ export function HeroWordmark({ orientation }: HeroWordmarkProps) {
     return (
       <h1
         aria-label="EduRig"
-        style={{ fontSize: 'clamp(64px, 19vw, 108px)' }}
-        className="pointer-events-none absolute inset-0 z-[5] flex flex-col items-center justify-between py-8 leading-none font-bold tracking-[-0.06em] uppercase select-none"
+        style={{ fontSize: 'clamp(72px, 21vw, 118px)' }}
+        className="pointer-events-none absolute inset-0 z-[5] flex flex-col items-center justify-between pt-11 pb-20 leading-none font-bold tracking-[-0.06em] uppercase select-none"
       >
         <motion.span
           aria-hidden="true"
@@ -74,9 +74,11 @@ export function HeroWordmark({ orientation }: HeroWordmarkProps) {
       aria-label="EduRig"
       style={{
         gridTemplateColumns: `1fr ${String(Math.round(fit.centerColWidth))}px 1fr`,
-        fontSize: `clamp(80px, ${String(fit.fontSizePx)}px, 220px)`,
+        fontSize: `clamp(80px, ${String(fit.fontSizePx)}px, 280px)`,
+        paddingTop: HERO_TOP_PAD,
+        paddingBottom: HERO_BOTTOM_SAFE,
       }}
-      className="pointer-events-none absolute inset-0 z-[5] grid items-center px-6 py-8 leading-none font-bold tracking-[-0.06em] uppercase select-none"
+      className="pointer-events-none absolute inset-0 z-[5] grid items-center px-4 leading-none font-bold tracking-[-0.06em] uppercase select-none"
     >
       <motion.span
         aria-hidden="true"
