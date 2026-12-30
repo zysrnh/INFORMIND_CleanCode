@@ -13,7 +13,6 @@ import { EXPLODED_VIEWBOX, ORBIT_VIEWBOX } from '@/engine/iso';
 import { usePreview } from '@/hooks/usePreview';
 import { useOrbit } from '@/hooks/useOrbit';
 import { OrbitControls } from './OrbitControls';
-import { WorkflowPanels } from './WorkflowPanels';
 
 interface MobileStageProps {
   mode: 'beranda' | 'alur';
@@ -39,7 +38,7 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
       data-preview={!isHero && !expanded}
       data-exploded={isHero && !showCopy}
       id={mode}
-      aria-label={isHero ? 'Beranda' : 'Cara Kerja'}
+      aria-label={isHero ? 'Beranda' : 'Eksplorasi'}
       className={
         'landing-section mobile-stage relative ' +
         (isHero ? 'mobile-intro bg-surface' : 'mobile-assembly bg-soft-dots')
@@ -92,7 +91,6 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
           />
         )}
       </div>
-      {!isHero && <WorkflowPanels />}
     </motion.section>
   );
 }
@@ -101,7 +99,7 @@ export function WorkflowSection() {
   return (
     <section
       id="alur"
-      aria-label="Cara Kerja"
+      aria-label="Eksplorasi"
       className="landing-section bg-soft-dots relative overflow-hidden bg-surface"
     />
   );

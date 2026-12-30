@@ -280,7 +280,7 @@ export const PREVIEW_POST_STEPS = [
 export const PREVIEW_TEXT = {
   controls: 'Kontrol',
   hideControls: 'Tutup kontrol',
-  section: 'Cara kerja',
+  section: 'Eksplorasi',
   title: 'Kenali isi PC',
   mouseHint: 'Arahkan kursor ke komponen untuk melihat fungsinya.',
   touchHint: 'Ketuk komponen untuk melihat fungsinya.',

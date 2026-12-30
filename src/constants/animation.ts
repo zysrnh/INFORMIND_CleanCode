@@ -33,11 +33,12 @@ export const MS_PER_SECOND = 1000;
 export const HERO_COPY_TRANSITION_SEC = 0.42;
 
 export const PART_MOTION = {
-  enterMs: 330,
-  exitMs: 210,
-  staggerMs: 32,
-  enterEase: 'cubic-bezier(0.2, 0.75, 0.22, 1)',
-  exitEase: 'cubic-bezier(0.45, 0, 0.75, 0.3)',
-  lift: 50,
-  cableLift: 10,
+  enterMs: 360,
+  exitMs: 240,
+  staggerMs: 28,
+  enterEase: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  exitEase: 'cubic-bezier(0.4, 0, 0.2, 1)',
+  lift: 44,
+  cableLift: 12,
+  wallSlide: 34,
 };

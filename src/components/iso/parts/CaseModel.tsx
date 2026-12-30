@@ -228,18 +228,42 @@ export const CaseModel = memo(function CaseModel({
 });
 
 export function CaseGlass() {
-  const { boxFaces } = useProjection();
+  const { boxFaces, project } = useProjection();
   const pane = boxFaces({ x: -0.74, y: -0.74, z: 3.75 }, { w: 12.28, d: 12.28, h: 0.08 });
+  const a1 = project(1.2, 0.2, 3.84);
+  const a2 = project(4.8, 0.2, 3.84);
+  const a3 = project(1.4, 3.6, 3.84);
+  const a4 = project(0.2, 2.4, 3.84);
+  const b1 = project(6.6, 0.2, 3.84);
+  const b2 = project(8.1, 0.2, 3.84);
+  const b3 = project(0.2, 8.1, 3.84);
+  const b4 = project(0.2, 6.6, 3.84);
   return (
-    <g strokeLinejoin="round">
+    <g className="case-glass-in" strokeLinejoin="round">
       <polygon
         points={pane.top}
         fill="#749CDC"
-        fillOpacity=".25"
+        fillOpacity=".22"
         stroke="#131D2E"
-        strokeWidth={6}
+        strokeWidth={5}
       />
-      <polygon points={pane.top} fill="none" stroke="#B8E3FF" strokeWidth={2} />
+      <polygon
+        points={`${String(a1.x)},${String(a1.y)} ${String(a2.x)},${String(a2.y)} ${String(a3.x)},${String(a3.y)} ${String(a4.x)},${String(a4.y)}`}
+        fill="#E6F2FF"
+        fillOpacity=".16"
+      />
+      <polygon
+        points={`${String(b1.x)},${String(b1.y)} ${String(b2.x)},${String(b2.y)} ${String(b3.x)},${String(b3.y)} ${String(b4.x)},${String(b4.y)}`}
+        fill="#E6F2FF"
+        fillOpacity=".1"
+      />
+      <polygon
+        points={pane.top}
+        fill="none"
+        stroke="#B8E3FF"
+        strokeOpacity=".7"
+        strokeWidth={1.8}
+      />
       <polygon points={pane.left} fill="#455877" stroke="#1C263B" strokeWidth={2} />
       <polygon points={pane.right} fill="#253348" stroke="#1C263B" strokeWidth={2} />
     </g>
@@ -282,9 +306,7 @@ export const RearWall = memo(function RearWall({
       end={
         <g transform={!reverseX ? 'translate(1220 0) scale(-1 1)' : undefined}>
           {fitted ? (
-            <g data-install="fans">
-              <Fan x={185} y={185} radius={151} rgb spinning />
-            </g>
+            <Fan x={185} y={185} radius={151} rgb spinning />
           ) : (
             <circle cx={185} cy={185} r="145" fill="#181F30" />
           )}

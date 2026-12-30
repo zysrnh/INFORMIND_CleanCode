@@ -1,14 +1,50 @@
 import { useReducedMotion } from 'framer-motion';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { PART_MOTION as MOTION } from '@/constants/animation';
-import { physicalParts, type PhysicalPart } from '@/engine/wiring';
+import { EXPLODED_OFFSETS } from '@/constants/assembly';
 import { CABLE_ROUTES } from '@/constants/cabling';
+import { physicalParts, type PhysicalPart } from '@/engine/wiring';
+import type { Point2D } from '@/types/iso';
 import { useWorkbench } from './useWorkbench';
 
-function animatePart(element: Element, id: PhysicalPart, index: number, leaving: boolean) {
-  const lift = id in CABLE_ROUTES ? MOTION.cableLift : MOTION.lift;
-  const raised = { opacity: 0, transform: 'translateY(-' + String(lift) + 'px)' };
-  const seated = { opacity: 1, transform: 'translateY(0px)' };
+type Projector = (x: number, y: number, z: number) => Point2D;
+
+const WALL_PARTS = new Set<PhysicalPart>(['fans', 'rearfan', 'topfans']);
+
+function getSlideOffset(id: PhysicalPart, project: Projector): Point2D {
+  if (id in CABLE_ROUTES) {
+    return { x: 0, y: -MOTION.cableLift };
+  }
+  if (WALL_PARTS.has(id) && id in EXPLODED_OFFSETS) {
+    const cfg = EXPLODED_OFFSETS[id as keyof typeof EXPLODED_OFFSETS];
+    const origin = project(0, 0, 0);
+    const shifted = project(cfg.dx, cfg.dy, cfg.dz);
+    const dx = shifted.x - origin.x;
+    const dy = shifted.y - origin.y;
+    const len = Math.hypot(dx, dy);
+    if (len > 0.001) {
+      return {
+        x: (dx / len) * MOTION.wallSlide,
+        y: (dy / len) * MOTION.wallSlide,
+      };
+    }
+  }
+  return { x: 0, y: -MOTION.lift };
+}
+
+function animatePart(
+  element: Element,
+  id: PhysicalPart,
+  index: number,
+  leaving: boolean,
+  project: Projector,
+) {
+  const offset = getSlideOffset(id, project);
+  const raised = {
+    opacity: 0,
+    transform: `translate3d(${offset.x.toFixed(1)}px, ${offset.y.toFixed(1)}px, 0px)`,
+  };
+  const seated = { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' };
   return element.animate(leaving ? [seated, raised] : [raised, seated], {
     duration: leaving ? MOTION.exitMs : MOTION.enterMs,
     delay: index * MOTION.staggerMs,
@@ -18,7 +54,7 @@ function animatePart(element: Element, id: PhysicalPart, index: number, leaving:
 }
 
 // Animate actual assembly changes, never a camera movement or SVG layer reorder.
-export function useInstallMotion(isRotating: boolean) {
+export function useInstallMotion(isRotating: boolean, project: Projector) {
   const reduced = useReducedMotion();
   const { installed: parts, connected, leaving } = useWorkbench();
   const installed = useMemo(
@@ -27,8 +63,13 @@ export function useInstallMotion(isRotating: boolean) {
   );
   const previous = useRef(installed);
   const previousRemoval = useRef(leaving);
+  const projectRef = useRef(project);
   const scene = useRef<SVGSVGElement>(null);
   const animations = useRef(new Map<Element, Animation>());
+
+  useLayoutEffect(() => {
+    projectRef.current = project;
+  });
 
   useLayoutEffect(() => {
     const root = scene.current;
@@ -51,7 +92,7 @@ export function useInstallMotion(isRotating: boolean) {
     ids.forEach((id, index) => {
       root.querySelectorAll('[data-install="' + id + '"]').forEach((element) => {
         active.get(element)?.cancel();
-        active.set(element, animatePart(element, id, index, removing));
+        active.set(element, animatePart(element, id, index, removing, projectRef.current));
       });
     });
   }, [installed, leaving, isRotating, reduced]);

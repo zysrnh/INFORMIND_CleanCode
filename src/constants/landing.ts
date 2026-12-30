@@ -76,7 +76,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'helper', label: 'Bantuan', href: '#helper', accent: 'mint' },
   { id: 'about', label: 'Tentang', href: '#about', accent: 'blue' },
   { id: 'beranda', label: 'Beranda', href: '#beranda', accent: 'lilac' },
-  { id: 'alur', label: 'Cara Kerja', href: '#alur', accent: 'blue' },
+  { id: 'alur', label: 'Eksplorasi', href: '#alur', accent: 'blue' },
   { id: 'kontak', label: 'Kontak', href: '#kontak', accent: 'lilac' },
 ];
 

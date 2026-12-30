@@ -12,7 +12,6 @@ import { useHeroWorkflowTransition, type HeroStagePhase } from '@/hooks/useHeroW
 import { useOrbit } from '@/hooks/useOrbit';
 import { usePreview } from '@/hooks/usePreview';
 import { OrbitControls } from './OrbitControls';
-import { WorkflowPanels } from './WorkflowPanels';
 
 const SVG_W = 885;
 const SVG_H = 495;
@@ -98,12 +97,10 @@ function computeStageGeometry(
   const berandaY =
     slotCy - height / 2 + (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * heroSvgScale;
 
-  // In preview, only the explanation on the left needs a gutter.
-  const gutter = Math.min(248, width * 0.19) + 48;
-  const previewWidth = Math.min(width - gutter - 24, ORBIT.fitWidth * scale * ORBIT.previewScale);
+  // Center the rig cleanly in exploration preview when side panels are hidden.
+  const previewWidth = Math.min(width - 48, ORBIT.fitWidth * scale * ORBIT.previewScale);
   const previewScale = previewWidth / (ORBIT.fitWidth * scale);
-  const shift = Math.max(0, gutter - (width - previewWidth) / 2);
-  const previewX = alurX * previewScale + shift;
+  const previewX = alurX * previewScale;
   const previewY = alurBaseY * previewScale + mainOffsetY;
   const heightRatio = Math.max(1, (previewScale * scale * ORBIT.fitHeight) / mainHeight);
 
@@ -327,18 +324,6 @@ export function DesktopHeroWorkflowStage({
           </motion.div>
         </motion.div>
       </div>
-
-      {showWorkflowUi && (
-        <motion.div
-          style={{ top: mainTopPx }}
-          initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: uiDuration, delay: uiDelay, ease: HERO_MOTION.smoothEase }}
-          className="pointer-events-none absolute inset-x-0 bottom-0"
-        >
-          <WorkflowPanels />
-        </motion.div>
-      )}
 
       {showWorkflowUi &&
         toolsHost &&
