@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Oxanium, Russo_One, Space_Grotesk } from 'next/font/google';
+import { JetBrains_Mono, Oxanium, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { LoadingScreen } from '@/components/layout/LoadingScreen';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
@@ -23,12 +23,6 @@ const oxanium = Oxanium({
   variable: '--font-oxanium',
 });
 
-const russoOne = Russo_One({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-russo',
-});
-
 export const metadata: Metadata = {
   title: 'EduRig — Simulator Rakit PC Isometric 2.5D',
   description:
@@ -46,7 +40,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} ${oxanium.variable} ${russoOne.variable}`}
+      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} ${oxanium.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

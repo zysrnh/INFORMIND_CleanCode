@@ -84,12 +84,13 @@ function computeStageGeometry(
   const alurY = alurBaseY + mainOffsetY;
 
   const fallbackFit = computeExplodedFit(width, height);
+  const fallbackScale = Math.min(fallbackFit.scale, (width * 0.46) / EXPLODED_BOUNDS.width);
   const heroSvgScale = slotMetrics
     ? Math.min(
         slotMetrics.width / EXPLODED_BOUNDS.width,
         slotMetrics.height / EXPLODED_BOUNDS.height,
       )
-    : fallbackFit.scale;
+    : fallbackScale;
   const slotCx = slotMetrics ? slotMetrics.cx : width / 2;
   const slotCy = slotMetrics ? slotMetrics.cy : height / 2;
   const berandaScale = heroSvgScale / scale;
@@ -167,11 +168,18 @@ export function DesktopHeroWorkflowStage({
     };
 
     measure();
+    const rafId = window.requestAnimationFrame(measure);
     const observer = new ResizeObserver(measure);
     observer.observe(host);
-    if (heroSlotRef.current) observer.observe(heroSlotRef.current);
+    if (heroSlotRef.current) {
+      observer.observe(heroSlotRef.current);
+      if (heroSlotRef.current.firstElementChild) {
+        observer.observe(heroSlotRef.current.firstElementChild);
+      }
+    }
     if (mainRef.current) observer.observe(mainRef.current);
     return () => {
+      window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
   }, [heroSlotRef, mainRef, mode, stageHostRef]);
