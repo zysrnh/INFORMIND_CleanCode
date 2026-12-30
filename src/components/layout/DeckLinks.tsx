@@ -19,14 +19,14 @@ export function DeckLinks({ activeId, onNavigate }: DeckLinksProps) {
           onNavigate(id);
         }}
         aria-current={isActive ? 'page' : undefined}
-        className="deck-link nb-focus relative cursor-pointer rounded-full font-bold whitespace-nowrap text-ink transition-colors duration-200 hover:bg-bg lg:px-4 lg:py-1.5 lg:text-sm"
+        className="deck-link nb-focus relative cursor-pointer rounded-md font-bold whitespace-nowrap text-ink transition-colors duration-200 hover:bg-bg lg:px-4 lg:py-1.5 lg:text-sm"
       >
         {isActive && (
           <motion.span
             layoutId="deck-rail-active"
             aria-hidden="true"
             transition={prefersReducedMotion ? { duration: 0 } : HERO_MOTION.snapSpring}
-            className={'absolute inset-0 rounded-full border-2 border-ink ' + color}
+            className={'absolute inset-0 rounded-md border-2 border-ink ' + color}
           />
         )}
         <span className="relative z-10">{label}</span>

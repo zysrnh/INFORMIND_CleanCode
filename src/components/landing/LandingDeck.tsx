@@ -54,7 +54,7 @@ export function LandingDeck() {
 
   return (
     <AssemblyProvider inWorkflow={activeId === 'alur'}>
-      <div className="deck-shell relative flex h-dvh items-center justify-center overflow-hidden bg-bg text-ink lg:py-7">
+      <div className="deck-shell relative flex h-dvh items-center justify-center overflow-hidden bg-bg text-ink lg:pt-7 lg:pb-10">
         <DeckBackdrop showOnMobile />
         <div className="deck-frame relative z-10 h-full w-full lg:max-w-[1320px]">
           <div
@@ -69,7 +69,14 @@ export function LandingDeck() {
             </Navbar>
 
             {isDesktop ? (
-              <main ref={mainRef} className="relative flex-1 overflow-hidden">
+              <main
+                ref={mainRef}
+                className={
+                  activeId === 'beranda'
+                    ? 'relative flex-1 overflow-hidden'
+                    : 'relative flex-1 overflow-hidden pb-7'
+                }
+              >
                 <AnimatePresence initial={false} mode="sync">
                   <motion.div
                     key={activeId}
@@ -132,7 +139,11 @@ export function LandingDeck() {
               </main>
             ) : (
               <main
-                className="mobile-deck relative min-h-0 flex-1 overflow-hidden"
+                className={
+                  activeId === 'beranda'
+                    ? 'mobile-deck relative min-h-0 flex-1 overflow-hidden'
+                    : 'mobile-deck relative min-h-0 flex-1 overflow-hidden pb-7'
+                }
                 data-lenis-prevent=""
               >
                 {isHeroOrWorkflow ? (
@@ -163,13 +174,9 @@ export function LandingDeck() {
                   direction={slide.direction}
                 />
               )}
-
-            <DeckBottomRail
-              activeId={activeId}
-              onNavigate={handleNavigate}
-              floating={activeId === 'beranda'}
-            />
           </div>
+
+          <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} />
         </div>
       </div>
     </AssemblyProvider>

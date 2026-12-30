@@ -32,7 +32,7 @@ export interface ExplodedFit {
 }
 
 export const HERO_TOP_PAD = 24;
-export const HERO_BOTTOM_SAFE = 84;
+export const HERO_BOTTOM_SAFE = 48;
 const HERO_PAD_X = 16;
 const HERO_PC_MAX_WIDTH_RATIO = 0.6;
 const HERO_OVERLAP_RATIO = 0.78;
