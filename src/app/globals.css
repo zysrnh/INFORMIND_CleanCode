@@ -1026,12 +1026,12 @@ code,
 }
 
 .exploded-enter {
-  animation: exploded-enter 640ms cubic-bezier(0.22, 1.18, 0.36, 1) var(--exp-delay, 0s) both;
+  animation: exploded-enter 750ms cubic-bezier(0.22, 1.18, 0.36, 1) var(--exp-delay, 0s) both;
 }
 
 .exploded-float {
   animation: exploded-float var(--exp-float-dur, 4.2s) ease-in-out
-    calc(var(--exp-delay, 0s) + 0.64s) infinite;
+    calc(var(--exp-delay, 0s) + 0.75s) infinite;
 }
 
 .exploded-lift {

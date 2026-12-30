@@ -82,15 +82,6 @@ function InternalHardware(props: HeroHardwareProps) {
   return (
     <>
       {!isExploded && <Wiring layer="floor" {...props} />}
-      {isExploded && (
-        <g pointerEvents="none" opacity={0.72}>
-          {(['motherboard', 'psu', 'hdd'] as const)
-            .filter((slotId) => installed.includes(slotId))
-            .map((slotId) => (
-              <MountSlot key={slotId} id={slotId} active={false} />
-            ))}
-        </g>
-      )}
       {orderParts(frontX, frontY).map((id) => {
         if (id === 'cables') return null;
         return (
@@ -104,15 +95,6 @@ function InternalHardware(props: HeroHardwareProps) {
               {id === 'motherboard' && installed.includes('motherboard') && (
                 <g data-install="motherboard">
                   <BoardHeatsinks foreground />
-                </g>
-              )}
-              {isExploded && id === 'motherboard' && installed.includes('motherboard') && (
-                <g pointerEvents="none" opacity={0.65}>
-                  {(['cpu', 'ram', 'ssd', 'gpu'] as const)
-                    .filter((slotId) => installed.includes(slotId))
-                    .map((slotId) => (
-                      <MountSlot key={slotId} id={slotId} active={false} />
-                    ))}
                 </g>
               )}
             </ExplodedPart>

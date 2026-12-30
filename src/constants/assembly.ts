@@ -60,7 +60,7 @@ export interface ExplodedConfig {
   shortLabel: string;
 }
 
-const EXPLODE_SYNC_DELAY_SEC = 0.14;
+const EXPLODE_SYNC_DELAY_SEC = 0.32;
 
 export const EXPLODED_OFFSETS: Readonly<Record<ExplodedPartId, ExplodedConfig>> = {
   motherboard: {

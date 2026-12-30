@@ -168,7 +168,7 @@ export function DesktopHeroWorkflowStage({
             <HeroScene
               previewScale={preview ? geo.heightRatio : 1}
               isOrbitView={isAlur}
-              isExploded={!isAlur}
+              isExploded={!isAlur && hasMeasured}
               angle={orbit.angle}
               elevation={orbit.elevation}
               isRotating={orbit.isRotating}

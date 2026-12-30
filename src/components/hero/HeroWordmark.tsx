@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { HERO_BOTTOM_SAFE, HERO_TOP_PAD, computeExplodedFit } from '@/engine/iso';
 
 const SPLIT_SPRING = { type: 'spring' as const, stiffness: 120, damping: 19, mass: 0.95 };
-const SPLIT_DELAY_SEC = 0.14;
+const SPLIT_DELAY_SEC = 0.32;
 
 interface HeroWordmarkProps {
   orientation: 'horizontal' | 'vertical';
