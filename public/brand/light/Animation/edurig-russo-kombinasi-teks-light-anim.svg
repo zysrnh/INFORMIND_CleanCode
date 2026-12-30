@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 132" width="348" height="132">
+  <defs><style>@import url('https://fonts.googleapis.com/css2?family=Russo+One&display=swap');
+      .face { transform-box: fill-box; transform-origin: center; }
+      @keyframes erg-exp-g { 0%, 16%, 82%, 100% { transform: translate(0px, 0px); } 42%, 58% { transform: translate(0px, -10px); } }
+      @keyframes erg-exp-e { 0%, 16%, 82%, 100% { transform: translate(0px, 0px); } 42%, 58% { transform: translate(-8.66px, 5px); } }
+      @keyframes erg-exp-r { 0%, 16%, 82%, 100% { transform: translate(0px, 0px); } 42%, 58% { transform: translate(8.66px, 5px); } }
+      @keyframes wm-exp-edu { 0%, 16%, 82%, 100% { transform: translateX(0px); } 42%, 58% { transform: translateX(-3px); } }
+      @keyframes wm-exp-rig { 0%, 16%, 82%, 100% { transform: translateX(0px); } 42%, 58% { transform: translateX(3px); } }
+      .face-g { animation: erg-exp-g 2.8s cubic-bezier(0.45, 0, 0.2, 1) infinite both; }
+      .face-e { animation: erg-exp-e 2.8s cubic-bezier(0.45, 0, 0.2, 1) infinite both; }
+      .face-r { animation: erg-exp-r 2.8s cubic-bezier(0.45, 0, 0.2, 1) infinite both; }
+      .wm-edu { animation: wm-exp-edu 2.8s cubic-bezier(0.45, 0, 0.2, 1) infinite both; }
+      .wm-rig { animation: wm-exp-rig 2.8s cubic-bezier(0.45, 0, 0.2, 1) infinite both; }
+  </style></defs>
+  <g class="wm-edu"><text x="24" y="94" font-family="'Russo One', sans-serif" font-weight="400" font-size="84" fill="#020306">Edu</text></g>
+  <g class="wm-rig"><text x="184.02" y="94" font-family="'Russo One', sans-serif" font-weight="400" font-size="84" fill="#C4234A">Rig</text></g>
+</svg>

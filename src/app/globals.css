@@ -1252,6 +1252,96 @@ code,
   opacity: 1 !important;
 }
 
+.brand-face {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes brand-exp-g {
+  0%,
+  16%,
+  82%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  42%,
+  58% {
+    transform: translate(0px, -10px);
+  }
+}
+
+@keyframes brand-exp-e {
+  0%,
+  16%,
+  82%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  42%,
+  58% {
+    transform: translate(-8.66px, 5px);
+  }
+}
+
+@keyframes brand-exp-r {
+  0%,
+  16%,
+  82%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  42%,
+  58% {
+    transform: translate(8.66px, 5px);
+  }
+}
+
+@keyframes brand-wm-edu {
+  0%,
+  16%,
+  82%,
+  100% {
+    transform: translateX(0px);
+  }
+  42%,
+  58% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes brand-wm-rig {
+  0%,
+  16%,
+  82%,
+  100% {
+    transform: translateX(0px);
+  }
+  42%,
+  58% {
+    transform: translateX(3px);
+  }
+}
+
+.brand-face-g {
+  animation: brand-exp-g 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+}
+
+.brand-face-e {
+  animation: brand-exp-e 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+}
+
+.brand-face-r {
+  animation: brand-exp-r 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+}
+
+.brand-wm-edu {
+  animation: brand-wm-edu 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+}
+
+.brand-wm-rig {
+  animation: brand-wm-rig 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   section,
@@ -1276,7 +1366,12 @@ code,
   .iso-fan-spin,
   .deck-float,
   .exploded-float,
-  .exploded-line {
+  .exploded-line,
+  .brand-face-g,
+  .brand-face-e,
+  .brand-face-r,
+  .brand-wm-edu,
+  .brand-wm-rig {
     animation: none;
   }
 

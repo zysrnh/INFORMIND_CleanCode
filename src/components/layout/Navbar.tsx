@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { usePreview } from '@/hooks/usePreview';
 import { PREVIEW_TEXT } from '@/constants/assembly';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { NAVBAR_COPY, type SectionId } from '@/constants/landing';
 
@@ -55,14 +56,10 @@ export function Navbar({ activeId, onNavigate, children }: NavbarProps) {
         onClick={() => {
           onNavigate('beranda');
         }}
-        className="nb-focus flex min-h-11 cursor-pointer items-center gap-2 rounded-full py-1 lg:gap-2.5"
+        className="nb-focus flex min-h-11 cursor-pointer items-center rounded-full py-1"
+        aria-label="Beranda EduRig"
       >
-        <span className="flex size-8 items-center justify-center rounded-xl border-2 border-border bg-surface-alt font-mono text-xs font-bold text-text shadow-[var(--shadow-sm)] lg:size-9">
-          ER
-        </span>
-        <span className="text-lg font-bold tracking-tight text-text lg:text-xl">
-          {NAVBAR_COPY.brand}
-        </span>
+        <BrandLogo />
       </button>
       {children}
       <div className={activeId === 'alur' ? '' : 'lg:hidden'}>

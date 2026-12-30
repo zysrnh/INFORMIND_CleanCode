@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { JetBrains_Mono, Oxanium, Russo_One, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { LoadingScreen } from '@/components/layout/LoadingScreen';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import './globals.css';
 
@@ -14,6 +15,18 @@ const jetBrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-mono',
+});
+
+const oxanium = Oxanium({
+  subsets: ['latin'],
+  weight: ['700', '800'],
+  variable: '--font-oxanium',
+});
+
+const russoOne = Russo_One({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-russo',
 });
 
 export const metadata: Metadata = {
@@ -33,12 +46,13 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} ${oxanium.variable} ${russoOne.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen overflow-x-clip antialiased">
+        <LoadingScreen />
         <SmoothScroll />
         {children}
       </body>

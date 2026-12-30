@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { DeckBackdrop } from '@/components/landing/DeckBackdrop';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { BuildCanvas, type BuildCanvasProps } from '@/components/simulator/canvas/BuildCanvas';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
-import { NAVBAR_COPY } from '@/constants/landing';
 import { ACTION_LABELS, ASSEMBLY_MESSAGES, SIMULATOR_TEXT } from '@/constants/simulator-text';
 import { useAssembly, type AssemblyController } from '@/hooks/useAssembly';
 import type { PostSequence } from '@/hooks/usePostSequence';
@@ -48,13 +48,10 @@ function SimulatorHeader({ onReset }: { onReset: () => void }) {
       <div className="flex flex-wrap items-center gap-3 sm:gap-5">
         <Link
           href="/"
-          className="nb-focus flex items-center gap-2.5 rounded-full py-1"
+          className="nb-focus flex items-center rounded-full py-1"
           aria-label={SIMULATOR_TEXT.homeLabel}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-border bg-surface-alt font-mono text-xs font-bold text-text shadow-[var(--shadow-sm)]">
-            ER
-          </span>
-          <span className="text-xl font-bold tracking-tight text-text">{NAVBAR_COPY.brand}</span>
+          <BrandLogo iconClassName="size-9" textClassName="text-xl" />
         </Link>
         <div className="hidden h-6 w-0.5 bg-border sm:block" aria-hidden="true" />
         <div>
