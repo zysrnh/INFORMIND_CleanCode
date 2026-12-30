@@ -29,6 +29,7 @@ interface ExploreExplodeConfig {
 
 export interface ExploreExplodeState {
   phase: ExploreExplodePhase;
+  rawPhase: ExploreExplodePhase;
   isExploded: boolean;
   isClosing: boolean;
   hasEntered: boolean;
@@ -226,6 +227,7 @@ export function useExploreExplode({
   const activePhase = isAlurSettled ? phase : 'assembled';
   return {
     phase: activePhase,
+    rawPhase: phase,
     isExploded: activePhase === 'exploded' || activePhase === 'closing',
     isClosing: activePhase === 'closing',
     hasEntered: activePhase === 'exploded' && enteredCycle === cycle,

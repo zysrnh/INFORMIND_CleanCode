@@ -214,9 +214,10 @@ export function DesktopHeroWorkflowStage({
   const orbit = useOrbit(isOrbitInteractive, true, RIG_ORIGIN);
   const { attach } = orbit.zoom;
 
+  const isAlurActive = mode === 'alur' && isOrbitInteractive;
   const explore = useExploreExplode({
     enabled: isExploreExploded,
-    isAlurSettled: isOrbitInteractive,
+    isAlurSettled: isAlurActive,
     prefersReducedMotion,
     rigRootRef,
   });
@@ -278,7 +279,7 @@ export function DesktopHeroWorkflowStage({
 
   const transition = useHeroWorkflowTransition({
     mode,
-    isExploreExploded: explore.phase === 'exploded',
+    isExploreExploded: explore.rawPhase === 'exploded',
     berandaPose,
     alurPose,
     targetHomeElev,
@@ -304,11 +305,13 @@ export function DesktopHeroWorkflowStage({
 
   const hasEntered =
     enteredCycle === transition.berandaCycle || transition.settledCycle === transition.berandaCycle;
+  const isLeavingExplodedAlur =
+    mode === 'beranda' && transition.phase === 'alur' && explore.rawPhase === 'exploded';
   const stageClosing = transition.isClosing || explore.isClosing;
-  const sceneExploded = transition.isExploded || explore.isExploded;
+  const sceneExploded = transition.isExploded || explore.isExploded || isLeavingExplodedAlur;
   const sceneSkipEntrance =
     transition.phase === 'alur'
-      ? explore.hasEntered || explore.isClosing
+      ? explore.hasEntered || explore.isClosing || isLeavingExplodedAlur
       : transition.keepExplodedOnReturn || hasEntered;
 
   return (
