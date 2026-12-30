@@ -302,7 +302,8 @@ export function DesktopHeroWorkflowStage({
     };
   }, [transition.berandaCycle, transition.phase]);
 
-  const hasEntered = enteredCycle === transition.berandaCycle;
+  const hasEntered =
+    enteredCycle === transition.berandaCycle || transition.settledCycle === transition.berandaCycle;
   const stageClosing = transition.isClosing || explore.isClosing;
   const sceneExploded = transition.isExploded || explore.isExploded;
   const sceneSkipEntrance =

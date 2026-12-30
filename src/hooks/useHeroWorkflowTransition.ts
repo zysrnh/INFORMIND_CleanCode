@@ -50,6 +50,7 @@ interface TransitionConfig {
 export interface HeroWorkflowTransitionState {
   phase: HeroStagePhase;
   berandaCycle: number;
+  settledCycle: number;
   isExploded: boolean;
   isClosing: boolean;
   keepExplodedOnReturn: boolean;
@@ -85,6 +86,7 @@ export function useHeroWorkflowTransition({
   const [phase, setPhase] = useState<HeroStagePhase>(mode);
   const [fromBeranda, setFromBeranda] = useState(false);
   const [berandaCycle, setBerandaCycle] = useState(0);
+  const [settledCycle, setSettledCycle] = useState(-1);
   const [stayExplodedOnReturn, setStayExplodedOnReturn] = useState(false);
 
   const initialPose = mode === 'beranda' ? berandaPose : alurPose;
@@ -114,6 +116,7 @@ export function useHeroWorkflowTransition({
     targetPreviewScale,
     orbit,
     phase,
+    berandaCycle,
     isExploreExploded,
   });
 
@@ -125,6 +128,7 @@ export function useHeroWorkflowTransition({
       targetPreviewScale,
       orbit,
       phase,
+      berandaCycle,
       isExploreExploded,
     };
   });
@@ -433,7 +437,9 @@ export function useHeroWorkflowTransition({
       await Promise.all(projControls.map((c) => c.finished));
       if (tokenRef.current !== token) return;
       heroRotate.snapToDefault();
-      if (!wasExploded) {
+      if (wasExploded) {
+        setSettledCycle(latestRef.current.berandaCycle);
+      } else {
         setBerandaCycle((prev) => prev + 1);
       }
       setStayExplodedOnReturn(false);
@@ -490,6 +496,7 @@ export function useHeroWorkflowTransition({
   return {
     phase,
     berandaCycle,
+    settledCycle,
     isExploded,
     isClosing,
     keepExplodedOnReturn,
