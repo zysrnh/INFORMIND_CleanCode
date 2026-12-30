@@ -1082,6 +1082,17 @@ code,
   }
 }
 
+@keyframes workflow-toolbar-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .workflow-panel-left {
   animation: workflow-panel-left 320ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
@@ -1092,6 +1103,10 @@ code,
 
 .workflow-panel-up {
   animation: workflow-panel-up 300ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+.workflow-toolbar-in {
+  animation: workflow-toolbar-in 300ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 
 @keyframes catalog-attention {
@@ -1246,6 +1261,7 @@ code,
   .workflow-panel-left,
   .workflow-panel-right,
   .workflow-panel-up,
+  .workflow-toolbar-in,
   .catalog-attention,
   .iso-fan-spin,
   .deck-float,

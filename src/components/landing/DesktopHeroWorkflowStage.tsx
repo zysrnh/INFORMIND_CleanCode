@@ -132,7 +132,11 @@ export function DesktopHeroWorkflowStage({
   return (
     <motion.div
       aria-hidden={false}
-      exit={{ opacity: 0.25, transition: { duration: CHOREOGRAPHY_DURATION_SEC } }}
+      exit={{
+        opacity: 0,
+        scale: 0.96,
+        transition: { duration: 0.28, ease: HERO_MOTION.smoothEase },
+      }}
       className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
     >
       <div
@@ -140,40 +144,51 @@ export function DesktopHeroWorkflowStage({
         data-preview={preview}
       >
         <motion.div
-          ref={attach}
-          initial={false}
-          animate={target}
+          className="absolute inset-0"
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.93, x: -28 }}
+          animate={
+            hasMeasured ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.93, x: -28 }
+          }
           transition={{
-            duration,
+            duration: prefersReducedMotion ? 0 : 0.46,
             ease: HERO_MOTION.smoothEase,
           }}
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: '50%',
-            width: geo.baseSvgW,
-            height: geo.baseSvgH,
-            marginLeft: -geo.baseSvgW / 2,
-            marginTop: -geo.baseSvgH / 2,
-            opacity: hasMeasured ? 1 : 0,
-          }}
-          {...orbit.handlers}
-          className={
-            isAlur
-              ? 'pointer-events-auto touch-none cursor-grab active:cursor-grabbing'
-              : 'pointer-events-auto'
-          }
         >
-          <motion.div className="h-full w-full" style={orbit.zoom.style}>
-            <HeroScene
-              previewScale={preview ? geo.heightRatio : 1}
-              isOrbitView={isAlur}
-              isExploded={!isAlur && hasMeasured}
-              angle={orbit.angle}
-              elevation={orbit.elevation}
-              isRotating={orbit.isRotating}
-              className="h-full w-full"
-            />
+          <motion.div
+            ref={attach}
+            initial={false}
+            animate={target}
+            transition={{
+              duration,
+              ease: HERO_MOTION.smoothEase,
+            }}
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              width: geo.baseSvgW,
+              height: geo.baseSvgH,
+              marginLeft: -geo.baseSvgW / 2,
+              marginTop: -geo.baseSvgH / 2,
+            }}
+            {...orbit.handlers}
+            className={
+              isAlur
+                ? 'pointer-events-auto touch-none cursor-grab active:cursor-grabbing'
+                : 'pointer-events-auto'
+            }
+          >
+            <motion.div className="h-full w-full" style={orbit.zoom.style}>
+              <HeroScene
+                previewScale={preview ? geo.heightRatio : 1}
+                isOrbitView={isAlur}
+                isExploded={!isAlur && hasMeasured}
+                angle={orbit.angle}
+                elevation={orbit.elevation}
+                isRotating={orbit.isRotating}
+                className="h-full w-full"
+              />
+            </motion.div>
           </motion.div>
         </motion.div>
       </div>

@@ -105,7 +105,7 @@ export function OrbitControls({ angle, onTurn, onTilt, zoom, isTop, onTop }: Orb
   const degrees = ((Math.round(angle) % ORBIT.fullTurn) + ORBIT.fullTurn) % ORBIT.fullTurn;
 
   return (
-    <div className="rig-toolbar pointer-events-auto flex items-center justify-center">
+    <div className="rig-toolbar workflow-toolbar-in pointer-events-auto flex items-center justify-center">
       <div
         role="group"
         aria-label={ORBIT.group}
