@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { HERO_COPY } from '@/constants/landing';
 import { EXPLODED_VIEWBOX } from '@/engine/iso';
+import { useHeroAutoRotate } from '@/hooks/useHeroAutoRotate';
 import { HeroBackdrop } from './HeroBackdrop';
 import { HeroScene } from './HeroScene';
 
@@ -11,6 +12,7 @@ const SPLIT_DELAY_SEC = 0.32;
 
 export function HeroSection() {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { angle, isRotating, rotateNext, pause, resume } = useHeroAutoRotate();
   const titleTransition = prefersReducedMotion
     ? { duration: 0 }
     : { ...SPLIT_SPRING, delay: SPLIT_DELAY_SEC };
@@ -38,9 +40,17 @@ export function HeroSection() {
           EDU
         </motion.span>
 
-        <div className="flex h-full min-h-0 max-h-full items-center justify-center lg:max-w-[42vw]">
+        <div
+          onClick={rotateNext}
+          onPointerEnter={pause}
+          onPointerLeave={resume}
+          title="Klik untuk memutar sisi PC"
+          className="flex h-full min-h-0 max-h-full cursor-pointer items-center justify-center lg:max-w-[42vw]"
+        >
           <HeroScene
             isExploded
+            angle={angle}
+            isRotating={isRotating}
             viewBox={EXPLODED_VIEWBOX}
             className="h-full max-h-full w-auto max-w-[88vw] lg:max-w-[42vw]"
           />
