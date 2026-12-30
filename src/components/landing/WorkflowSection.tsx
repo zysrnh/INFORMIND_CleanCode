@@ -95,7 +95,7 @@ export function MobileHeroWorkflowStage({
         )}
       </div>
       <AnimatePresence>
-        {focusedPart && (
+        {!isHero && isExploreExploded && (
           <ExplodePartCard
             partId={focusedPart}
             isPinned={selection.pinned}

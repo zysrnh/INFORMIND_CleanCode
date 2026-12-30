@@ -107,13 +107,15 @@ function computeStageGeometry(
   const previewY = alurBaseY * previewScale + mainOffsetY;
   const heightRatio = Math.max(1, (previewScale * scale * ORBIT.fitHeight) / mainHeight);
 
-  // Fit the 4-level exploded view comfortably inside the exploration stage.
+  // Fit the 4-level exploded view comfortably on the right, leaving room for left info text.
+  const leftInfoGutter = Math.min(310, width * 0.24);
   const exploreFitScale = Math.min(
-    (width - 64) / EXPLODED_BOUNDS.width,
+    (width - leftInfoGutter - 48) / EXPLODED_BOUNDS.width,
     (mainHeight - 40) / EXPLODED_BOUNDS.height,
   );
   const exploreExplodedScale = exploreFitScale / scale;
-  const exploreExplodedX = (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * exploreFitScale;
+  const exploreExplodedX =
+    leftInfoGutter / 2 + (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * exploreFitScale;
   const exploreExplodedY =
     (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * exploreFitScale + mainOffsetY;
 
@@ -244,9 +246,8 @@ export function DesktopHeroWorkflowStage({
   );
   const alurPose = useMemo(() => {
     if (explore.useExplodedPose) {
-      const shiftRight = focusedPart ? Math.min(115, stageSize.width * 0.085) : 0;
       return {
-        x: geo.exploreExplodedX + shiftRight,
+        x: geo.exploreExplodedX,
         y: geo.exploreExplodedY,
         scale: geo.exploreExplodedScale,
       };
@@ -256,7 +257,6 @@ export function DesktopHeroWorkflowStage({
       : { x: geo.alurX, y: geo.alurY, scale: 1 };
   }, [
     explore.useExplodedPose,
-    focusedPart,
     geo.alurX,
     geo.alurY,
     geo.exploreExplodedScale,
@@ -266,7 +266,6 @@ export function DesktopHeroWorkflowStage({
     geo.previewX,
     geo.previewY,
     preview,
-    stageSize.width,
   ]);
 
   const targetHomeElev = preview ? ORBIT.previewElevation : ORBIT.elevation;
@@ -392,7 +391,7 @@ export function DesktopHeroWorkflowStage({
       </div>
 
       <AnimatePresence>
-        {focusedPart && (
+        {isOrbitInteractive && explore.phase === 'exploded' && (
           <ExplodePartCard
             partId={focusedPart}
             isPinned={selection.pinned}
