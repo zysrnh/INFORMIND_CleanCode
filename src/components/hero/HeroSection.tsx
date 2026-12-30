@@ -26,7 +26,7 @@ export function HeroSection() {
       <HeroBackdrop />
 
       {/* Visual (EDU | PC | RIG) */}
-      <div className="relative z-10 flex min-h-0 flex-col items-center justify-center gap-3 px-4 py-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8 lg:px-8">
+      <div className="relative z-10 flex min-h-0 flex-col items-center justify-center gap-3 px-4 py-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8 lg:px-6">
         <h1 className="sr-only">EduRig</h1>
 
         <motion.span
@@ -34,7 +34,7 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { x: 24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={titleTransition}
-          style={{ fontSize: 'clamp(64px, 10vw, 180px)' }}
+          style={{ fontSize: 'clamp(80px, 12.5vw, 215px)' }}
           className="leading-none font-bold tracking-[-0.06em] text-text uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-end lg:text-right"
         >
           EDU
@@ -61,7 +61,7 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { x: -24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={titleTransition}
-          style={{ fontSize: 'clamp(64px, 10vw, 180px)' }}
+          style={{ fontSize: 'clamp(80px, 12.5vw, 215px)' }}
           className="leading-none font-bold tracking-[-0.06em] text-text-secondary uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-start lg:text-left"
         >
           RIG
@@ -70,7 +70,7 @@ export function HeroSection() {
 
       {/* Description */}
       <div className="relative z-20 flex justify-center px-4 pt-2 text-center">
-        <p className="max-w-[640px] text-balance text-sm leading-snug font-medium text-text-secondary lg:text-base">
+        <p className="max-w-[640px] text-balance text-base leading-snug font-medium text-text-secondary lg:text-lg">
           {HERO_COPY.subtitle}
         </p>
       </div>
