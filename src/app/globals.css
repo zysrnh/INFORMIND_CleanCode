@@ -1242,6 +1242,16 @@ code,
   opacity: 1;
 }
 
+[data-stage-closing='true'],
+[data-assembling] {
+  pointer-events: none;
+}
+
+[data-stage-closing='true'] .exploded-part,
+[data-assembling] .exploded-part {
+  opacity: 1 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   section,

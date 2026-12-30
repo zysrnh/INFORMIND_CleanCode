@@ -75,6 +75,7 @@ interface HeroSceneProps {
   elevation?: number;
   isOrbitView?: boolean;
   isExploded?: boolean;
+  isClosing?: boolean;
   skipExplodeEntrance?: boolean;
   previewScale?: number;
   isRotating?: boolean;
@@ -86,6 +87,7 @@ export function HeroScene({
   elevation = ORBIT.elevation,
   isOrbitView = false,
   isExploded = false,
+  isClosing = false,
   skipExplodeEntrance = false,
   previewScale = 1,
   isRotating = false,
@@ -110,11 +112,12 @@ export function HeroScene({
       <title>{HERO_COPY.illustrationTitle}</title>
       <AssemblyBase isOrbitView={isOrbitView || isExploded} />
       <ProjectionProvider value={projection}>
-        <g transform={orbitTransform(elevation, previewScale)}>
+        <g data-rig-projection="" transform={orbitTransform(elevation, previewScale)}>
           <HeroHardware
             {...visiblePart}
             isRotating={isRotating}
             isExploded={isExploded}
+            isClosing={isClosing}
             skipExplodeEntrance={skipExplodeEntrance}
           />
           {!preview && !isExploded && <PartTooltip {...visiblePart} isOrbitView={isOrbitView} />}

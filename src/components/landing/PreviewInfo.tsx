@@ -44,12 +44,7 @@ export function PreviewInfo() {
   const cable = cableId ? CABLE_ROUTES[cableId] : null;
   const canRestore = !closed && !power && isManual && installed.length < MOUNT_ORDER.length;
   return (
-    <aside
-      id="rig-controls"
-      className="preview-info workflow-panel-left"
-      aria-live="polite"
-      aria-atomic="true"
-    >
+    <aside id="rig-controls" className="preview-info" aria-live="polite" aria-atomic="true">
       {id && <PartDetail id={id} cable={cableId} />}
       <div className="preview-label text-balance">{step?.model ?? COPY.section}</div>
       <h2>{cable?.label ?? step?.label ?? COPY.title}</h2>

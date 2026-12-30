@@ -47,14 +47,11 @@ function orderParts(frontX: number, frontY: number): MountId[] {
 }
 
 function orderExplodedParts(frontX: number, frontY: number): ExplodedPartId[] {
+  const fallbackOrder = orderParts(frontX, frontY);
   return [...EXPLODED_INTERNAL_IDS].sort((a, b) => {
     const levelDiff = EXPLODED_OFFSETS[a].level - EXPLODED_OFFSETS[b].level;
     if (levelDiff !== 0) return levelDiff;
-    const posA = getStep(a).slotCenter;
-    const posB = getStep(b).slotCenter;
-    const depthA = posA.x * frontX + posA.y * frontY;
-    const depthB = posB.x * frontX + posB.y * frontY;
-    return depthA - depthB;
+    return fallbackOrder.indexOf(a) - fallbackOrder.indexOf(b);
   });
 }
 
@@ -72,14 +69,23 @@ function CasePanel({
   isRotating,
   isReadOnly = false,
   isExploded = false,
-}: Pick<HardwareInteraction, 'isRotating'> & { isReadOnly?: boolean; isExploded?: boolean }) {
+  isClosing = false,
+}: Pick<HardwareInteraction, 'isRotating'> & {
+  isReadOnly?: boolean;
+  isExploded?: boolean;
+  isClosing?: boolean;
+}) {
   const { closed } = useWorkbench();
   const label = isReadOnly
     ? getStep('case').label
     : (closed ? TEXT.open : TEXT.close) + ' ' + TEXT.panel;
   return (
     <InspectablePart label={label} part="case" isRotating={isRotating} isReadOnly={isReadOnly}>
-      {closed ? <CaseGlass /> : <CaseModel hideLowerWall={isExploded} />}
+      {closed ? (
+        <CaseGlass />
+      ) : (
+        <CaseModel hideLowerWall={isExploded && !isClosing} fadeInLowerWall={isClosing} />
+      )}
     </InspectablePart>
   );
 }
@@ -87,6 +93,7 @@ function CasePanel({
 interface HeroHardwareProps extends HardwareInteraction {
   activeCable?: CableId;
   isExploded?: boolean;
+  isClosing?: boolean;
   skipExplodeEntrance?: boolean;
 }
 interface CaseWallProps {
@@ -108,16 +115,39 @@ function CaseWall({ facing, isExploded = false, children }: CaseWallProps) {
   );
 }
 
+function WiringLayer({
+  layer,
+  isExploded,
+  isClosing,
+  props,
+}: {
+  layer: 'floor' | 'board' | 'high';
+  isExploded: boolean;
+  isClosing: boolean;
+  props: HeroHardwareProps;
+}) {
+  if (isExploded && !isClosing) return null;
+  if (isClosing) {
+    return (
+      <g data-workflow-accessories="" style={{ opacity: 0 }}>
+        <Wiring layer={layer} {...props} />
+      </g>
+    );
+  }
+  return <Wiring layer={layer} {...props} />;
+}
+
 function InternalHardware(props: HeroHardwareProps) {
   const { frontX, frontY } = useProjection();
   const { installed } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
+  const isClosing = Boolean(props.isClosing);
   const ordered = isExploded ? orderExplodedParts(frontX, frontY) : orderParts(frontX, frontY);
   const boardDz = EXPLODED_OFFSETS.motherboard.dz;
 
   return (
     <>
-      {!isExploded && <Wiring layer="floor" {...props} />}
+      <WiringLayer layer="floor" isExploded={isExploded} isClosing={isClosing} props={props} />
       {ordered.map((id) => {
         if (id === 'cables') return null;
         return (
@@ -135,11 +165,18 @@ function InternalHardware(props: HeroHardwareProps) {
                 </g>
               )}
             </ExplodedPart>
-            {!isExploded && id === 'motherboard' && <Wiring layer="board" {...props} />}
+            {id === 'motherboard' && (
+              <WiringLayer
+                layer="board"
+                isExploded={isExploded}
+                isClosing={isClosing}
+                props={props}
+              />
+            )}
           </Fragment>
         );
       })}
-      {!isExploded && <Wiring layer="high" {...props} />}
+      <WiringLayer layer="high" isExploded={isExploded} isClosing={isClosing} props={props} />
     </>
   );
 }
@@ -148,6 +185,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
   const { frontX, frontY } = useProjection();
   const { closed, installed, connected, power } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
+  const isClosing = Boolean(props.isClosing);
   const rear = (
     <CaseWall key="rear" facing={-frontX} isExploded={isExploded}>
       <ExplodedPart
@@ -191,11 +229,17 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
     <g
       className={isExploded ? 'exploded-rig' : undefined}
       data-entered={props.skipExplodeEntrance ? 'true' : undefined}
+      data-closing={isClosing ? 'true' : undefined}
     >
       {closed ? (
-        <CaseModel hideLowerWall={isExploded} />
+        <CaseModel hideLowerWall={isExploded && !isClosing} fadeInLowerWall={isClosing} />
       ) : (
-        <CasePanel isRotating={props.isRotating} isReadOnly={isExploded} isExploded={isExploded} />
+        <CasePanel
+          isRotating={props.isRotating}
+          isReadOnly={isExploded}
+          isExploded={isExploded}
+          isClosing={isClosing}
+        />
       )}
       {frontX >= 0 ? rear : front}
       {frontY >= 0 && roof}
@@ -204,7 +248,9 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
       {frontX >= 0 ? front : rear}
       {!isExploded && <CableSlots {...props} />}
       <DropTarget />
-      {closed && <CasePanel isRotating={props.isRotating} isExploded={isExploded} />}
+      {closed && (
+        <CasePanel isRotating={props.isRotating} isExploded={isExploded} isClosing={isClosing} />
+      )}
     </g>
   );
 });

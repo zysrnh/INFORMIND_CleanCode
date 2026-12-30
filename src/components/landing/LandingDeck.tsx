@@ -2,13 +2,14 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useRef, useState, type ReactNode } from 'react';
+import { AssemblyProvider } from '@/components/hero/AssemblyProvider';
 import { HeroSection } from '@/components/hero/HeroSection';
 import { DeckBottomRail } from '@/components/layout/DeckBottomRail';
 import { Navbar } from '@/components/layout/Navbar';
 import type { SectionId } from '@/constants/landing';
 import { HERO_MOTION } from '@/constants/theme';
 import { useDeckNavigation } from '@/hooks/useDeckNavigation';
-import { AssemblyProvider } from '@/components/hero/AssemblyProvider';
+import type { HeroStagePhase } from '@/hooks/useHeroWorkflowTransition';
 import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
 import { DeckBackdrop } from './DeckBackdrop';
@@ -29,7 +30,7 @@ interface RenderSectionParams {
 function renderSection({ id, onNavigate }: RenderSectionParams): ReactNode {
   switch (id) {
     case 'beranda':
-      return <HeroSection />;
+      return null;
     case 'about':
       return <AboutSection />;
     case 'alur':
@@ -43,21 +44,31 @@ function renderSection({ id, onNavigate }: RenderSectionParams): ReactNode {
 
 export function LandingDeck() {
   const { slide, activeId, isDesktop, handleNavigate } = useDeckNavigation();
+  const stageHostRef = useRef<HTMLDivElement>(null);
+  const heroSlotRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const [toolsHost, setToolsHost] = useState<HTMLDivElement | null>(null);
+  const [stagePhase, setStagePhase] = useState<HeroStagePhase>('beranda');
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const isHero = activeId === 'beranda';
   const isAlur = activeId === 'alur';
+  const isHeroOrAlur = isHero || isAlur;
   const isFromOrToHero = isHero || slide.previousId === 'beranda';
   const isHeroWorkflowTransition =
     isDesktop &&
     ((slide.previousId === 'beranda' && activeId === 'alur') ||
       (slide.previousId === 'alur' && activeId === 'beranda'));
-  const viewTransition = {
-    duration: prefersReducedMotion ? REDUCED_MOTION_DURATION : HERO_TRANSITION_DURATION,
-    ease: HERO_MOTION.smoothEase,
-  };
+  const isAlurPreClosing =
+    isDesktop && isAlur && (stagePhase === 'beranda' || stagePhase === 'rotating');
+  const isAlurSettling = isDesktop && isAlur && (stagePhase === 'closing' || stagePhase === 'alur');
+
+  const showHeroOverlay = isHero || (isDesktop && isAlur && stagePhase !== 'alur');
+  const showWorkflowNavbar = !isHero && (!isAlur || isAlurSettling);
+  const navbarDelay =
+    isDesktop && isHeroWorkflowTransition && stagePhase === 'closing' && !prefersReducedMotion
+      ? 0.28
+      : 0;
 
   return (
     <AssemblyProvider inWorkflow={isAlur}>
@@ -68,53 +79,45 @@ export function LandingDeck() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-[18px] border-2 border-border bg-surface-alt lg:translate-x-3 lg:translate-y-3 lg:rounded-[22px]"
           />
-          <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[18px] border-2 border-border bg-surface shadow-[var(--shadow-lg)] lg:rounded-[22px]">
-            <AnimatePresence initial={false} mode="sync">
-              {isHero ? (
-                <motion.div
-                  key="beranda-view"
-                  initial={
-                    prefersReducedMotion
-                      ? { opacity: 0, zIndex: 20 }
-                      : { opacity: 0, scale: 0.98, zIndex: 20 }
-                  }
-                  animate={{ opacity: 1, scale: 1, x: 0, zIndex: 20 }}
-                  exit={
-                    prefersReducedMotion
-                      ? { opacity: 0, zIndex: 10 }
-                      : { opacity: 0, scale: 0.96, x: -24 * slide.direction, zIndex: 10 }
-                  }
-                  transition={viewTransition}
-                  className="absolute inset-0 h-full w-full bg-surface"
-                >
-                  <HeroSection />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="deck-view"
-                  initial={
-                    prefersReducedMotion
-                      ? { opacity: 0, zIndex: 20 }
-                      : { opacity: 0, x: 24 * slide.direction, zIndex: 20 }
-                  }
-                  animate={{ opacity: 1, scale: 1, x: 0, zIndex: 20 }}
-                  exit={
-                    prefersReducedMotion
-                      ? { opacity: 0, zIndex: 10 }
-                      : { opacity: 0, scale: 0.97, zIndex: 10 }
-                  }
-                  transition={viewTransition}
-                  className="absolute inset-0 flex h-full min-h-0 w-full flex-col bg-surface"
-                >
-                  <div className="shrink-0 pt-4 lg:pt-5">
-                    <Navbar activeId={activeId} onNavigate={handleNavigate}>
-                      {isDesktop && isAlur && (
-                        <div className="absolute left-1/2 -translate-x-1/2" ref={setToolsHost} />
-                      )}
-                    </Navbar>
-                  </div>
+          <div
+            ref={stageHostRef}
+            className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[18px] border-2 border-border bg-surface shadow-[var(--shadow-lg)] lg:rounded-[22px]"
+          >
+            {isDesktop ? (
+              <>
+                {/* Desktop deck view: Navbar + active non-Hero section (underlies receding Hero) */}
+                {!isHero && (
+                  <div className="relative z-10 flex h-full min-h-0 w-full flex-col bg-surface">
+                    <motion.div
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : {
+                              opacity: showWorkflowNavbar ? 1 : 0,
+                              y: showWorkflowNavbar ? 0 : -10,
+                            }
+                      }
+                      animate={{
+                        opacity: showWorkflowNavbar ? 1 : 0,
+                        y: showWorkflowNavbar ? 0 : -10,
+                      }}
+                      transition={{
+                        duration: prefersReducedMotion ? 0 : 0.42,
+                        delay: navbarDelay,
+                        ease: HERO_MOTION.smoothEase,
+                      }}
+                      className={
+                        'relative z-20 shrink-0 pt-4 lg:pt-5 ' +
+                        (showWorkflowNavbar ? 'pointer-events-auto' : 'pointer-events-none')
+                      }
+                    >
+                      <Navbar activeId={activeId} onNavigate={handleNavigate}>
+                        {isAlur && (
+                          <div className="absolute left-1/2 -translate-x-1/2" ref={setToolsHost} />
+                        )}
+                      </Navbar>
+                    </motion.div>
 
-                  {isDesktop ? (
                     <main ref={mainRef} className="relative flex-1 overflow-hidden">
                       <AnimatePresence initial={false} mode="sync">
                         <motion.div
@@ -132,7 +135,10 @@ export function LandingDeck() {
                           }
                           animate={
                             prefersReducedMotion || isHeroWorkflowTransition
-                              ? { opacity: 1, zIndex: isAlur ? 10 : 20 }
+                              ? {
+                                  opacity: isAlurPreClosing ? 0 : 1,
+                                  zIndex: isAlur ? 10 : 20,
+                                }
                               : { clipPath: 'inset(0% 0% 0% 0%)', zIndex: isAlur ? 10 : 20 }
                           }
                           exit={
@@ -146,6 +152,7 @@ export function LandingDeck() {
                               : isHeroWorkflowTransition
                                 ? FADE_TRANSITION_DURATION
                                 : WIPE_DURATION_SEC,
+                            delay: isAlur && stagePhase === 'closing' ? navbarDelay : 0,
                             ease: HERO_MOTION.smoothEase,
                           }}
                           className="absolute inset-0 h-full w-full"
@@ -156,21 +163,72 @@ export function LandingDeck() {
                           })}
                         </motion.div>
                       </AnimatePresence>
-
-                      <AnimatePresence initial={false}>
-                        {isAlur && (
-                          <DesktopHeroWorkflowStage
-                            key="shared-hero-workflow"
-                            mode="alur"
-                            animateTransition={false}
-                            containerRef={mainRef}
-                            toolsHost={toolsHost}
-                            prefersReducedMotion={prefersReducedMotion}
-                          />
-                        )}
-                      </AnimatePresence>
                     </main>
-                  ) : (
+                  </div>
+                )}
+
+                {/* Desktop Hero copy/backdrop overlay (stays visible during rotate, recedes on close) */}
+                {showHeroOverlay && (
+                  <div className="pointer-events-none absolute inset-0 z-10 h-full w-full">
+                    <HeroSection heroSlotRef={heroSlotRef} hideInlineScene isReceding={isAlur} />
+                  </div>
+                )}
+
+                {/* Single persistent mounted desktop PC stage shared seamlessly across Beranda & Cara Kerja */}
+                <AnimatePresence>
+                  {isHeroOrAlur && (
+                    <DesktopHeroWorkflowStage
+                      key="shared-desktop-rig-stage"
+                      mode={isAlur ? 'alur' : 'beranda'}
+                      stageHostRef={stageHostRef}
+                      heroSlotRef={heroSlotRef}
+                      mainRef={mainRef}
+                      toolsHost={toolsHost}
+                      prefersReducedMotion={prefersReducedMotion}
+                      onPhaseChange={setStagePhase}
+                    />
+                  )}
+                </AnimatePresence>
+              </>
+            ) : (
+              <AnimatePresence initial={false} mode="sync">
+                {isHero ? (
+                  <motion.div
+                    key="mobile-beranda-view"
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                    transition={{
+                      duration: prefersReducedMotion
+                        ? REDUCED_MOTION_DURATION
+                        : HERO_TRANSITION_DURATION,
+                      ease: HERO_MOTION.smoothEase,
+                    }}
+                    className="absolute inset-0 h-full w-full bg-surface"
+                  >
+                    <HeroSection />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="mobile-deck-view"
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: 24 * slide.direction }
+                    }
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion
+                        ? REDUCED_MOTION_DURATION
+                        : HERO_TRANSITION_DURATION,
+                      ease: HERO_MOTION.smoothEase,
+                    }}
+                    className="absolute inset-0 flex h-full min-h-0 w-full flex-col bg-surface"
+                  >
+                    <div className="shrink-0 pt-4">
+                      <Navbar activeId={activeId} onNavigate={handleNavigate} />
+                    </div>
                     <main
                       className="mobile-deck relative min-h-0 flex-1 overflow-hidden"
                       data-lenis-prevent=""
@@ -194,10 +252,10 @@ export function LandingDeck() {
                         </motion.div>
                       )}
                     </main>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            )}
 
             {isDesktop && !prefersReducedMotion && slide.transitionId > 0 && !isFromOrToHero && (
               <DeckWipeOverlay

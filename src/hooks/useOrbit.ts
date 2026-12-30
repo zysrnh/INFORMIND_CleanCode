@@ -64,7 +64,18 @@ export function useOrbitState() {
     rotateTo(elevation, ORBIT.maxElevation);
   }, [rotation, elevation, rotateTo]);
 
-  return { rotation, elevation, targetRef, turn, tilt, topView };
+  const snapHome = useCallback(
+    (home = ORBIT.elevation) => {
+      rotation.stop();
+      elevation.stop();
+      rotation.set(0);
+      elevation.set(home);
+      targetRef.current = { angle: 0, elevation: home };
+    },
+    [elevation, rotation],
+  );
+
+  return { rotation, elevation, targetRef, turn, tilt, topView, snapHome };
 }
 
 export const OrbitContext = createContext<ReturnType<typeof useOrbitState> | null>(null);
@@ -96,12 +107,12 @@ export function useOrbit(isEnabled: boolean, allowTilt = true, origin?: Point2D)
   const home = origin && isEnabled ? ORBIT.previewElevation : ORBIT.elevation;
 
   useEffect(() => {
-    if (origin) turn(0, home);
+    if (isEnabled && origin) turn(0, home);
     return () => {
       rotation.stop();
       elevation.stop();
     };
-  }, [origin, home, rotation, elevation, turn]);
+  }, [isEnabled, origin, home, rotation, elevation, turn]);
 
   return {
     handlers: isEnabled ? handlers : {},

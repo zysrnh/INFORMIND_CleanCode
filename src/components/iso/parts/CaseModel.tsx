@@ -186,8 +186,10 @@ function LowerWall() {
 
 export const CaseModel = memo(function CaseModel({
   hideLowerWall = false,
+  fadeInLowerWall = false,
 }: {
   hideLowerWall?: boolean;
+  fadeInLowerWall?: boolean;
 }) {
   return (
     <>
@@ -213,7 +215,14 @@ export const CaseModel = memo(function CaseModel({
         strokeWidth={1.1}
         tone="graphite"
       />
-      {!hideLowerWall && <LowerWall />}
+      {!hideLowerWall &&
+        (fadeInLowerWall ? (
+          <g data-workflow-accessories="" style={{ opacity: 0 }}>
+            <LowerWall />
+          </g>
+        ) : (
+          <LowerWall />
+        ))}
     </>
   );
 });
