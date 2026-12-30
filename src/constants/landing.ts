@@ -1,7 +1,7 @@
 import type { HardwareCategory } from '@/types/hardware';
 import type { PopAccentKey } from '@/types/iso';
 
-export type SectionId = 'beranda' | 'about' | 'alur' | 'helper' | 'kontak';
+export type SectionId = 'beranda' | 'about' | 'alur' | 'helper';
 
 export interface NavItem {
   id: SectionId;
@@ -37,13 +37,6 @@ export interface FaqItem {
   answer: string;
 }
 
-export interface ContactChannel {
-  label: string;
-  value: string;
-  note: string;
-  accent: PopAccentKey;
-}
-
 export const SLOT_ACCENT_BY_CATEGORY: Readonly<Record<HardwareCategory, PopAccentKey>> = {
   motherboard: 'mint',
   cpu: 'orange',
@@ -77,7 +70,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'about', label: 'Tentang', href: '#about', accent: 'blue' },
   { id: 'beranda', label: 'Beranda', href: '#beranda', accent: 'lilac' },
   { id: 'alur', label: 'Eksplorasi', href: '#alur', accent: 'blue' },
-  { id: 'kontak', label: 'Kontak', href: '#kontak', accent: 'lilac' },
 ];
 
 export const LANDING_FEATURES: readonly FeatureItem[] = [
@@ -197,27 +189,6 @@ export const LANDING_FAQS: readonly FaqItem[] = [
   },
 ];
 
-export const CONTACT_CHANNELS: readonly ContactChannel[] = [
-  {
-    label: 'Email Tim',
-    value: 'tim.edurig@informind.dev',
-    note: 'Untuk pertanyaan teknis, kolaborasi sekolah, atau masukan fitur.',
-    accent: 'yellow',
-  },
-  {
-    label: 'Repositori',
-    value: 'github.com/zysrnh/INFORMIND_CleanCode',
-    note: 'Terbuka untuk audit kode, dokumentasi arsitektur, dan panduan instalasi.',
-    accent: 'blue',
-  },
-  {
-    label: 'Dokumentasi',
-    value: 'CLEAN_CODE.md',
-    note: 'Pedoman arsitektur satu arah, standar TypeScript strict, dan audit kualitas kode.',
-    accent: 'mint',
-  },
-];
-
 export const SECTION_COPY = {
   about: {
     nextLabel: 'Lanjut →',
@@ -233,14 +204,5 @@ export const SECTION_COPY = {
       'Panduan singkat urutan pemasangan komponen PC beserta jawaban atas pertanyaan yang paling sering diajukan.',
     slotHeading: 'Urutan Perakitan & Fungsi Slot',
     faqHeading: 'Pertanyaan Umum',
-  },
-  contact: {
-    title: 'Hubungi Tim Pengembang',
-    description:
-      'Untuk masukan fitur, kolaborasi pembelajaran sekolah atau kampus, maupun tinjauan arsitektur kode proyek ini.',
-    bannerTitle: 'Siap rakit PC pertamamu sekarang?',
-    bannerSubtitle: 'Buka kanvas simulator 2.5D, pasang 6 komponen inti, dan jalankan uji POST.',
-    bannerCta: 'Buka Simulator',
-    backTopCta: 'Kembali ke Beranda',
   },
 } as const;

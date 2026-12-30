@@ -11,7 +11,6 @@ import { HERO_MOTION } from '@/constants/theme';
 import { useDeckNavigation } from '@/hooks/useDeckNavigation';
 import type { HeroStagePhase } from '@/hooks/useHeroWorkflowTransition';
 import { AboutSection } from './AboutSection';
-import { ContactSection } from './ContactSection';
 import { DeckBackdrop } from './DeckBackdrop';
 import { DeckWipeOverlay, WIPE_DURATION_SEC } from './DeckWipeOverlay';
 import { DesktopHeroWorkflowStage } from './DesktopHeroWorkflowStage';
@@ -22,12 +21,7 @@ const REDUCED_MOTION_DURATION = 0.14;
 const FADE_TRANSITION_DURATION = 0.26;
 const HERO_TRANSITION_DURATION = 0.42;
 
-interface RenderSectionParams {
-  id: SectionId;
-  onNavigate: (next: SectionId) => void;
-}
-
-function renderSection({ id, onNavigate }: RenderSectionParams): ReactNode {
+function renderSection(id: SectionId): ReactNode {
   switch (id) {
     case 'beranda':
       return null;
@@ -37,8 +31,6 @@ function renderSection({ id, onNavigate }: RenderSectionParams): ReactNode {
       return <WorkflowSection />;
     case 'helper':
       return <HelperSection />;
-    case 'kontak':
-      return <ContactSection onNavigate={onNavigate} />;
   }
 }
 
@@ -198,10 +190,7 @@ export function LandingDeck() {
                           }}
                           className="absolute inset-0 h-full w-full"
                         >
-                          {renderSection({
-                            id: activeId,
-                            onNavigate: handleNavigate,
-                          })}
+                          {renderSection(activeId)}
                         </motion.div>
                       </AnimatePresence>
                     </main>
@@ -311,7 +300,7 @@ export function LandingDeck() {
                             ease: HERO_MOTION.smoothEase,
                           }}
                         >
-                          {renderSection({ id: activeId, onNavigate: handleNavigate })}
+                          {renderSection(activeId)}
                         </motion.div>
                       )}
                     </main>
