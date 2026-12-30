@@ -74,27 +74,22 @@ function ExplodeToggleButton({ active, onToggle }: { active: boolean; onToggle: 
 }
 
 export function LandingDeck() {
-  const { slide, activeId, isDesktop, handleNavigate: rawNavigate } = useDeckNavigation();
+  const { slide, activeId, isDesktop, handleNavigate } = useDeckNavigation();
   const stageHostRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const [stagePhase, setStagePhase] = useState<HeroStagePhase>('beranda');
-  const [isExploreExploded, setIsExploreExploded] = useState(false);
+  const [explodedSlideId, setExplodedSlideId] = useState<number | null>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
-
-  const handleNavigate = (next: SectionId): void => {
-    if (next !== 'alur') setIsExploreExploded(false);
-    rawNavigate(next);
-  };
 
   const isHero = activeId === 'beranda';
   const isAlur = activeId === 'alur';
-  const exploreExploded = isAlur && isExploreExploded;
+  const exploreExploded = isAlur && explodedSlideId === slide.transitionId;
   const exploreToggle = isAlur ? (
     <ExplodeToggleButton
       active={exploreExploded}
       onToggle={() => {
-        setIsExploreExploded((prev) => !prev);
+        setExplodedSlideId((prev) => (prev === slide.transitionId ? null : slide.transitionId));
       }}
     />
   ) : undefined;
@@ -214,9 +209,23 @@ export function LandingDeck() {
 
                 {/* Desktop Hero copy/backdrop overlay (stays visible during rotate, recedes on close) */}
                 {showHeroOverlay && (
-                  <div className="pointer-events-none absolute inset-0 z-10 h-full w-full">
+                  <motion.div
+                    initial={
+                      isHero && slide.previousId === 'alur' && !prefersReducedMotion
+                        ? { opacity: 0 }
+                        : false
+                    }
+                    animate={{ opacity: 1 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.34,
+                      delay:
+                        isHero && slide.previousId === 'alur' && !prefersReducedMotion ? 0.14 : 0,
+                      ease: HERO_MOTION.smoothEase,
+                    }}
+                    className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+                  >
                     <HeroSection heroSlotRef={heroSlotRef} hideInlineScene isReceding={isAlur} />
-                  </div>
+                  </motion.div>
                 )}
 
                 {/* Single persistent mounted desktop PC stage shared seamlessly across Beranda & Cara Kerja */}

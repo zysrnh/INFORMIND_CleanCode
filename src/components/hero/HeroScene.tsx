@@ -96,7 +96,7 @@ export function HeroScene({
 }: HeroSceneProps) {
   const projection = useMemo(() => createProjection(angle, elevation), [angle, elevation]);
   const { preview, selection, inspect } = usePreview();
-  const sceneRef = useInstallMotion(isRotating, projection.project);
+  const sceneRef = useInstallMotion(isRotating);
   const visiblePart = isRotating
     ? { hovered: null }
     : { hovered: selection.hovered, activeCable: selection.activeCable };

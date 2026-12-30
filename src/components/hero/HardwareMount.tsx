@@ -25,22 +25,19 @@ interface MountContentProps {
   id: MountId;
   isInstalled: boolean;
   isActive: boolean;
-  showBackdropRack: boolean;
+  isReadOnly: boolean;
 }
-function MountContent({ id, isInstalled, isActive, showBackdropRack }: MountContentProps) {
+function MountContent({ id, isInstalled, isActive, isReadOnly }: MountContentProps) {
   if (isInstalled && id !== 'cables')
     return (
-      <>
-        {showBackdropRack && <Rack id={id} />}
-        <g data-install={id}>
-          <HardwareModel id={id} isHighlighted={isActive} />
-        </g>
-      </>
+      <g data-install={id}>
+        <HardwareModel id={id} isHighlighted={isActive} />
+      </g>
     );
   return (
     <>
       <Rack id={id} />
-      <MountSlot id={id} active={isActive} />
+      {!isReadOnly && <MountSlot id={id} active={isActive} />}
     </>
   );
 }
@@ -68,12 +65,7 @@ export const HardwareMount = memo(function HardwareMount({
       isRotating={isRotating}
       isReadOnly={isReadOnly}
     >
-      <MountContent
-        id={id}
-        isInstalled={isInstalled}
-        isActive={isActive}
-        showBackdropRack={!isReadOnly}
-      />
+      <MountContent id={id} isInstalled={isInstalled} isActive={isActive} isReadOnly={isReadOnly} />
     </InspectablePart>
   );
 });
