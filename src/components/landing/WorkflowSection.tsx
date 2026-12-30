@@ -12,7 +12,6 @@ import { HERO_MOTION } from '@/constants/theme';
 import { EXPLODED_VIEWBOX, ORBIT_VIEWBOX } from '@/engine/iso';
 import { usePreview } from '@/hooks/usePreview';
 import { useOrbit } from '@/hooks/useOrbit';
-import { OrbitControls } from './OrbitControls';
 
 interface MobileStageProps {
   mode: 'beranda' | 'alur';
@@ -79,16 +78,6 @@ export function MobileHeroWorkflowStage({ mode, onNavigate, showCopy = false }: 
               {HERO_COPY.primaryCta}
             </Button>
           </div>
-        )}
-        {!isHero && (
-          <OrbitControls
-            zoom={orbit.zoom}
-            angle={orbit.angle}
-            onTurn={orbit.turn}
-            onTilt={orbit.tilt}
-            isTop={orbit.isTop}
-            onTop={orbit.topView}
-          />
         )}
       </div>
     </motion.section>

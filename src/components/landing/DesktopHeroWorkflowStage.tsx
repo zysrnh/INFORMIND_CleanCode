@@ -1,6 +1,5 @@
 'use client';
 
-import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { HeroScene } from '@/components/hero/HeroScene';
@@ -11,7 +10,6 @@ import { useHeroAutoRotate } from '@/hooks/useHeroAutoRotate';
 import { useHeroWorkflowTransition, type HeroStagePhase } from '@/hooks/useHeroWorkflowTransition';
 import { useOrbit } from '@/hooks/useOrbit';
 import { usePreview } from '@/hooks/usePreview';
-import { OrbitControls } from './OrbitControls';
 
 const SVG_W = 885;
 const SVG_H = 495;
@@ -21,8 +19,6 @@ const VIEWBOX_CENTER_X = 105 + SVG_W / 2;
 const VIEWBOX_CENTER_Y = 55 + SVG_H / 2;
 const DEFAULT_NAVBAR_TOP_PX = 84;
 const EXPLODE_SETTLE_MS = 1150;
-const UI_FOLLOW_DELAY_SEC = 0.28;
-const UI_FOLLOW_DURATION_SEC = 0.44;
 
 const RIG_ORIGIN = { x: 0.5 + ASM_CENTER_DX_RATIO, y: 0.5 + ASM_CENTER_DY_RATIO };
 
@@ -57,7 +53,6 @@ interface DesktopHeroWorkflowStageProps {
   stageHostRef: RefObject<HTMLDivElement | null>;
   heroSlotRef: RefObject<HTMLDivElement | null>;
   mainRef: RefObject<HTMLElement | null>;
-  toolsHost: HTMLDivElement | null;
   prefersReducedMotion: boolean;
   onPhaseChange?: (phase: HeroStagePhase) => void;
 }
@@ -124,7 +119,6 @@ export function DesktopHeroWorkflowStage({
   stageHostRef,
   heroSlotRef,
   mainRef,
-  toolsHost,
   prefersReducedMotion,
   onPhaseChange,
 }: DesktopHeroWorkflowStageProps) {
@@ -186,7 +180,6 @@ export function DesktopHeroWorkflowStage({
     [mainTopPx, slotMetrics, stageSize],
   );
 
-  const isAlur = mode === 'alur';
   const { preview } = usePreview();
   const [phaseForOrbit, setPhaseForOrbit] = useState<HeroStagePhase>(mode);
   const isOrbitInteractive = phaseForOrbit === 'alur';
@@ -242,10 +235,6 @@ export function DesktopHeroWorkflowStage({
   }, [transition.berandaCycle, transition.phase]);
 
   const hasEntered = enteredCycle === transition.berandaCycle;
-
-  const showWorkflowUi = isAlur && (transition.phase === 'closing' || transition.phase === 'alur');
-  const uiDelay = transition.fromBeranda && !prefersReducedMotion ? UI_FOLLOW_DELAY_SEC : 0;
-  const uiDuration = prefersReducedMotion ? 0 : UI_FOLLOW_DURATION_SEC;
 
   return (
     <motion.div
@@ -324,26 +313,6 @@ export function DesktopHeroWorkflowStage({
           </motion.div>
         </motion.div>
       </div>
-
-      {showWorkflowUi &&
-        toolsHost &&
-        createPortal(
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: uiDuration, delay: uiDelay, ease: HERO_MOTION.smoothEase }}
-          >
-            <OrbitControls
-              zoom={orbit.zoom}
-              angle={orbit.angle}
-              onTurn={orbit.turn}
-              onTilt={orbit.tilt}
-              isTop={orbit.isTop}
-              onTop={orbit.topView}
-            />
-          </motion.div>,
-          toolsHost,
-        )}
     </motion.div>
   );
 }

@@ -47,7 +47,6 @@ export function LandingDeck() {
   const stageHostRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
-  const [toolsHost, setToolsHost] = useState<HTMLDivElement | null>(null);
   const [stagePhase, setStagePhase] = useState<HeroStagePhase>('beranda');
   const prefersReducedMotion = Boolean(useReducedMotion());
 
@@ -111,11 +110,7 @@ export function LandingDeck() {
                         (showWorkflowNavbar ? 'pointer-events-auto' : 'pointer-events-none')
                       }
                     >
-                      <Navbar activeId={activeId} onNavigate={handleNavigate}>
-                        {isAlur && (
-                          <div className="absolute left-1/2 -translate-x-1/2" ref={setToolsHost} />
-                        )}
-                      </Navbar>
+                      <Navbar activeId={activeId} onNavigate={handleNavigate} />
                     </motion.div>
 
                     <main ref={mainRef} className="relative flex-1 overflow-hidden">
@@ -183,7 +178,6 @@ export function LandingDeck() {
                       stageHostRef={stageHostRef}
                       heroSlotRef={heroSlotRef}
                       mainRef={mainRef}
-                      toolsHost={toolsHost}
                       prefersReducedMotion={prefersReducedMotion}
                       onPhaseChange={setStagePhase}
                     />

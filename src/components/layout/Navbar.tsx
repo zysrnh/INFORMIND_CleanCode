@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { Button } from '@/components/ui/Button';
 import { NAVBAR_COPY, type SectionId } from '@/constants/landing';
 
 interface NavbarProps {
@@ -25,8 +24,8 @@ export function Navbar({ activeId, onNavigate, children }: NavbarProps) {
         <BrandLogo />
       </button>
       {children}
-      <div className={activeId === 'alur' ? '' : 'lg:hidden'}>
-        {activeId === 'beranda' ? (
+      {activeId === 'beranda' && (
+        <div className="lg:hidden">
           <button
             type="button"
             className="nb-focus min-h-11 cursor-pointer text-xs font-bold underline underline-offset-4"
@@ -36,12 +35,8 @@ export function Navbar({ activeId, onNavigate, children }: NavbarProps) {
           >
             {NAVBAR_COPY.glossaryCta}
           </button>
-        ) : (
-          <Button variant="compactPrimary" className="min-h-9 px-3 py-1 text-xs" href="/simulator">
-            {NAVBAR_COPY.startCta} ↗
-          </Button>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   );
 }
