@@ -252,13 +252,20 @@ export function FanRack({ isHighlighted }: { isHighlighted: boolean }) {
   );
 }
 
-export const RearWall = memo(function RearWall({ fitted }: { fitted: boolean }) {
+export const RearWall = memo(function RearWall({
+  fitted,
+  isHighlighted = false,
+}: {
+  fitted: boolean;
+  isHighlighted?: boolean;
+}) {
   const { reverseX } = useFacing();
   return (
     <IsoPart
       position={REAR}
       size={PANEL}
       tone="slate"
+      highlighted={isHighlighted}
       end={
         <g transform={!reverseX ? 'translate(1220 0) scale(-1 1)' : undefined}>
           {fitted ? (
@@ -301,6 +308,10 @@ export const RearWall = memo(function RearWall({ fitted }: { fitted: boolean }) 
     />
   );
 });
+
+export function RearFan({ isHighlighted }: { isHighlighted: boolean }) {
+  return <RearWall fitted isHighlighted={isHighlighted} />;
+}
 
 export function TopFans({ isHighlighted }: { isHighlighted: boolean }) {
   return (

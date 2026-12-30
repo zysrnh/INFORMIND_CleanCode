@@ -26,6 +26,7 @@ const ANGLES = {
   ssd: [30, 62],
   hdd: [18, 56],
   fans: [-27, 25],
+  rearfan: [153, 25],
   topfans: [27, 25],
   case: [0, 38],
   cables: [5, 48],

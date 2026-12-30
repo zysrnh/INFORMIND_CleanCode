@@ -1,7 +1,7 @@
 import { getStep } from '@/constants/assembly';
 import type { MountId } from '@/types/iso';
 import { useProjection } from '@/components/iso/ProjectionContext';
-import { FanRack, TopFans } from '@/components/iso/parts/CaseModel';
+import { FanRack, RearFan, TopFans } from '@/components/iso/parts/CaseModel';
 import { CoolerModel } from '@/components/iso/parts/CoolerModel';
 import { CpuModel } from '@/components/iso/parts/CpuModel';
 import { GpuModel } from '@/components/iso/parts/GpuModel';
@@ -34,6 +34,7 @@ const MODELS = {
   hdd: HddModel,
   paste: Paste,
   fans: FanRack,
+  rearfan: RearFan,
   topfans: TopFans,
 };
 

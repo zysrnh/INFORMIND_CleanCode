@@ -14,6 +14,7 @@ export const MOUNT_ORDER: readonly MountId[] = [
   'hdd',
   'gpu',
   'fans',
+  'rearfan',
   'topfans',
   'cables',
 ];
@@ -29,6 +30,7 @@ export const REQUIRES: Record<MountId, readonly MountId[]> = {
   psu: [],
   hdd: [],
   fans: [],
+  rearfan: [],
   topfans: [],
   cables: [],
 };
@@ -43,7 +45,7 @@ export const START_REQUIRED: readonly MountId[] = [
   'gpu',
 ];
 
-export type ExplodedPartId = Exclude<MountId, 'cables'> | 'rear';
+export type ExplodedPartId = Exclude<MountId, 'cables'>;
 
 export interface ExplodedConfig {
   dx: number;
@@ -56,7 +58,6 @@ export interface ExplodedConfig {
   shadowRx: number;
   shadowRy: number;
   shortLabel: string;
-  slotCenter?: { x: number; y: number; z: number };
 }
 
 export const EXPLODED_OFFSETS: Readonly<Record<ExplodedPartId, ExplodedConfig>> = {
@@ -192,7 +193,7 @@ export const EXPLODED_OFFSETS: Readonly<Record<ExplodedPartId, ExplodedConfig>> 
     shadowRy: 10,
     shortLabel: 'Fan Atas',
   },
-  rear: {
+  rearfan: {
     dx: -2.2,
     dy: 0,
     dz: 0,
@@ -203,7 +204,6 @@ export const EXPLODED_OFFSETS: Readonly<Record<ExplodedPartId, ExplodedConfig>> 
     shadowRx: 20,
     shadowRy: 9,
     shortLabel: 'Fan Belakang',
-    slotCenter: { x: -0.5, y: 2.2, z: 2.1 },
   },
 };
 

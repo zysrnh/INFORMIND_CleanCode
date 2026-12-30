@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { HardwareModel } from '@/components/iso/HardwareModel';
 import { InspectablePart } from './InspectablePart';
-import { EmptyRack } from '@/components/iso/parts/CaseModel';
+import { EmptyRack, RearWall } from '@/components/iso/parts/CaseModel';
 import { getStep } from '@/constants/assembly';
 import { getMountLabel, missingParent } from '@/engine/assembly';
 import { useWorkbench } from '@/hooks/useWorkbench';
@@ -16,6 +16,7 @@ interface HardwareMountProps extends HardwareInteraction {
   id: MountId;
 }
 function Rack({ id }: { id: MountId }) {
+  if (id === 'rearfan') return <RearWall fitted={false} />;
   if (id !== 'fans' && id !== 'topfans') return null;
   return <EmptyRack front={id === 'fans'} />;
 }

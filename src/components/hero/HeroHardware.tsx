@@ -4,10 +4,10 @@ import { ORBIT } from '@/constants/orbit';
 import { CableSlots, Wiring } from './Wiring';
 import { InspectablePart } from './InspectablePart';
 import { useProjection } from '@/components/iso/ProjectionContext';
-import { CaseModel, CaseGlass, EmptyRack, RearWall } from '@/components/iso/parts/CaseModel';
+import { CaseModel, CaseGlass, EmptyRack } from '@/components/iso/parts/CaseModel';
 import { BoardHeatsinks } from '@/components/iso/parts/MotherboardModel';
 import { WORKBENCH_TEXT as TEXT, EXPLODED_OFFSETS, getStep } from '@/constants/assembly';
-import { getMountLabel, missingParent } from '@/engine/assembly';
+import { missingParent } from '@/engine/assembly';
 import { RigPowerContext } from '@/hooks/useRigPower';
 import { useWorkbench } from '@/hooks/useWorkbench';
 import type { MountId } from '@/types/iso';
@@ -79,9 +79,11 @@ function InternalHardware(props: HeroHardwareProps) {
       {!isExploded && <Wiring layer="floor" {...props} />}
       {isExploded && (
         <g pointerEvents="none" opacity={0.72}>
-          {(['motherboard', 'psu', 'hdd'] as const).map((slotId) => (
-            <MountSlot key={slotId} id={slotId} active={false} />
-          ))}
+          {(['motherboard', 'psu', 'hdd'] as const)
+            .filter((slotId) => installed.includes(slotId))
+            .map((slotId) => (
+              <MountSlot key={slotId} id={slotId} active={false} />
+            ))}
         </g>
       )}
       {orderParts(frontX, frontY).map((id) => {
@@ -91,7 +93,7 @@ function InternalHardware(props: HeroHardwareProps) {
             <ExplodedPart
               config={EXPLODED_OFFSETS[id]}
               slotCenter={getStep(id).slotCenter}
-              enabled={isExploded}
+              enabled={isExploded && installed.includes(id)}
             >
               <HardwareMount {...props} id={id} />
               {id === 'motherboard' && installed.includes('motherboard') && (
@@ -99,11 +101,13 @@ function InternalHardware(props: HeroHardwareProps) {
                   <BoardHeatsinks foreground />
                 </g>
               )}
-              {isExploded && id === 'motherboard' && (
+              {isExploded && id === 'motherboard' && installed.includes('motherboard') && (
                 <g pointerEvents="none" opacity={0.65}>
-                  {(['cpu', 'ram', 'ssd', 'gpu'] as const).map((slotId) => (
-                    <MountSlot key={slotId} id={slotId} active={false} />
-                  ))}
+                  {(['cpu', 'ram', 'ssd', 'gpu'] as const)
+                    .filter((slotId) => installed.includes(slotId))
+                    .map((slotId) => (
+                      <MountSlot key={slotId} id={slotId} active={false} />
+                    ))}
                 </g>
               )}
             </ExplodedPart>
@@ -119,30 +123,26 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
   const { frontX, frontY } = useProjection();
   const { closed, installed, connected, power } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
-  const rearSlot = EXPLODED_OFFSETS.rear.slotCenter ?? { x: -0.5, y: 2.2, z: 2.1 };
   const rear = (
     <CaseWall key="rear" facing={-frontX}>
-      <ExplodedPart config={EXPLODED_OFFSETS.rear} slotCenter={rearSlot} enabled={isExploded}>
-        <InspectablePart
-          part="fans"
-          label={getMountLabel(installed.includes('fans'), getStep('fans').label)}
-          isDisabled={closed}
-          isRotating={props.isRotating}
-        >
-          <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
-            <RearWall fitted={installed.includes('fans')} />
-          </RigPowerContext.Provider>
-        </InspectablePart>
+      <ExplodedPart
+        config={EXPLODED_OFFSETS.rearfan}
+        slotCenter={getStep('rearfan').slotCenter}
+        enabled={isExploded && installed.includes('rearfan')}
+      >
+        <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
+          <HardwareMount {...props} id="rearfan" />
+        </RigPowerContext.Provider>
       </ExplodedPart>
     </CaseWall>
   );
   const front = (
     <CaseWall key="front" facing={frontX}>
-      {isExploded && <EmptyRack front />}
+      {isExploded && installed.includes('fans') && <EmptyRack front />}
       <ExplodedPart
         config={EXPLODED_OFFSETS.fans}
         slotCenter={getStep('fans').slotCenter}
-        enabled={isExploded}
+        enabled={isExploded && installed.includes('fans')}
       >
         <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
           <HardwareMount {...props} id="fans" />
@@ -152,11 +152,10 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
   );
   const roof = (
     <CaseWall key="roof" facing={-frontY}>
-      {isExploded && <EmptyRack front={false} />}
       <ExplodedPart
         config={EXPLODED_OFFSETS.topfans}
         slotCenter={getStep('topfans').slotCenter}
-        enabled={isExploded}
+        enabled={isExploded && installed.includes('topfans')}
       >
         <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
           <HardwareMount {...props} id="topfans" />

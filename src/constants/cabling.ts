@@ -124,7 +124,7 @@ export const CABLE_ROUTES: Record<CableId, CableRoute> = {
     end: [7.22, 0.58, 0.61],
   },
   rear_pwm: {
-    requires: ['motherboard', 'fans'],
+    requires: ['motherboard', 'rearfan'],
     purpose: 'Menghubungkan kipas belakang ke motherboard untuk mengatur pembuangan udara panas.',
     label: 'CHA FAN · Belakang',
     color: '#BAC6DF',

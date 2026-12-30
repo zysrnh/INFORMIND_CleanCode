@@ -114,14 +114,24 @@ export const HERO_STEPS: readonly HeroStep[] = [
   },
   {
     partId: 'fans',
-    purpose:
-      'Kipas depan memasukkan udara sejuk. Kipas belakang membuang udara panas dari dalam casing.',
-    label: 'Kipas casing',
-    shortLabel: 'ARGB',
+    purpose: 'Tiga kipas depan memasukkan udara sejuk ke dalam casing untuk menjaga suhu komponen.',
+    label: 'Kipas depan',
+    shortLabel: 'Fan depan',
     model: `${BRAND.montek} ARGB`,
     accent: 'lilac',
-    instruction: 'Tiga kipas depan menarik udara masuk, kipas belakang membuang udara panas.',
+    instruction: 'Pasang tiga kipas depan pada panel depan casing.',
     slotCenter: { x: 11.32, y: 5.4, z: 1.9 },
+  },
+  {
+    partId: 'rearfan',
+    purpose:
+      'Kipas belakang membuang udara panas dari area prosesor dan VRM keluar lewat bagian belakang casing.',
+    label: 'Kipas belakang',
+    shortLabel: 'Fan belakang',
+    model: `${BRAND.montek} ARGB 120`,
+    accent: 'lilac',
+    instruction: 'Pasang kipas pembuangan di dinding belakang casing.',
+    slotCenter: { x: -0.5, y: 2.2, z: 2.1 },
   },
   {
     partId: 'topfans',

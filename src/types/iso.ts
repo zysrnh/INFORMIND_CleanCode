@@ -52,6 +52,7 @@ export type HeroPartId =
   | 'hdd'
   | 'paste'
   | 'fans'
+  | 'rearfan'
   | 'topfans'
   | 'cables';
 
