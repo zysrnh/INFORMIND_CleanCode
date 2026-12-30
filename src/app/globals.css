@@ -295,7 +295,7 @@ code,
 
 @media (width < 64rem) {
   .deck-shell {
-    padding: max(1.35rem, env(safe-area-inset-top)) clamp(0.85rem, 4vw, 2.35rem)
+    padding: max(2.35rem, env(safe-area-inset-top)) clamp(0.85rem, 4vw, 2.35rem)
       max(1.5rem, env(safe-area-inset-bottom)) clamp(0.65rem, 3vw, 2rem);
   }
   .deck-ornaments [data-ornament='cpu'] {

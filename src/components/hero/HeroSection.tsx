@@ -1,8 +1,6 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/Button';
 import { HERO_COPY } from '@/constants/landing';
 import { EXPLODED_VIEWBOX } from '@/engine/iso';
 import { HeroBackdrop } from './HeroBackdrop';
@@ -11,12 +9,7 @@ import { HeroScene } from './HeroScene';
 const SPLIT_SPRING = { type: 'spring' as const, stiffness: 120, damping: 19, mass: 0.95 };
 const SPLIT_DELAY_SEC = 0.32;
 
-interface HeroSectionProps {
-  header?: ReactNode;
-  footer?: ReactNode;
-}
-
-export function HeroSection({ header, footer }: HeroSectionProps) {
+export function HeroSection() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const titleTransition = prefersReducedMotion
     ? { duration: 0 }
@@ -26,14 +19,11 @@ export function HeroSection({ header, footer }: HeroSectionProps) {
     <section
       id="beranda"
       aria-label="Beranda"
-      className="relative grid h-full max-h-dvh grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-hidden bg-surface"
+      className="relative grid h-full max-h-dvh grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-surface pt-8 pb-5 lg:pt-10 lg:pb-6"
     >
       <HeroBackdrop />
 
-      {/* Row 1: Header */}
-      <div className="relative z-20">{header}</div>
-
-      {/* Row 2: Visual (EDU | PC | RIG) */}
+      {/* Visual (EDU | PC | RIG) */}
       <div className="relative z-10 flex min-h-0 flex-col items-center justify-center gap-3 px-4 py-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8 lg:px-8">
         <h1 className="sr-only">EduRig</h1>
 
@@ -68,18 +58,12 @@ export function HeroSection({ header, footer }: HeroSectionProps) {
         </motion.span>
       </div>
 
-      {/* Row 3: Description + CTA */}
-      <div className="relative z-20 flex flex-col items-center gap-2.5 px-4 pt-1 pb-2 text-center lg:gap-3 lg:pb-3">
+      {/* Description */}
+      <div className="relative z-20 flex justify-center px-4 pt-2 text-center">
         <p className="max-w-[640px] text-balance text-sm leading-snug font-medium text-ink lg:text-base">
           {HERO_COPY.subtitle}
         </p>
-        <Button variant="lilac" href="/simulator" className="px-5 py-2 text-sm">
-          {HERO_COPY.primaryCta}
-        </Button>
       </div>
-
-      {/* Row 4: Bottom Navbar */}
-      <div className="relative z-20">{footer}</div>
     </section>
   );
 }

@@ -55,7 +55,7 @@ export function LandingDeck() {
 
   return (
     <AssemblyProvider inWorkflow={isAlur}>
-      <div className="deck-shell relative flex h-dvh items-center justify-center overflow-hidden bg-bg text-ink lg:py-6">
+      <div className="deck-shell relative flex h-dvh items-center justify-center overflow-hidden bg-bg text-ink lg:pt-10 lg:pb-6">
         <DeckBackdrop showOnMobile />
         <div className="deck-frame relative z-10 h-full w-full lg:max-w-[1480px]">
           <div
@@ -64,17 +64,16 @@ export function LandingDeck() {
           />
           <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[18px] border-2 border-ink bg-surface shadow-[3px_3px_0_var(--ink)] lg:rounded-[22px] lg:shadow-[7px_7px_0_var(--ink)]">
             {isHero ? (
-              <HeroSection
-                header={<Navbar activeId={activeId} onNavigate={handleNavigate} />}
-                footer={<DeckBottomRail activeId={activeId} onNavigate={handleNavigate} />}
-              />
+              <HeroSection />
             ) : (
               <>
-                <Navbar activeId={activeId} onNavigate={handleNavigate}>
-                  {isDesktop && isAlur && (
-                    <div className="absolute left-1/2 -translate-x-1/2" ref={setToolsHost} />
-                  )}
-                </Navbar>
+                <div className="shrink-0 pt-4 lg:pt-5">
+                  <Navbar activeId={activeId} onNavigate={handleNavigate}>
+                    {isDesktop && isAlur && (
+                      <div className="absolute left-1/2 -translate-x-1/2" ref={setToolsHost} />
+                    )}
+                  </Navbar>
+                </div>
 
                 {isDesktop ? (
                   <main ref={mainRef} className="relative flex-1 overflow-hidden">
@@ -157,8 +156,6 @@ export function LandingDeck() {
                     )}
                   </main>
                 )}
-
-                <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} />
               </>
             )}
 
@@ -172,6 +169,8 @@ export function LandingDeck() {
                 />
               )}
           </div>
+
+          <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} />
         </div>
       </div>
     </AssemblyProvider>
