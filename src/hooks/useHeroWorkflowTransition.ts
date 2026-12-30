@@ -29,12 +29,12 @@ const ACCESSORY_FADE_DELAY_MS = 320;
 const ACCESSORY_FADE_DURATION_MS = 300;
 const ZOOM_OVERLAP_DELAY_SEC = 0.29;
 const ZOOM_GLIDE_DURATION_SEC = 0.56;
-const RETURN_GLIDE_DURATION_SEC = 0.5;
-const RETURN_EXPLODE_OVERLAP_MS = 230;
+const RETURN_GLIDE_DURATION_SEC = 0.38;
 const PART_CLOSE_EASE = 'cubic-bezier(0.32, 0, 0.2, 1)';
 
 interface TransitionConfig {
   mode: 'beranda' | 'alur';
+  isExploreExploded: boolean;
   berandaPose: RigStagePose;
   alurPose: RigStagePose;
   targetHomeElev: number;
@@ -51,6 +51,7 @@ export interface HeroWorkflowTransitionState {
   berandaCycle: number;
   isExploded: boolean;
   isClosing: boolean;
+  keepExplodedOnReturn: boolean;
   activeAngle: number;
   activeElevation: number;
   activePreviewScale: number;
@@ -68,6 +69,7 @@ function stopMotionGroup(values: readonly MotionValue<number>[]): void {
 
 export function useHeroWorkflowTransition({
   mode,
+  isExploreExploded,
   berandaPose,
   alurPose,
   targetHomeElev,
@@ -82,7 +84,7 @@ export function useHeroWorkflowTransition({
   const [phase, setPhase] = useState<HeroStagePhase>(mode);
   const [fromBeranda, setFromBeranda] = useState(false);
   const [berandaCycle, setBerandaCycle] = useState(0);
-  const [isReturnExploding, setIsReturnExploding] = useState(false);
+  const [stayExplodedOnReturn, setStayExplodedOnReturn] = useState(false);
 
   const initialPose = mode === 'beranda' ? berandaPose : alurPose;
   const rigX = useMotionValue(initialPose.x);
@@ -110,6 +112,7 @@ export function useHeroWorkflowTransition({
     targetPreviewScale,
     orbit,
     phase,
+    isExploreExploded,
   });
 
   useLayoutEffect(() => {
@@ -120,6 +123,7 @@ export function useHeroWorkflowTransition({
       targetPreviewScale,
       orbit,
       phase,
+      isExploreExploded,
     };
   });
 
@@ -287,7 +291,7 @@ export function useHeroWorkflowTransition({
 
     if (mode === 'alur') {
       const runToAlur = async (): Promise<void> => {
-        setIsReturnExploding(false);
+        setStayExplodedOnReturn(false);
         const {
           berandaPose: heroPose,
           alurPose: workflowPose,
@@ -338,9 +342,14 @@ export function useHeroWorkflowTransition({
     }
 
     const runToBeranda = async (): Promise<void> => {
-      const { berandaPose: heroPose, orbit: currentOrbit, phase: prevPhase } = latestRef.current;
+      const {
+        berandaPose: heroPose,
+        orbit: currentOrbit,
+        phase: prevPhase,
+        isExploreExploded: wasExploded,
+      } = latestRef.current;
       setFromBeranda(false);
-      setIsReturnExploding(false);
+      setStayExplodedOnReturn(wasExploded);
 
       if (prefersReducedMotion) {
         currentOrbit.zoom.change(0);
@@ -350,15 +359,18 @@ export function useHeroWorkflowTransition({
         rigScale.set(heroPose.scale);
         elevMv.set(ORBIT.elevation);
         previewScaleMv.set(1);
-        setBerandaCycle((prev) => prev + 1);
+        if (!wasExploded) setBerandaCycle((prev) => prev + 1);
         setPhase('beranda');
         return;
       }
 
       const currentAngle = prevPhase === 'alur' ? currentOrbit.angle : heroRotate.angle;
       const currentElev = prevPhase === 'alur' ? currentOrbit.elevation : elevMv.get();
-      const startPreviewScale =
-        prevPhase === 'alur' ? latestRef.current.targetPreviewScale : previewScaleMv.get();
+      const startPreviewScale = wasExploded
+        ? 1
+        : prevPhase === 'alur'
+          ? latestRef.current.targetPreviewScale
+          : previewScaleMv.get();
       const delta = shortestAngleDelta(currentAngle, 0);
 
       returnAngleMv.set(currentAngle);
@@ -367,30 +379,26 @@ export function useHeroWorkflowTransition({
       currentOrbit.zoom.change(0);
       setPhase('returning');
 
-      const root = rigRootRef.current;
-      if (root) {
-        root.querySelectorAll<SVGElement>('[data-workflow-accessories]').forEach((el) => {
-          waapiRef.current.push(
-            el.animate(
-              [
-                { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' },
-                { opacity: 0, transform: 'translate3d(0px, -10px, 0px)' },
-              ],
-              {
-                duration: 180,
-                easing: 'ease-out',
-                fill: 'forwards',
-              },
-            ),
-          );
-        });
+      if (!wasExploded) {
+        const root = rigRootRef.current;
+        if (root) {
+          root.querySelectorAll<SVGElement>('[data-workflow-accessories]').forEach((el) => {
+            waapiRef.current.push(
+              el.animate(
+                [
+                  { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' },
+                  { opacity: 0, transform: 'translate3d(0px, -10px, 0px)' },
+                ],
+                {
+                  duration: 160,
+                  easing: 'ease-out',
+                  fill: 'forwards',
+                },
+              ),
+            );
+          });
+        }
       }
-
-      const explodeOverlapTimer = window.setTimeout(() => {
-        if (tokenRef.current !== token) return;
-        setBerandaCycle((prev) => prev + 1);
-        setIsReturnExploding(true);
-      }, RETURN_EXPLODE_OVERLAP_MS);
 
       const returnTransition = {
         duration: RETURN_GLIDE_DURATION_SEC,
@@ -406,10 +414,12 @@ export function useHeroWorkflowTransition({
       ];
 
       await Promise.all(controls.map((c) => c.finished));
-      window.clearTimeout(explodeOverlapTimer);
       if (tokenRef.current !== token) return;
       heroRotate.snapToDefault();
-      setIsReturnExploding(false);
+      if (!wasExploded) {
+        setBerandaCycle((prev) => prev + 1);
+      }
+      setStayExplodedOnReturn(false);
       setPhase('beranda');
     };
 
@@ -436,11 +446,9 @@ export function useHeroWorkflowTransition({
     };
   }, [cancelWaapi]);
 
+  const keepExplodedOnReturn = phase === 'returning' && stayExplodedOnReturn;
   const isExploded =
-    phase === 'beranda' ||
-    phase === 'rotating' ||
-    phase === 'closing' ||
-    (phase === 'returning' && isReturnExploding);
+    phase === 'beranda' || phase === 'rotating' || phase === 'closing' || keepExplodedOnReturn;
   const isClosing = phase === 'closing';
   const activeAngle =
     phase === 'alur' ? orbit.angle : phase === 'returning' ? returnAngleValue : heroRotate.angle;
@@ -462,6 +470,7 @@ export function useHeroWorkflowTransition({
     berandaCycle,
     isExploded,
     isClosing,
+    keepExplodedOnReturn,
     activeAngle,
     activeElevation,
     activePreviewScale,

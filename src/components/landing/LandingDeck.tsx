@@ -104,6 +104,7 @@ export function LandingDeck() {
   const isAlurSettling = isDesktop && isAlur && (stagePhase === 'closing' || stagePhase === 'alur');
 
   const showHeroOverlay = isHero || (isDesktop && isAlur && stagePhase !== 'alur');
+  const showDeckLayer = !isHero || (isDesktop && stagePhase === 'returning');
   const showWorkflowNavbar = !isHero && (!isAlur || isAlurSettling);
   const navbarDelay =
     isDesktop && isHeroWorkflowTransition && stagePhase === 'closing' && !prefersReducedMotion
@@ -126,7 +127,7 @@ export function LandingDeck() {
             {isDesktop ? (
               <>
                 {/* Desktop deck view: Navbar + active non-Hero section (underlies receding Hero) */}
-                {!isHero && (
+                {showDeckLayer && (
                   <div className="relative z-10 flex h-full min-h-0 w-full flex-col bg-surface">
                     <motion.div
                       initial={
@@ -142,8 +143,8 @@ export function LandingDeck() {
                         y: showWorkflowNavbar ? 0 : -10,
                       }}
                       transition={{
-                        duration: prefersReducedMotion ? 0 : 0.42,
-                        delay: navbarDelay,
+                        duration: prefersReducedMotion ? 0 : showWorkflowNavbar ? 0.42 : 0.2,
+                        delay: showWorkflowNavbar ? navbarDelay : 0,
                         ease: HERO_MOTION.smoothEase,
                       }}
                       className={

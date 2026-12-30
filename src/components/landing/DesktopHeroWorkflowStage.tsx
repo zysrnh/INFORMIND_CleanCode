@@ -278,6 +278,7 @@ export function DesktopHeroWorkflowStage({
 
   const transition = useHeroWorkflowTransition({
     mode,
+    isExploreExploded: explore.isExploded,
     berandaPose,
     alurPose,
     targetHomeElev,
@@ -305,7 +306,9 @@ export function DesktopHeroWorkflowStage({
   const stageClosing = transition.isClosing || explore.isClosing;
   const sceneExploded = transition.isExploded || explore.isExploded;
   const sceneSkipEntrance =
-    transition.phase === 'alur' ? explore.hasEntered || explore.isClosing : hasEntered;
+    transition.phase === 'alur'
+      ? explore.hasEntered || explore.isClosing
+      : transition.keepExplodedOnReturn || hasEntered;
 
   return (
     <motion.div
