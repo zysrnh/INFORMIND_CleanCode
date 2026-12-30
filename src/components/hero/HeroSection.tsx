@@ -33,7 +33,7 @@ export function HeroSection() {
           animate={{ x: 0, opacity: 1 }}
           transition={titleTransition}
           style={{ fontSize: 'clamp(64px, 10vw, 180px)' }}
-          className="leading-none font-bold tracking-[-0.06em] text-ink uppercase select-none [text-shadow:5px_5px_0_var(--pop-lilac)] lg:justify-self-end lg:text-right"
+          className="leading-none font-bold tracking-[-0.06em] text-text uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-end lg:text-right"
         >
           EDU
         </motion.span>
@@ -52,7 +52,7 @@ export function HeroSection() {
           animate={{ x: 0, opacity: 1 }}
           transition={titleTransition}
           style={{ fontSize: 'clamp(64px, 10vw, 180px)' }}
-          className="leading-none font-bold tracking-[-0.06em] text-pop-lilac uppercase select-none [text-shadow:5px_5px_0_var(--ink)] lg:justify-self-start lg:text-left"
+          className="leading-none font-bold tracking-[-0.06em] text-text-secondary uppercase select-none [text-shadow:var(--shadow-text)] lg:justify-self-start lg:text-left"
         >
           RIG
         </motion.span>
@@ -60,7 +60,7 @@ export function HeroSection() {
 
       {/* Description */}
       <div className="relative z-20 flex justify-center px-4 pt-2 text-center">
-        <p className="max-w-[640px] text-balance text-sm leading-snug font-medium text-ink lg:text-base">
+        <p className="max-w-[640px] text-balance text-sm leading-snug font-medium text-text-secondary lg:text-base">
           {HERO_COPY.subtitle}
         </p>
       </div>

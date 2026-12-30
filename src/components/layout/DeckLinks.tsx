@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { NAV_ITEMS, type SectionId } from '@/constants/landing';
-import { HERO_MOTION, POP_ACCENT_STYLES } from '@/constants/theme';
+import { HERO_MOTION } from '@/constants/theme';
 
 interface DeckLinksProps {
   activeId: SectionId;
@@ -8,9 +8,8 @@ interface DeckLinksProps {
 }
 export function DeckLinks({ activeId, onNavigate }: DeckLinksProps) {
   const prefersReducedMotion = useReducedMotion();
-  return NAV_ITEMS.map(({ id, label, accent }) => {
+  return NAV_ITEMS.map(({ id, label }) => {
     const isActive = id === activeId;
-    const color = POP_ACCENT_STYLES[accent].bg;
     return (
       <button
         key={id}
@@ -19,14 +18,17 @@ export function DeckLinks({ activeId, onNavigate }: DeckLinksProps) {
           onNavigate(id);
         }}
         aria-current={isActive ? 'page' : undefined}
-        className="deck-link nb-focus relative cursor-pointer rounded-md font-bold whitespace-nowrap text-ink transition-colors duration-200 hover:bg-bg lg:px-4 lg:py-1.5 lg:text-sm"
+        className={
+          'deck-link nb-focus relative cursor-pointer rounded-md font-bold whitespace-nowrap transition-colors duration-200 lg:px-4 lg:py-1.5 lg:text-sm ' +
+          (isActive ? 'text-on-accent' : 'text-text-secondary hover:bg-surface-alt hover:text-text')
+        }
       >
         {isActive && (
           <motion.span
             layoutId="deck-rail-active"
             aria-hidden="true"
             transition={prefersReducedMotion ? { duration: 0 } : HERO_MOTION.snapSpring}
-            className={'absolute inset-0 rounded-md border-2 border-ink ' + color}
+            className="absolute inset-0 rounded-md border border-border bg-accent"
           />
         )}
         <span className="relative z-10">{label}</span>

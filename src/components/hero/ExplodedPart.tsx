@@ -3,7 +3,6 @@
 import { memo, type CSSProperties, type ReactNode } from 'react';
 import { useProjection } from '@/components/iso/ProjectionContext';
 import type { ExplodedConfig } from '@/constants/assembly';
-import { THEME_COLORS } from '@/constants/theme';
 
 interface ExplodedPartProps {
   config: ExplodedConfig;
@@ -54,7 +53,7 @@ export const ExplodedPart = memo(function ExplodedPart({
           cy={start.y}
           rx={config.shadowRx}
           ry={config.shadowRy}
-          fill={THEME_COLORS.ink}
+          fill="var(--text)"
           opacity={shadowOpacity}
         />
         <line
@@ -63,7 +62,7 @@ export const ExplodedPart = memo(function ExplodedPart({
           y1={start.y}
           x2={endX}
           y2={endY - 4}
-          stroke={THEME_COLORS.lilac}
+          stroke="var(--accent)"
           strokeWidth={1.5}
           strokeDasharray="4 4"
         />
@@ -72,8 +71,8 @@ export const ExplodedPart = memo(function ExplodedPart({
           cx={start.x}
           cy={start.y}
           r={2.6}
-          fill={THEME_COLORS.lilac}
-          stroke={THEME_COLORS.ink}
+          fill="var(--accent)"
+          stroke="var(--text)"
           strokeWidth={1.2}
         />
         <circle
@@ -81,8 +80,8 @@ export const ExplodedPart = memo(function ExplodedPart({
           cx={start.x}
           cy={start.y}
           r={2.6}
-          fill={THEME_COLORS.lilac}
-          stroke={THEME_COLORS.ink}
+          fill="var(--accent)"
+          stroke="var(--text)"
           strokeWidth={1.2}
         />
       </g>
@@ -104,15 +103,15 @@ export const ExplodedPart = memo(function ExplodedPart({
           width={96}
           height={22}
           rx={11}
-          fill={THEME_COLORS.ink}
-          stroke={THEME_COLORS.lilac}
+          fill="var(--surface)"
+          stroke="var(--accent)"
           strokeWidth={1.6}
         />
         <text
           x={0}
           y={-7.5}
           textAnchor="middle"
-          fill={THEME_COLORS.white}
+          fill="var(--text)"
           fontSize={10.5}
           fontWeight={700}
           fontFamily="var(--font-mono), monospace"

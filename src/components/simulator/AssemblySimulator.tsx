@@ -3,6 +3,7 @@
 import { MotionConfig } from 'framer-motion';
 import Link from 'next/link';
 import { DeckBackdrop } from '@/components/landing/DeckBackdrop';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { BuildCanvas, type BuildCanvasProps } from '@/components/simulator/canvas/BuildCanvas';
 import { Button } from '@/components/ui/Button';
 import { NAVBAR_COPY } from '@/constants/landing';
@@ -50,19 +51,20 @@ function SimulatorHeader({ onReset }: { onReset: () => void }) {
           className="nb-focus flex items-center gap-2.5 rounded-full py-1"
           aria-label={SIMULATOR_TEXT.homeLabel}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-ink bg-pop-yellow font-mono text-xs font-bold text-ink shadow-[2px_2px_0_var(--ink)]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-border bg-surface-alt font-mono text-xs font-bold text-text shadow-[var(--shadow-sm)]">
             ER
           </span>
-          <span className="text-xl font-bold tracking-tight text-ink">{NAVBAR_COPY.brand}</span>
+          <span className="text-xl font-bold tracking-tight text-text">{NAVBAR_COPY.brand}</span>
         </Link>
-        <div className="hidden h-6 w-0.5 bg-ink/15 sm:block" aria-hidden="true" />
+        <div className="hidden h-6 w-0.5 bg-border sm:block" aria-hidden="true" />
         <div>
-          <h1 className="max-sm:sr-only text-lg font-bold tracking-tight text-ink sm:text-xl">
+          <h1 className="max-sm:sr-only text-lg font-bold tracking-tight text-text sm:text-xl">
             {SIMULATOR_TEXT.pageTitle}
           </h1>
         </div>
       </div>
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         <div className="hidden md:block">
           <Button variant="compactSecondary" href="/">
             {SIMULATOR_TEXT.home}

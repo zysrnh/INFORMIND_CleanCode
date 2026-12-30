@@ -13,7 +13,7 @@ function ControlsToggle() {
       type="button"
       aria-expanded={expanded}
       aria-controls="rig-controls"
-      className="nb-focus inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-ink bg-surface px-3 text-xs font-bold shadow-[2px_2px_0_var(--ink)] transition-colors hover:bg-pop-blue-soft aria-expanded:bg-pop-blue lg:px-4 lg:text-sm cursor-pointer"
+      className="nb-focus inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-border bg-surface px-3 text-xs font-bold text-text shadow-[var(--shadow-sm)] transition-colors hover:bg-surface-alt aria-expanded:bg-accent aria-expanded:text-on-accent lg:px-4 lg:text-sm cursor-pointer"
       onClick={toggle}
     >
       <svg
@@ -57,10 +57,10 @@ export function Navbar({ activeId, onNavigate, children }: NavbarProps) {
         }}
         className="nb-focus flex min-h-11 cursor-pointer items-center gap-2 rounded-full py-1 lg:gap-2.5"
       >
-        <span className="flex size-8 items-center justify-center rounded-xl border-2 border-ink bg-pop-lilac font-mono text-xs font-bold text-ink shadow-[2px_2px_0_var(--ink)] lg:size-9">
+        <span className="flex size-8 items-center justify-center rounded-xl border-2 border-border bg-surface-alt font-mono text-xs font-bold text-text shadow-[var(--shadow-sm)] lg:size-9">
           ER
         </span>
-        <span className="text-lg font-bold tracking-tight text-ink lg:text-xl">
+        <span className="text-lg font-bold tracking-tight text-text lg:text-xl">
           {NAVBAR_COPY.brand}
         </span>
       </button>

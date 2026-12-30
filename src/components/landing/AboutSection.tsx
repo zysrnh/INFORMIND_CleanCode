@@ -64,7 +64,6 @@ export function AboutSection() {
             <div className="mt-5 flex flex-wrap items-center gap-2">
               {LANDING_FEATURES.map((feature, index) => {
                 const isCurrent = index === activeIndex;
-                const btnStyle = POP_ACCENT_STYLES[feature.accent];
                 return (
                   <button
                     key={feature.code}
@@ -73,10 +72,10 @@ export function AboutSection() {
                       setActiveIndex(index);
                     }}
                     aria-label={`Lihat fitur ${feature.code}: ${feature.title}`}
-                    className={`nb-focus min-h-[40px] min-w-[44px] cursor-pointer rounded-full border-2 border-ink font-mono text-xs font-bold transition-all duration-200 ${
+                    className={`nb-focus min-h-[40px] min-w-[44px] cursor-pointer rounded-full border-2 border-border font-mono text-xs font-bold transition-all duration-200 ${
                       isCurrent
-                        ? `${btnStyle.bg} text-ink shadow-[2.5px_2.5px_0_var(--ink)]`
-                        : 'bg-surface text-ink hover:bg-pop-yellow-soft'
+                        ? 'bg-accent text-on-accent shadow-[var(--shadow-sm)]'
+                        : 'bg-surface text-text hover:bg-surface-alt'
                     }`}
                   >
                     {feature.code}

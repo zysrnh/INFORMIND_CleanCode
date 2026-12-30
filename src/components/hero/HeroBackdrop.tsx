@@ -10,11 +10,11 @@ function CornerPcbTraces() {
   return (
     <g
       fill="none"
-      stroke="var(--rig-highlight)"
+      stroke="var(--pcb-trace)"
       strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
-      opacity={0.14}
+      opacity={0.75}
     >
       {/* Top-left corner traces */}
       <path d="M0 44 H76 L112 80 H188" />

@@ -60,9 +60,9 @@ export function LandingDeck() {
         <div className="deck-frame relative z-10 h-full w-full lg:max-w-[1480px]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-[18px] border-2 border-ink bg-pop-lilac lg:translate-x-3 lg:translate-y-3 lg:rounded-[22px]"
+            className="pointer-events-none absolute inset-0 translate-x-[5px] translate-y-[5px] rounded-[18px] border-2 border-border bg-surface-alt lg:translate-x-3 lg:translate-y-3 lg:rounded-[22px]"
           />
-          <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[18px] border-2 border-ink bg-surface shadow-[3px_3px_0_var(--ink)] lg:rounded-[22px] lg:shadow-[7px_7px_0_var(--ink)]">
+          <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[18px] border-2 border-border bg-surface shadow-[var(--shadow-lg)] lg:rounded-[22px]">
             {isHero ? (
               <HeroSection />
             ) : (

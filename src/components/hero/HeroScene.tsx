@@ -5,7 +5,6 @@ import { AssemblyBase } from '@/components/iso/AssemblyBase';
 import { useProjection, ProjectionProvider } from '@/components/iso/ProjectionContext';
 import { WORKBENCH_TEXT as TEXT, getStep } from '@/constants/assembly';
 import { HERO_COPY } from '@/constants/landing';
-import { DECK_COLORS } from '@/constants/theme';
 import { PLATFORM_CENTER, DIORAMA_VIEWBOX, createProjection, orbitTransform } from '@/engine/iso';
 import { ORBIT } from '@/constants/orbit';
 import type { CableId } from '@/types/cabling';
@@ -54,14 +53,14 @@ function PartTooltip({ hovered, activeCable, isOrbitView }: PartTooltipProps) {
           width="166"
           height="36"
           rx="7"
-          fill={DECK_COLORS.ink}
-          stroke={DECK_COLORS.blue}
+          fill="var(--surface)"
+          stroke="var(--accent)"
           strokeWidth="1.5"
         />
-        <text y="-21" fill="white" textAnchor="middle" fontSize={11} fontWeight="bold">
+        <text y="-21" fill="var(--text)" textAnchor="middle" fontSize={11} fontWeight="bold">
           {route?.label ?? step.model}
         </text>
-        <text y="-7" fill={DECK_COLORS.blue} textAnchor="middle" fontSize={9}>
+        <text y="-7" fill="var(--text-secondary)" textAnchor="middle" fontSize={9}>
           {isMounted ? TEXT.removeHint : TEXT.installHint}
         </text>
       </g>

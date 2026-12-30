@@ -13,7 +13,7 @@ function DragLabel({ position, label }: DragLabelProps) {
   return createPortal(
     <span
       aria-hidden="true"
-      className="pointer-events-none fixed z-[999] translate-x-3 -translate-y-full rounded-full border-2 border-ink bg-pop-lilac px-3 py-1 text-xs font-bold text-ink shadow-[2px_2px_0_var(--ink)]"
+      className="pointer-events-none fixed z-[999] translate-x-3 -translate-y-full rounded-full border-2 border-border bg-accent px-3 py-1 text-xs font-bold text-on-accent shadow-[var(--shadow-sm)]"
       style={{ left: position.x, top: position.y }}
     >
       {label}
@@ -33,10 +33,10 @@ export function InventoryItem({ id }: InventoryItemProps) {
   const label = getMountLabel(isFitted, step.model);
   const color =
     dragging === id
-      ? 'bg-pop-lilac border-ink'
+      ? 'bg-accent text-on-accent border-border'
       : isFitted
-        ? 'bg-pop-mint-soft border-transparent'
-        : 'bg-white border-ink/40';
+        ? 'bg-surface-alt text-text border-transparent'
+        : 'bg-surface text-text border-border';
   const cursor = canDrag ? 'touch-none cursor-grab active:cursor-grabbing' : 'cursor-pointer';
   return (
     <>
@@ -49,7 +49,7 @@ export function InventoryItem({ id }: InventoryItemProps) {
         draggable={false}
         {...handlers}
         className={
-          'nb-focus flex select-none items-center justify-start gap-1 max-lg:min-h-11 max-lg:justify-center max-lg:px-0.5 max-lg:text-xs max-lg:leading-tight rounded-lg border-[1.5px] px-1.5 lg:max-xl:px-0.5 lg:max-xl:gap-0.5 py-1.5 text-[11px] font-bold transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-pop-lilac hover:shadow-[2px_2px_0_var(--ink)] active:translate-y-0 active:scale-[0.97] ' +
+          'nb-focus flex select-none items-center justify-start gap-1 max-lg:min-h-11 max-lg:justify-center max-lg:px-0.5 max-lg:text-xs max-lg:leading-tight rounded-lg border-[1.5px] px-1.5 lg:max-xl:px-0.5 lg:max-xl:gap-0.5 py-1.5 text-[11px] font-bold transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-accent hover:text-on-accent hover:shadow-[var(--shadow-sm)] active:translate-y-0 active:scale-[0.97] ' +
           color +
           ' ' +
           cursor

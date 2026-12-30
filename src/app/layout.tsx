@@ -22,13 +22,22 @@ export const metadata: Metadata = {
     'Platform edukasi STEM interaktif untuk belajar perakitan PC, validasi kompatibilitas komponen, estimasi daya PSU, dan troubleshooting POST.',
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('edurig-theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();`;
+
 interface RootLayoutProps {
   children: ReactNode;
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="id" className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen overflow-x-clip antialiased">
         <SmoothScroll />
         {children}

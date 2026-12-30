@@ -5,12 +5,12 @@ export type ButtonVariant =
   'primary' | 'accent' | 'lilac' | 'secondary' | 'compactPrimary' | 'compactSecondary';
 
 const VARIANT_CLASSES: Readonly<Record<ButtonVariant, string>> = {
-  primary: 'bg-ink text-bg px-6 py-3 text-[15px]',
-  accent: 'bg-pop-yellow text-ink px-6 py-3 text-[15px]',
-  lilac: 'bg-pop-lilac text-ink px-6 py-3 text-[15px]',
-  secondary: 'bg-surface text-ink px-6 py-3 text-[15px]',
-  compactPrimary: 'bg-pop-lilac text-ink px-4 py-2 text-sm',
-  compactSecondary: 'bg-surface text-ink px-4 py-2 text-sm',
+  primary: 'bg-accent text-on-accent px-6 py-3 text-[15px]',
+  accent: 'bg-surface-alt text-text px-6 py-3 text-[15px]',
+  lilac: 'bg-accent text-on-accent px-6 py-3 text-[15px]',
+  secondary: 'bg-surface text-text px-6 py-3 text-[15px]',
+  compactPrimary: 'bg-accent text-on-accent px-4 py-2 text-sm',
+  compactSecondary: 'bg-surface text-text px-4 py-2 text-sm',
 };
 
 const BASE_CLASSES =

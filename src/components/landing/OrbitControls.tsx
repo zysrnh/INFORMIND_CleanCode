@@ -123,7 +123,7 @@ export function OrbitControls({ angle, onTurn, onTilt, zoom, isTop, onTop }: Orb
           event.preventDefault();
           event.stopPropagation();
         }}
-        className="rig-tools flex items-center gap-0.5 rounded-full border-2 border-ink bg-surface p-0.5 shadow-[2px_2px_0_var(--ink)] lg:border-[1.5px] lg:shadow-none lg:bg-[var(--paper)]"
+        className="rig-tools flex items-center gap-0.5 rounded-full border-2 border-border bg-surface p-0.5 shadow-[var(--shadow-sm)] lg:border-[1.5px] lg:shadow-none lg:bg-bg-alt"
       >
         <TurnButton direction={-1} onTurn={onTurn} />
         <button

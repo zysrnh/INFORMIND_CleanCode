@@ -12,7 +12,7 @@ export function PostTerminal({ installed }: PostTerminalProps) {
     <div
       role="status"
       aria-live="polite"
-      className="workflow-panel-up pointer-events-auto overflow-hidden rounded-2xl border-2 border-ink bg-[var(--console-bg)] font-mono text-[10px] leading-relaxed text-[var(--console-text)] shadow-[3px_3px_0_var(--ink)]"
+      className="workflow-panel-up pointer-events-auto overflow-hidden rounded-2xl border-2 border-border bg-[var(--console-bg)] font-mono text-[10px] leading-relaxed text-[var(--console-text)] shadow-[var(--shadow-md)]"
     >
       <div className="flex items-center justify-between border-b border-white/15 bg-white/5 px-2.5 py-1.5 text-[10px] font-bold">
         <span>{WORKBENCH_TEXT.bios}</span>

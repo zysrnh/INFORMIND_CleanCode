@@ -16,7 +16,7 @@ const PADS = [
 
 function SolderMask() {
   return (
-    <g stroke="#537099" strokeWidth="1.4" fill="none" strokeLinejoin="round">
+    <g stroke="var(--pcb-trace)" strokeWidth="1.4" fill="none" strokeLinejoin="round">
       {LANES.map((d) => (
         <g key={d}>
           <path transform={'translate(' + String(d) + ' ' + String(d) + ')'} d="M-14 10H45L73 38" />
@@ -37,21 +37,43 @@ function SolderMask() {
       <path d="M108 184H134L156 162H181L206 137V107 M214 99V137L184 167H164L156 175 M222 91V128" />
       <path d="M0 202H48L84 166V135L106 113V86L83 63H66L47 44V0 M320 202H290L264 228V240" />
       {PADS.map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="3.1" stroke="#c7aa73" fill="#17233d" strokeWidth="1.6" />
+        <circle
+          key={x}
+          cx={x}
+          cy={y}
+          r="3.1"
+          stroke="var(--pcb-pad-stroke)"
+          fill="var(--pcb-pad-fill)"
+          strokeWidth="1.6"
+        />
       ))}
       <g transform="translate(43 99)">
-        <path d="M-5 4H34M-5 11H34M-5 18H34M-5 25H34" stroke="#8b9bb6" strokeWidth="3" />
-        <rect width="29" height="29" rx="2" fill="#121c32" stroke="#7083a6" />
-        <circle cx="6" cy="6" r="2" fill="#9dacce" stroke="none" />
+        <path d="M-5 4H34M-5 11H34M-5 18H34M-5 25H34" stroke="var(--pcb-pin)" strokeWidth="3" />
+        <rect
+          width="29"
+          height="29"
+          rx="2"
+          fill="var(--pcb-chip-fill)"
+          stroke="var(--pcb-chip-stroke)"
+        />
+        <circle cx="6" cy="6" r="2" fill="var(--pcb-pin)" stroke="none" />
       </g>
       <path
         d="M109 13H151M109 19H151 M276 144V98 M282 144V98"
-        stroke="#af996f"
+        stroke="var(--pcb-pad-stroke)"
         strokeWidth="3.5"
         strokeDasharray="3.5 4"
       />
-      <path d="M19 184H33M19 192H33M177 33H191M177 41H191" stroke="#a0adc4" strokeWidth="5" />
-      <path d="M23 184H29M23 192H29M181 33H187M181 41H187" stroke="#344264" strokeWidth="5" />
+      <path
+        d="M19 184H33M19 192H33M177 33H191M177 41H191"
+        stroke="var(--pcb-pin)"
+        strokeWidth="5"
+      />
+      <path
+        d="M23 184H29M23 192H29M181 33H187M181 41H187"
+        stroke="var(--pcb-chip-fill)"
+        strokeWidth="5"
+      />
     </g>
   );
 }

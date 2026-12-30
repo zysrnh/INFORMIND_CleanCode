@@ -2,6 +2,7 @@
 
 import type { SectionId } from '@/constants/landing';
 import { DeckLinks } from './DeckLinks';
+import { ThemeToggle } from './ThemeToggle';
 
 interface DeckBottomRailProps {
   activeId: SectionId;
@@ -13,9 +14,11 @@ export function DeckBottomRail({ activeId, onNavigate }: DeckBottomRailProps) {
     <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex -translate-y-1/2 items-center justify-center px-3 lg:px-6">
       <nav
         aria-label="Navigasi deck utama"
-        className="deck-rail pointer-events-auto flex items-center justify-between rounded-lg border-2 border-ink bg-surface p-1 sm:gap-1 shadow-[3px_3px_0_var(--ink)]"
+        className="deck-rail pointer-events-auto flex items-center justify-between rounded-lg border-2 border-border bg-surface p-1 sm:gap-1 shadow-[var(--shadow-md)]"
       >
         <DeckLinks activeId={activeId} onNavigate={onNavigate} />
+        <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+        <ThemeToggle />
       </nav>
     </div>
   );
