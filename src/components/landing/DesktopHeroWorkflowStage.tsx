@@ -1,16 +1,24 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { HeroScene } from '@/components/hero/HeroScene';
+import { EXPLODED_OFFSETS, getStep, type ExplodedPartId } from '@/constants/assembly';
 import { ORBIT } from '@/constants/orbit';
 import { HERO_MOTION } from '@/constants/theme';
-import { EXPLODED_BOUNDS, PLATFORM_CENTER, computeExplodedFit } from '@/engine/iso';
+import {
+  DEFAULT_PROJECTION,
+  EXPLODED_BOUNDS,
+  PLATFORM_CENTER,
+  computeExplodedFit,
+  createProjection,
+} from '@/engine/iso';
 import { useExploreExplode } from '@/hooks/useExploreExplode';
 import { useHeroAutoRotate } from '@/hooks/useHeroAutoRotate';
 import { useHeroWorkflowTransition, type HeroStagePhase } from '@/hooks/useHeroWorkflowTransition';
 import { useOrbit } from '@/hooks/useOrbit';
 import { usePreview } from '@/hooks/usePreview';
+import { ExplodePartCard } from './ExplodePartCard';
 
 const SVG_W = 885;
 const SVG_H = 495;
@@ -36,6 +44,7 @@ interface SlotMetrics {
 }
 
 interface StageGeometry {
+  scale: number;
   baseSvgW: number;
   baseSvgH: number;
   berandaX: number;
@@ -115,6 +124,7 @@ function computeStageGeometry(
     (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * exploreFitScale + mainOffsetY;
 
   return {
+    scale,
     baseSvgW,
     baseSvgH,
     berandaX,
@@ -129,6 +139,42 @@ function computeStageGeometry(
     exploreExplodedY,
     exploreExplodedScale,
     heightRatio,
+  };
+}
+
+function computePartFocusPose(
+  partId: ExplodedPartId,
+  angle: number,
+  elevation: number,
+  geo: StageGeometry,
+  stageWidth: number,
+  mainTopPx: number,
+) {
+  const { project, basis } = createProjection(angle, elevation);
+  const cfg = EXPLODED_OFFSETS[partId];
+  const origin = project(0, 0, 0);
+  const shifted = project(cfg.dx, cfg.dy, cfg.dz);
+  const { x, y, z } = getStep(partId).slotCenter;
+  const start = project(x, y, z);
+  const px = start.x + (shifted.x - origin.x);
+  const py = start.y + (shifted.y - origin.y);
+
+  const projectedHeight =
+    ORBIT.chassisWidth * Math.SQRT2 * basis.y + ORBIT.chassisHeight * basis.height;
+  const orbScale = Math.min(1, (ORBIT.fitHeight - 12) / projectedHeight);
+  const lift = (ORBIT.centerOffsetY * basis.height) / DEFAULT_PROJECTION.basis.height;
+
+  const svgX = PLATFORM_CENTER.x + (px - PLATFORM_CENTER.x) * orbScale;
+  const svgY = PLATFORM_CENTER.y - ORBIT.centerOffsetY + (py + lift - PLATFORM_CENTER.y) * orbScale;
+
+  const focusScale = Math.min(geo.exploreExplodedScale * 1.85, 1.9);
+  const renderScale = focusScale * geo.scale;
+  const leftOffset = -Math.min(145, stageWidth * 0.11);
+
+  return {
+    x: leftOffset + (VIEWBOX_CENTER_X - svgX) * renderScale,
+    y: (VIEWBOX_CENTER_Y - svgY) * renderScale + mainTopPx / 2,
+    scale: focusScale,
   };
 }
 
@@ -199,7 +245,7 @@ export function DesktopHeroWorkflowStage({
     [mainTopPx, slotMetrics, stageSize],
   );
 
-  const { preview } = usePreview();
+  const { preview, selection, inspect } = usePreview();
   const [phaseForOrbit, setPhaseForOrbit] = useState<HeroStagePhase>(mode);
   const isOrbitInteractive = phaseForOrbit === 'alur';
   const isHeroIdle = phaseForOrbit === 'beranda';
@@ -215,11 +261,41 @@ export function DesktopHeroWorkflowStage({
     rigRootRef,
   });
 
+  const focusedPart: ExplodedPartId | null =
+    isOrbitInteractive &&
+    explore.phase === 'exploded' &&
+    selection.pinned &&
+    selection.hovered &&
+    selection.hovered in EXPLODED_OFFSETS
+      ? (selection.hovered as ExplodedPartId)
+      : null;
+
+  useEffect(() => {
+    if (!focusedPart) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') inspect(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [focusedPart, inspect]);
+
   const berandaPose = useMemo(
     () => ({ x: geo.berandaX, y: geo.berandaY, scale: geo.berandaScale }),
     [geo.berandaScale, geo.berandaX, geo.berandaY],
   );
   const alurPose = useMemo(() => {
+    if (focusedPart) {
+      return computePartFocusPose(
+        focusedPart,
+        orbit.angle,
+        orbit.elevation,
+        geo,
+        stageSize.width,
+        mainTopPx,
+      );
+    }
     if (explore.useExplodedPose) {
       return {
         x: geo.exploreExplodedX,
@@ -232,15 +308,13 @@ export function DesktopHeroWorkflowStage({
       : { x: geo.alurX, y: geo.alurY, scale: 1 };
   }, [
     explore.useExplodedPose,
-    geo.alurX,
-    geo.alurY,
-    geo.exploreExplodedScale,
-    geo.exploreExplodedX,
-    geo.exploreExplodedY,
-    geo.previewScale,
-    geo.previewX,
-    geo.previewY,
+    focusedPart,
+    geo,
+    mainTopPx,
+    orbit.angle,
+    orbit.elevation,
     preview,
+    stageSize.width,
   ]);
 
   const targetHomeElev = preview ? ORBIT.previewElevation : ORBIT.elevation;
@@ -348,6 +422,7 @@ export function DesktopHeroWorkflowStage({
               isOrbitView
               isExploded={sceneExploded}
               isClosing={stageClosing}
+              focusedPart={focusedPart}
               skipExplodeEntrance={sceneSkipEntrance}
               angle={transition.activeAngle}
               elevation={transition.activeElevation}
@@ -363,6 +438,18 @@ export function DesktopHeroWorkflowStage({
           </motion.div>
         </motion.div>
       </div>
+
+      <AnimatePresence>
+        {focusedPart && (
+          <ExplodePartCard
+            partId={focusedPart}
+            prefersReducedMotion={prefersReducedMotion}
+            onClose={() => {
+              inspect(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

@@ -9,6 +9,7 @@ interface ExplodedPartProps {
   slotCenter: { x: number; y: number; z: number };
   anchorOffsetZ?: number;
   enabled: boolean;
+  isFocused?: boolean;
   children: ReactNode;
 }
 
@@ -26,6 +27,7 @@ export const ExplodedPart = memo(function ExplodedPart({
   slotCenter,
   anchorOffsetZ = 0,
   enabled,
+  isFocused = false,
   children,
 }: ExplodedPartProps) {
   const { project } = useProjection();
@@ -52,7 +54,7 @@ export const ExplodedPart = memo(function ExplodedPart({
   };
 
   return (
-    <g className="exploded-part" style={vars}>
+    <g className="exploded-part" data-focused={isFocused ? 'true' : undefined} style={vars}>
       <g pointerEvents="none">
         <ellipse
           cx={anchor.x}

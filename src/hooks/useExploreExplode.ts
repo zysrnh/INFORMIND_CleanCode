@@ -62,6 +62,11 @@ export function useExploreExplode({
     if (!root) return undefined;
     const token = tokenRef.current;
 
+    if (phase === 'assembled') {
+      cancelWaapi();
+      return undefined;
+    }
+
     if (phase === 'unplugging') {
       cancelWaapi();
       const anims: Animation[] = [];
@@ -165,7 +170,6 @@ export function useExploreExplode({
 
       void Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => {
         if (tokenRef.current !== token) return;
-        cancelWaapi();
         setPhase('assembled');
       });
     }

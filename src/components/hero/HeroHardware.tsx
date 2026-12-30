@@ -94,6 +94,7 @@ interface HeroHardwareProps extends HardwareInteraction {
   activeCable?: CableId;
   isExploded?: boolean;
   isClosing?: boolean;
+  focusedPart?: ExplodedPartId | null;
   skipExplodeEntrance?: boolean;
 }
 interface CaseWallProps {
@@ -158,6 +159,7 @@ function InternalHardware(props: HeroHardwareProps) {
               slotCenter={getStep(id).slotCenter}
               anchorOffsetZ={isExploded && BOARD_MOUNTED_IDS.has(id) ? boardDz : 0}
               enabled={isExploded && installed.includes(id)}
+              isFocused={props.focusedPart === id}
             >
               <HardwareMount {...props} id={id} isReadOnly={isExploded} />
               {id === 'motherboard' && installed.includes('motherboard') && (
@@ -194,6 +196,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
         config={EXPLODED_OFFSETS.rearfan}
         slotCenter={getStep('rearfan').slotCenter}
         enabled={isExploded && installed.includes('rearfan')}
+        isFocused={props.focusedPart === 'rearfan'}
       >
         <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
           <HardwareMount {...props} id="rearfan" isReadOnly={isExploded} />
@@ -207,6 +210,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
         config={EXPLODED_OFFSETS.fans}
         slotCenter={getStep('fans').slotCenter}
         enabled={isExploded && installed.includes('fans')}
+        isFocused={props.focusedPart === 'fans'}
       >
         <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
           <HardwareMount {...props} id="fans" isReadOnly={isExploded} />
@@ -220,6 +224,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
         config={EXPLODED_OFFSETS.topfans}
         slotCenter={getStep('topfans').slotCenter}
         enabled={isExploded && installed.includes('topfans')}
+        isFocused={props.focusedPart === 'topfans'}
       >
         <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
           <HardwareMount {...props} id="topfans" isReadOnly={isExploded} />
@@ -232,6 +237,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
       className={isExploded ? 'exploded-rig' : undefined}
       data-entered={props.skipExplodeEntrance ? 'true' : undefined}
       data-closing={isClosing ? 'true' : undefined}
+      data-has-focus={props.focusedPart ? 'true' : undefined}
     >
       {isClosed ? (
         <CaseModel fadeInLowerWall={isClosing} />

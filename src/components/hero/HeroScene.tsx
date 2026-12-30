@@ -3,7 +3,7 @@ import { usePreview } from '@/hooks/usePreview';
 import { useMemo } from 'react';
 import { AssemblyBase } from '@/components/iso/AssemblyBase';
 import { useProjection, ProjectionProvider } from '@/components/iso/ProjectionContext';
-import { WORKBENCH_TEXT as TEXT, getStep } from '@/constants/assembly';
+import { WORKBENCH_TEXT as TEXT, getStep, type ExplodedPartId } from '@/constants/assembly';
 import { HERO_COPY } from '@/constants/landing';
 import { PLATFORM_CENTER, DIORAMA_VIEWBOX, createProjection, orbitTransform } from '@/engine/iso';
 import { ORBIT } from '@/constants/orbit';
@@ -76,6 +76,7 @@ interface HeroSceneProps {
   isOrbitView?: boolean;
   isExploded?: boolean;
   isClosing?: boolean;
+  focusedPart?: ExplodedPartId | null;
   skipExplodeEntrance?: boolean;
   previewScale?: number;
   isRotating?: boolean;
@@ -88,6 +89,7 @@ export function HeroScene({
   isOrbitView = false,
   isExploded = false,
   isClosing = false,
+  focusedPart = null,
   skipExplodeEntrance = false,
   previewScale = 1,
   isRotating = false,
@@ -118,6 +120,7 @@ export function HeroScene({
             isRotating={isRotating}
             isExploded={isExploded}
             isClosing={isClosing}
+            focusedPart={focusedPart}
             skipExplodeEntrance={skipExplodeEntrance}
           />
           {!preview && !isExploded && <PartTooltip {...visiblePart} isOrbitView={isOrbitView} />}

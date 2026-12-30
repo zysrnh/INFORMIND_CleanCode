@@ -1,17 +1,19 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLayoutEffect, useRef } from 'react';
 import { HeroBackdrop } from '@/components/hero/HeroBackdrop';
 import { HeroCopy } from '@/components/hero/HeroCopy';
 import { HeroScene } from '@/components/hero/HeroScene';
 import { HeroWordmark } from '@/components/hero/HeroWordmark';
 import { Button } from '@/components/ui/Button';
+import { EXPLODED_OFFSETS, type ExplodedPartId } from '@/constants/assembly';
 import { HERO_COPY, type SectionId } from '@/constants/landing';
 import { HERO_MOTION } from '@/constants/theme';
 import { EXPLODED_VIEWBOX, ORBIT_VIEWBOX } from '@/engine/iso';
 import { usePreview } from '@/hooks/usePreview';
 import { useOrbit } from '@/hooks/useOrbit';
+import { ExplodePartCard } from './ExplodePartCard';
 
 interface MobileStageProps {
   mode: 'beranda' | 'alur';
@@ -26,9 +28,17 @@ export function MobileHeroWorkflowStage({
   onNavigate,
   showCopy = false,
 }: MobileStageProps) {
-  const { expanded } = usePreview();
+  const { expanded, selection, inspect } = usePreview();
   const isHero = mode === 'beranda';
   const showExploded = isHero || isExploreExploded;
+  const focusedPart: ExplodedPartId | null =
+    !isHero &&
+    isExploreExploded &&
+    selection.pinned &&
+    selection.hovered &&
+    selection.hovered in EXPLODED_OFFSETS
+      ? (selection.hovered as ExplodedPartId)
+      : null;
   const orbit = useOrbit(true, !isHero);
   const { attach } = orbit.zoom;
   const reduced = useReducedMotion();
@@ -72,6 +82,7 @@ export function MobileHeroWorkflowStage({
               isRotating={orbit.isRotating}
               isOrbitView={!isHero}
               isExploded={showExploded}
+              focusedPart={focusedPart}
               viewBox={showExploded ? EXPLODED_VIEWBOX : ORBIT_VIEWBOX}
             />
           </motion.div>
@@ -87,6 +98,17 @@ export function MobileHeroWorkflowStage({
           </div>
         )}
       </div>
+      <AnimatePresence>
+        {focusedPart && (
+          <ExplodePartCard
+            partId={focusedPart}
+            prefersReducedMotion={Boolean(reduced)}
+            onClose={() => {
+              inspect(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </motion.section>
   );
 }

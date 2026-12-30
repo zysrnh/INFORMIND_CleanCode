@@ -1243,15 +1243,27 @@ code,
   opacity: 0.34;
 }
 
+.exploded-rig[data-has-focus='true'] .exploded-part:not([data-focused='true']) {
+  opacity: 0.24;
+}
+
+.exploded-rig[data-has-focus='true'] .exploded-part[data-focused='true'] {
+  opacity: 1;
+}
+
+.exploded-part[data-focused='true'] .exploded-lift,
 .exploded-part:hover .exploded-lift {
   transform: translate3d(0, -10px, 0);
 }
 
+.exploded-part[data-focused='true'] .exploded-line,
 .exploded-part:hover .exploded-line {
   stroke-width: 2.4;
   opacity: 1;
 }
 
+.exploded-part[data-focused='true'] .exploded-dot,
+.exploded-part[data-focused='true'] .exploded-label,
 .exploded-part:hover .exploded-dot,
 .exploded-part:hover .exploded-label {
   opacity: 1;
