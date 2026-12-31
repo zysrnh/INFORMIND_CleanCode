@@ -25,11 +25,11 @@ export function ExplodePartCard({
       role="region"
       aria-label={step ? `Detail komponen ${step.label}` : 'Panduan mode Explode'}
       aria-live="polite"
-      initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
+      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 12 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: HERO_MOTION.smoothEase }}
-      className="pointer-events-none absolute right-5 bottom-5 left-5 z-30 max-w-[300px] text-left lg:top-1/2 lg:right-auto lg:bottom-auto lg:left-10 lg:w-[270px] lg:-translate-y-1/2"
+      className="pointer-events-none absolute right-5 bottom-5 left-5 z-30 max-w-[300px] text-left lg:top-1/2 lg:right-10 lg:bottom-auto lg:left-auto lg:w-[270px] lg:-translate-y-1/2"
     >
       <AnimatePresence mode="wait" initial={false}>
         {step ? (
