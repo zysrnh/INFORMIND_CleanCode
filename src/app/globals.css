@@ -1906,7 +1906,9 @@ code,
   }
   .about-lab {
     grid-template-rows: minmax(0, 1fr) auto auto;
-    gap: 12px;
+    gap: 10px;
+    padding-top: 10px;
+    padding-bottom: 12px;
   }
   .about-main {
     min-height: 0;

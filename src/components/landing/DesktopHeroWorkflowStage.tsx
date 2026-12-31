@@ -132,10 +132,10 @@ function computeStageGeometry(
   // Fit the assembled rig cleanly inside the right-hand .about-rig showcase slot.
   const aboutSvgScale = aboutSlotMetrics
     ? Math.min(
-        (aboutSlotMetrics.width * 0.96) / ORBIT.fitWidth,
-        (aboutSlotMetrics.height * 0.96) / ORBIT.fitHeight,
+        (aboutSlotMetrics.width * 0.78) / ORBIT.fitWidth,
+        (aboutSlotMetrics.height * 0.78) / ORBIT.fitHeight,
       )
-    : scale * 0.62;
+    : scale * 0.56;
   const aboutScale = aboutSvgScale / scale;
   const aboutCx = aboutSlotMetrics ? aboutSlotMetrics.cx : width * 0.67;
   const aboutCy = aboutSlotMetrics ? aboutSlotMetrics.cy : height * 0.36;
