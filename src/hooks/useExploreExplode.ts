@@ -55,9 +55,14 @@ export function useExploreExplode({
   const [cycle, setCycle] = useState(0);
 
   const tokenRef = useRef(0);
+  const cycleRef = useRef(0);
   const prevSettledRef = useRef(isAlurSettled);
   const prevEnabledRef = useRef(isAlurSettled && enabled);
   const waapiRef = useRef<Animation[]>([]);
+
+  useLayoutEffect(() => {
+    cycleRef.current = cycle;
+  }, [cycle]);
 
   const cancelWaapi = useCallback(() => {
     waapiRef.current.forEach((anim) => {
@@ -226,7 +231,7 @@ export function useExploreExplode({
       const snapTimer = window.setTimeout(() => {
         if (targetEnabled) {
           if (skipEntranceOnSnap) {
-            setEnteredCycle(cycle);
+            setEnteredCycle(cycleRef.current);
           } else {
             setCycle((c) => c + 1);
           }
@@ -257,15 +262,7 @@ export function useExploreExplode({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [
-    cancelWaapi,
-    cycle,
-    enabled,
-    isAlurSettled,
-    prefersReducedMotion,
-    skipEntranceOnSnap,
-    snapOnSettle,
-  ]);
+  }, [cancelWaapi, enabled, isAlurSettled, prefersReducedMotion, skipEntranceOnSnap, snapOnSettle]);
 
   useEffect(() => {
     return () => {

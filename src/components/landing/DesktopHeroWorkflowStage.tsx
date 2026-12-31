@@ -136,10 +136,10 @@ function computeStageGeometry(
   // Fit the assembled or exploded rig cleanly inside the right-hand .about-rig showcase slot.
   const aboutSvgScale = aboutSlotMetrics
     ? Math.min(
-        (aboutSlotMetrics.width * 0.78) / ORBIT.fitWidth,
-        (aboutSlotMetrics.height * 0.78) / ORBIT.fitHeight,
+        (aboutSlotMetrics.width * 0.9) / ORBIT.fitWidth,
+        (aboutSlotMetrics.height * 0.9) / ORBIT.fitHeight,
       )
-    : scale * 0.56;
+    : scale * 0.64;
   const aboutScale = aboutSvgScale / scale;
   const aboutCx = aboutSlotMetrics ? aboutSlotMetrics.cx : width * 0.67;
   const aboutCy = aboutSlotMetrics ? aboutSlotMetrics.cy : height * 0.36;
@@ -151,10 +151,10 @@ function computeStageGeometry(
 
   const aboutExplodedSvgScale = aboutSlotMetrics
     ? Math.min(
-        (aboutSlotMetrics.width * 0.88) / EXPLODED_BOUNDS.width,
-        (aboutSlotMetrics.height * 0.88) / EXPLODED_BOUNDS.height,
+        (aboutSlotMetrics.width * 1.06) / EXPLODED_BOUNDS.width,
+        (aboutSlotMetrics.height * 1.06) / EXPLODED_BOUNDS.height,
       )
-    : scale * 0.48;
+    : scale * 0.58;
   const aboutExplodedScale = aboutExplodedSvgScale / scale;
   const aboutExplodedX =
     aboutCx - width / 2 + (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * aboutExplodedSvgScale;
@@ -407,18 +407,28 @@ export function DesktopHeroWorkflowStage({
     mode !== 'alur' && transition.phase === 'alur' && explore.rawPhase === 'exploded';
   const isLeavingExplodedAbout =
     mode !== 'about' && transition.phase === 'about' && aboutExplode.rawPhase === 'exploded';
+  const isEnteringExplodedAbout =
+    mode === 'about' &&
+    transition.phase === 'about' &&
+    aboutExploded &&
+    transition.aboutArrivedExploded &&
+    aboutExplode.rawPhase === 'assembled';
   const stageClosing = transition.isClosing || explore.isClosing || aboutExplode.isClosing;
   const sceneExploded =
     transition.isExploded ||
     explore.isExploded ||
     aboutExplode.isExploded ||
     isLeavingExplodedAlur ||
-    isLeavingExplodedAbout;
+    isLeavingExplodedAbout ||
+    isEnteringExplodedAbout;
   const sceneSkipEntrance =
     transition.phase === 'alur'
       ? explore.hasEntered || explore.isClosing || isLeavingExplodedAlur
       : transition.phase === 'about'
-        ? aboutExplode.hasEntered || aboutExplode.isClosing || isLeavingExplodedAbout
+        ? aboutExplode.hasEntered ||
+          aboutExplode.isClosing ||
+          isLeavingExplodedAbout ||
+          isEnteringExplodedAbout
         : transition.keepExplodedOnReturn || hasEntered;
 
   const isShowcaseMode =
