@@ -1562,6 +1562,7 @@ code,
 .manual-faq summary span {
   color: var(--accent);
   font-size: 20px;
+  transition: transform 200ms ease;
 }
 .manual-faq details[open] summary span {
   transform: rotate(45deg);
@@ -2077,8 +2078,21 @@ code,
   .manual-object {
     padding: 0;
   }
+  .manual-object .manual-artwork {
+    transform: scale(1.08);
+  }
   .manual-index-item {
     padding-block: clamp(12px, 2.2vh, 22px);
+    padding-inline: 12px;
+  }
+  .manual-faq {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-right: 4px;
+  }
+  .manual-faq::-webkit-scrollbar {
+    display: none;
   }
   .about-main {
     grid-template-columns: 0.85fr 1.65fr;

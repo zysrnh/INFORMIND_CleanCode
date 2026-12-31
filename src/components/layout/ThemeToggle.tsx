@@ -25,7 +25,7 @@ export function ThemeToggle() {
       onClick={handleToggle}
       aria-label="Ubah tema gelap atau terang"
       title="Ubah tema gelap / terang"
-      className="nb-focus flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-text transition-colors duration-200 hover:bg-surface-alt"
+      className="nb-focus flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-text transition-colors duration-200 hover:bg-surface-alt"
     >
       {/* Sun icon (shown in dark mode to switch to light) */}
       <svg

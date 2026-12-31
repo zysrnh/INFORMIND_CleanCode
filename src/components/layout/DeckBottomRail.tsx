@@ -18,7 +18,7 @@ export function DeckBottomRail({ activeId, onNavigate }: DeckBottomRailProps) {
       >
         <DeckLinks activeId={activeId} onNavigate={onNavigate} />
       </nav>
-      <div className="deck-theme-control pointer-events-auto absolute right-3 rounded-full border-2 border-border bg-surface p-1 shadow-[var(--shadow-sm)] lg:right-6">
+      <div className="deck-theme-control pointer-events-auto absolute right-3 rounded-full border-2 border-border bg-surface p-0.5 shadow-[var(--shadow-sm)] lg:right-6">
         <ThemeToggle />
       </div>
     </div>

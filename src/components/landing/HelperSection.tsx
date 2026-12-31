@@ -68,20 +68,32 @@ export function HelperSection() {
               label={`Ilustrasi ${slot.label}`}
             />
           </motion.div>
-          <div className="manual-callout">
+          <motion.div
+            key={`callout-${slot.category}`}
+            initial={reduced ? false : { opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="manual-callout"
+          >
             <span aria-hidden="true">↳</span>
             <div>
               <strong>{note[1]}</strong>
               <p>{note[2]}</p>
             </div>
-          </div>
-          <div className="manual-instruction">
+          </motion.div>
+          <motion.div
+            key={`instruction-${slot.category}`}
+            initial={reduced ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="manual-instruction"
+          >
             <span className="manual-step">0{slot.stepOrder}</span>
             <div>
               <h3>{slot.label}</h3>
               <p>{slot.instruction}</p>
             </div>
-          </div>
+          </motion.div>
         </div>
         <aside className="manual-faq">
           <h3>Masih bingung?</h3>
