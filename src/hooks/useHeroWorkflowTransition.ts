@@ -38,6 +38,8 @@ const PART_CLOSE_EASE = 'cubic-bezier(0.32, 0, 0.2, 1)';
 interface TransitionConfig {
   mode: RigStageMode;
   isExploreExploded: boolean;
+  aboutWantsExploded: boolean;
+  isAboutExploded: boolean;
   berandaPose: RigStagePose;
   alurPose: RigStagePose;
   aboutPose: RigStagePose;
@@ -48,6 +50,7 @@ interface TransitionConfig {
   heroRotate: HeroAutoRotate;
   orbit: ReturnType<typeof useOrbit>;
   onPhaseChange?: (phase: HeroStagePhase) => void;
+  onAboutArrivedExploded?: (arrivedExploded: boolean) => void;
 }
 
 export interface HeroWorkflowTransitionState {
@@ -57,6 +60,7 @@ export interface HeroWorkflowTransitionState {
   isExploded: boolean;
   isClosing: boolean;
   keepExplodedOnReturn: boolean;
+  aboutArrivedExploded: boolean;
   activeAngle: number;
   activeElevation: number;
   activePreviewScale: number;
@@ -75,6 +79,8 @@ function stopMotionGroup(values: readonly MotionValue<number>[]): void {
 export function useHeroWorkflowTransition({
   mode,
   isExploreExploded,
+  aboutWantsExploded,
+  isAboutExploded,
   berandaPose,
   alurPose,
   aboutPose,
@@ -85,6 +91,7 @@ export function useHeroWorkflowTransition({
   heroRotate,
   orbit,
   onPhaseChange,
+  onAboutArrivedExploded,
 }: TransitionConfig): HeroWorkflowTransitionState {
   const orbitCtx = useContext(OrbitContext);
   const [phase, setPhase] = useState<HeroStagePhase>(mode);
@@ -92,6 +99,7 @@ export function useHeroWorkflowTransition({
   const [berandaCycle, setBerandaCycle] = useState(0);
   const [settledCycle, setSettledCycle] = useState(-1);
   const [stayExplodedOnReturn, setStayExplodedOnReturn] = useState(false);
+  const [aboutArrivedExploded, setAboutArrivedExploded] = useState(false);
 
   const initialPose = mode === 'beranda' ? berandaPose : mode === 'about' ? aboutPose : alurPose;
   const rigX = useMotionValue(initialPose.x);
@@ -124,6 +132,8 @@ export function useHeroWorkflowTransition({
     phase,
     berandaCycle,
     isExploreExploded,
+    aboutWantsExploded,
+    isAboutExploded,
   });
 
   useLayoutEffect(() => {
@@ -137,6 +147,8 @@ export function useHeroWorkflowTransition({
       phase,
       berandaCycle,
       isExploreExploded,
+      aboutWantsExploded,
+      isAboutExploded,
     };
   });
 
@@ -161,10 +173,22 @@ export function useHeroWorkflowTransition({
       return undefined;
     }
     if (phase === 'about') {
-      rigX.set(aboutPose.x);
-      rigY.set(aboutPose.y);
-      rigScale.set(aboutPose.scale);
-      return undefined;
+      if (prefersReducedMotion) {
+        rigX.set(aboutPose.x);
+        rigY.set(aboutPose.y);
+        rigScale.set(aboutPose.scale);
+        return undefined;
+      }
+      const controls = [
+        animate(rigX, aboutPose.x, { duration: 0.42, ease: HERO_MOTION.smoothEase }),
+        animate(rigY, aboutPose.y, { duration: 0.42, ease: HERO_MOTION.smoothEase }),
+        animate(rigScale, aboutPose.scale, { duration: 0.42, ease: HERO_MOTION.smoothEase }),
+      ];
+      return () => {
+        controls.forEach((c) => {
+          c.stop();
+        });
+      };
     }
     if (phase === 'alur') {
       if (prefersReducedMotion) {
@@ -332,11 +356,19 @@ export function useHeroWorkflowTransition({
           targetPreviewScale: previewTarget,
           orbit: currentOrbit,
           phase: startPhase,
-          isExploreExploded: wasExploded,
+          isExploreExploded: wasExploreExploded,
+          aboutWantsExploded: wantAboutExploded,
+          isAboutExploded: wasAboutExploded,
         } = latestRef.current;
         const targetPose = targetMode === 'about' ? showcasePose : workflowPose;
         const targetElev = targetMode === 'about' ? ORBIT.elevation : homeElev;
         const targetScale = targetMode === 'about' ? 1 : previewTarget;
+        const targetWantsExploded = targetMode === 'about' && wantAboutExploded;
+        const startIsExploded =
+          startPhase === 'beranda' ||
+          startPhase === 'rotating' ||
+          (startPhase === 'alur' && wasExploreExploded) ||
+          (startPhase === 'about' && wasAboutExploded);
 
         if (prefersReducedMotion) {
           currentOrbit.zoom.change(0);
@@ -348,16 +380,94 @@ export function useHeroWorkflowTransition({
           elevMv.set(targetElev);
           previewScaleMv.set(targetScale);
           setFromBeranda(false);
+          setAboutArrivedExploded(targetWantsExploded && startIsExploded);
+          onAboutArrivedExploded?.(targetWantsExploded && startIsExploded);
           setPhase(targetMode);
           return;
         }
 
-        const isCrossAssembled =
-          (startPhase === 'alur' && targetMode === 'about' && !wasExploded) ||
-          (startPhase === 'about' && targetMode === 'alur');
+        // Case 1: Target wants exploded (Tentang tabs 1-3) -> glide smoothly into .about-rig.
+        if (targetWantsExploded) {
+          setFromBeranda(startPhase === 'beranda' || startPhase === 'rotating');
+          if (startPhase === 'beranda' || startPhase === 'rotating') {
+            rigX.set(heroPose.x);
+            rigY.set(heroPose.y);
+            rigScale.set(heroPose.scale);
+            elevMv.set(ORBIT.elevation);
+            previewScaleMv.set(1);
 
-        if (isCrossAssembled) {
+            if (Math.abs(shortestAngleDelta(heroRotate.angle, 0)) > 0.5) {
+              setPhase('rotating');
+              const rotated = await heroRotate.rotateToDefault();
+              if (!rotated || tokenRef.current !== token) return;
+            } else {
+              heroRotate.snapToDefault();
+            }
+            if (tokenRef.current !== token) return;
+          }
+
+          const currentAngle = startPhase === 'alur' ? currentOrbit.angle : 0;
+          const currentElev = startPhase === 'alur' ? currentOrbit.elevation : ORBIT.elevation;
+          const currentPreviewScale =
+            startPhase === 'alur' && !wasExploreExploded ? previewTarget : 1;
+          const delta = shortestAngleDelta(currentAngle, 0);
+
+          setStayExplodedOnReturn(startIsExploded);
+          setAboutArrivedExploded(startIsExploded);
+          onAboutArrivedExploded?.(startIsExploded);
+          returnAngleMv.set(currentAngle);
+          elevMv.set(currentElev);
+          previewScaleMv.set(currentPreviewScale);
+          currentOrbit.zoom.change(0);
+          setPhase('returning');
+
+          if (!startIsExploded) {
+            const root = rigRootRef.current;
+            if (root) {
+              root.querySelectorAll<SVGElement>('[data-workflow-accessories]').forEach((el) => {
+                waapiRef.current.push(
+                  el.animate(
+                    [
+                      { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' },
+                      { opacity: 0, transform: 'translate3d(0px, -10px, 0px)' },
+                    ],
+                    { duration: 160, easing: 'ease-out', fill: 'forwards' },
+                  ),
+                );
+              });
+            }
+          }
+
+          const glideTransition = {
+            duration: CROSS_GLIDE_DURATION_SEC,
+            ease: HERO_MOTION.smoothEase,
+          };
+          const controls = [
+            animate(rigX, targetPose.x, glideTransition),
+            animate(rigY, targetPose.y, glideTransition),
+            animate(rigScale, targetPose.scale, glideTransition),
+            animate(elevMv, ORBIT.elevation, glideTransition),
+            animate(previewScaleMv, 1, glideTransition),
+          ];
+          if (Math.abs(delta) > 0.5) {
+            controls.push(animate(returnAngleMv, currentAngle + delta, glideTransition));
+          } else {
+            returnAngleMv.set(0);
+          }
+
+          await Promise.all(controls.map((c) => c.finished));
+          if (tokenRef.current !== token) return;
+          heroRotate.snapToDefault();
+          setStayExplodedOnReturn(false);
+          setPhase('about');
+          return;
+        }
+
+        // Case 2: Both start and target are assembled -> direct cross-glide without closing/exploding.
+        if (!startIsExploded) {
           setFromBeranda(false);
+          setAboutArrivedExploded(false);
+          onAboutArrivedExploded?.(false);
           const currentAngle = startPhase === 'alur' ? currentOrbit.angle : 0;
           const currentElev = startPhase === 'alur' ? currentOrbit.elevation : ORBIT.elevation;
           const currentPreviewScale = startPhase === 'alur' ? previewTarget : 1;
@@ -394,7 +504,10 @@ export function useHeroWorkflowTransition({
           return;
         }
 
+        // Case 3: Start is exploded (Beranda or Tentang-exploded) and target is assembled -> close + zoom/glide.
         closingTargetRef.current = targetMode;
+        setAboutArrivedExploded(false);
+        onAboutArrivedExploded?.(false);
         setFromBeranda(startPhase === 'beranda' || startPhase === 'rotating');
         if (startPhase === 'beranda' || startPhase === 'rotating') {
           rigX.set(heroPose.x);
@@ -428,8 +541,11 @@ export function useHeroWorkflowTransition({
         berandaPose: heroPose,
         orbit: currentOrbit,
         phase: prevPhase,
-        isExploreExploded: wasExploded,
+        isExploreExploded: wasExploreExploded,
+        isAboutExploded: wasAboutExploded,
       } = latestRef.current;
+      const wasExploded =
+        (prevPhase === 'alur' && wasExploreExploded) || (prevPhase === 'about' && wasAboutExploded);
       setFromBeranda(false);
       setStayExplodedOnReturn(wasExploded);
 
@@ -532,6 +648,7 @@ export function useHeroWorkflowTransition({
     elevMv,
     heroRotate,
     mode,
+    onAboutArrivedExploded,
     prefersReducedMotion,
     previewScaleMv,
     returnAngleMv,
@@ -580,6 +697,7 @@ export function useHeroWorkflowTransition({
     isExploded,
     isClosing,
     keepExplodedOnReturn,
+    aboutArrivedExploded,
     activeAngle,
     activeElevation,
     activePreviewScale,

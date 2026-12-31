@@ -8,7 +8,8 @@ export interface AboutFeatureItem {
   title: string;
   label: string;
   detail: string;
-  part?: ExplodedPartId;
+  exploded: boolean;
+  parts?: readonly ExplodedPartId[];
 }
 
 export const ABOUT_FEATURES: readonly [AboutFeatureItem, ...AboutFeatureItem[]] = [
@@ -16,25 +17,28 @@ export const ABOUT_FEATURES: readonly [AboutFeatureItem, ...AboutFeatureItem[]] 
     title: 'Rakit secara visual',
     label: 'KANVAS 2.5D',
     detail: 'Kenali posisi komponen dan susun rakitan lewat kanvas isometrik interaktif.',
-    part: undefined,
+    exploded: true,
   },
   {
     title: 'Temukan pasangan yang pas',
     label: 'KOMPATIBILITAS',
     detail: 'Periksa kecocokan soket CPU dan motherboard, serta tipe memori DDR4 / DDR5.',
-    part: 'motherboard',
+    exploded: true,
+    parts: ['motherboard', 'cpu', 'ram'],
   },
   {
     title: 'Pahami kebutuhan dayanya',
     label: 'ESTIMASI DAYA',
     detail: 'Bandingkan total TDP komponen dengan kapasitas watt PSU dalam rakitan.',
-    part: 'psu',
+    exploded: true,
+    parts: ['psu'],
   },
   {
     title: 'Uji sebelum yakin',
     label: 'POST & MISI',
     detail: 'Uji nyala virtual, kenali penyebab error, dan belajar melalui skenario terpandu.',
-    part: 'cpu',
+    exploded: false,
+    parts: ['cpu'],
   },
 ];
 
@@ -96,7 +100,7 @@ export function AboutSection({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <ManualArtwork focus={feature.part} label={`Rakitan PC — ${feature.label}`} />
+              <ManualArtwork focus={feature.parts?.[0]} label={`Rakitan PC — ${feature.label}`} />
             </motion.div>
           )}
           <div className="about-feature-tabs" role="group" aria-label="Sorot fitur EduRig">

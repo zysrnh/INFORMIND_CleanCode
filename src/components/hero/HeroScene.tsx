@@ -77,7 +77,7 @@ interface HeroSceneProps {
   isExploded?: boolean;
   isClosing?: boolean;
   isShowcase?: boolean;
-  focusedPart?: ExplodedPartId | null;
+  focusedParts?: readonly ExplodedPartId[];
   skipExplodeEntrance?: boolean;
   previewScale?: number;
   isRotating?: boolean;
@@ -91,7 +91,7 @@ export function HeroScene({
   isExploded = false,
   isClosing = false,
   isShowcase = false,
-  focusedPart = null,
+  focusedParts,
   skipExplodeEntrance = false,
   previewScale = 1,
   isRotating = false,
@@ -123,7 +123,7 @@ export function HeroScene({
             isExploded={isExploded}
             isClosing={isClosing}
             isShowcase={isShowcase}
-            focusedPart={focusedPart}
+            focusedParts={focusedParts}
             skipExplodeEntrance={skipExplodeEntrance}
           />
           {!preview && !isExploded && !isShowcase && (

@@ -78,7 +78,7 @@ export function MobileHeroWorkflowStage({
               isRotating={orbit.isRotating}
               isOrbitView={!isHero}
               isExploded={showExploded}
-              focusedPart={focusedPart}
+              focusedParts={focusedPart ? [focusedPart] : undefined}
               viewBox={showExploded ? EXPLODED_VIEWBOX : ORBIT_VIEWBOX}
             />
           </motion.div>

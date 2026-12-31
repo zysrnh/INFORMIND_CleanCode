@@ -23,6 +23,8 @@ const PLUGIN_ORDER = ['floor', 'board', 'high'] as const;
 interface ExploreExplodeConfig {
   enabled: boolean;
   isAlurSettled: boolean;
+  snapOnSettle?: boolean;
+  skipEntranceOnSnap?: boolean;
   prefersReducedMotion: boolean;
   rigRootRef: RefObject<HTMLDivElement | null>;
 }
@@ -39,15 +41,22 @@ export interface ExploreExplodeState {
 export function useExploreExplode({
   enabled,
   isAlurSettled,
+  snapOnSettle = false,
+  skipEntranceOnSnap = true,
   prefersReducedMotion,
   rigRootRef,
 }: ExploreExplodeConfig): ExploreExplodeState {
-  const [phase, setPhase] = useState<ExploreExplodePhase>('assembled');
-  const [enteredCycle, setEnteredCycle] = useState(-1);
+  const [phase, setPhase] = useState<ExploreExplodePhase>(
+    snapOnSettle && isAlurSettled && enabled ? 'exploded' : 'assembled',
+  );
+  const [enteredCycle, setEnteredCycle] = useState(
+    snapOnSettle && isAlurSettled && enabled && skipEntranceOnSnap ? 0 : -1,
+  );
   const [cycle, setCycle] = useState(0);
 
   const tokenRef = useRef(0);
-  const prevEnabledRef = useRef(false);
+  const prevSettledRef = useRef(isAlurSettled);
+  const prevEnabledRef = useRef(isAlurSettled && enabled);
   const waapiRef = useRef<Animation[]>([]);
 
   const cancelWaapi = useCallback(() => {
@@ -190,21 +199,53 @@ export function useExploreExplode({
     };
   }, [cycle, phase]);
 
-  // Drive transitions when the Explode button toggles or when leaving Eksplorasi.
+  // Drive transitions when the Explode toggle changes or when entering/leaving the settled page.
   useEffect(() => {
+    const wasSettled = prevSettledRef.current;
+    prevSettledRef.current = isAlurSettled;
+
     const targetEnabled = isAlurSettled && enabled;
     const prev = prevEnabledRef.current;
     prevEnabledRef.current = targetEnabled;
+
+    if (!isAlurSettled) {
+      if (!wasSettled) return undefined;
+      tokenRef.current += 1;
+      cancelWaapi();
+      const resetTimer = window.setTimeout(() => {
+        setPhase('assembled');
+      }, 0);
+      return () => {
+        window.clearTimeout(resetTimer);
+      };
+    }
+
+    if (!wasSettled && snapOnSettle) {
+      tokenRef.current += 1;
+      cancelWaapi();
+      const snapTimer = window.setTimeout(() => {
+        if (targetEnabled) {
+          if (skipEntranceOnSnap) {
+            setEnteredCycle(cycle);
+          } else {
+            setCycle((c) => c + 1);
+          }
+          setPhase('exploded');
+        } else {
+          setPhase('assembled');
+        }
+      }, 0);
+      return () => {
+        window.clearTimeout(snapTimer);
+      };
+    }
+
     if (prev === targetEnabled) return undefined;
 
     tokenRef.current += 1;
     cancelWaapi();
 
     const timer = window.setTimeout(() => {
-      if (!isAlurSettled) {
-        setPhase('assembled');
-        return;
-      }
       if (prefersReducedMotion) {
         if (targetEnabled) setCycle((c) => c + 1);
         setPhase(targetEnabled ? 'exploded' : 'assembled');
@@ -216,7 +257,15 @@ export function useExploreExplode({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [cancelWaapi, enabled, isAlurSettled, prefersReducedMotion]);
+  }, [
+    cancelWaapi,
+    cycle,
+    enabled,
+    isAlurSettled,
+    prefersReducedMotion,
+    skipEntranceOnSnap,
+    snapOnSettle,
+  ]);
 
   useEffect(() => {
     return () => {

@@ -93,7 +93,9 @@ export function LandingDeck() {
   const isHero = activeId === 'beranda';
   const isAlur = activeId === 'alur';
   const isAbout = activeId === 'about';
-  const aboutFocusPart = isAbout ? (ABOUT_FEATURES[aboutFeatureIdx]?.part ?? null) : null;
+  const activeAboutFeature = ABOUT_FEATURES[aboutFeatureIdx] ?? ABOUT_FEATURES[0];
+  const aboutExploded = activeAboutFeature.exploded;
+  const aboutFocusParts = isAbout ? activeAboutFeature.parts : undefined;
   const exploreExploded = isAlur && explodedSlideId === slide.transitionId;
   const exploreToggle = isAlur ? (
     <ExplodeToggleButton
@@ -130,8 +132,13 @@ export function LandingDeck() {
   const showDeckLayer = !isHero || (isDesktop && stagePhase === 'returning');
   const showWorkflowNavbar = !isHero && ((!isAlur && !isAbout) || isStageSettling);
   const navbarDelay =
-    isDesktop && isSharedStageTransition && stagePhase === 'closing' && !prefersReducedMotion
-      ? 0.28
+    isDesktop &&
+    isSharedStageTransition &&
+    (stagePhase === 'closing' || (isAbout && stagePhase === 'returning')) &&
+    !prefersReducedMotion
+      ? stagePhase === 'closing'
+        ? 0.28
+        : 0.1
       : 0;
 
   return (
@@ -272,7 +279,8 @@ export function LandingDeck() {
                       key="shared-desktop-rig-stage"
                       mode={stageMode}
                       isExploreExploded={exploreExploded}
-                      aboutFocusPart={aboutFocusPart}
+                      aboutExploded={aboutExploded}
+                      aboutFocusParts={aboutFocusParts}
                       stageHostRef={stageHostRef}
                       heroSlotRef={heroSlotRef}
                       aboutSlotRef={aboutSlotRef}

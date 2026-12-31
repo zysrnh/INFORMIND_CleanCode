@@ -95,7 +95,7 @@ interface HeroHardwareProps extends HardwareInteraction {
   isExploded?: boolean;
   isClosing?: boolean;
   isShowcase?: boolean;
-  focusedPart?: ExplodedPartId | null;
+  focusedParts?: readonly ExplodedPartId[];
   skipExplodeEntrance?: boolean;
 }
 interface CaseWallProps {
@@ -154,7 +154,9 @@ function InternalHardware(props: HeroHardwareProps) {
   const isExploded = Boolean(props.isExploded);
   const isClosing = Boolean(props.isClosing);
   const isShowcase = Boolean(props.isShowcase);
-  const showcaseFocus = isShowcase ? (props.focusedPart ?? null) : null;
+  const focusList = props.focusedParts ?? [];
+  const hasFocus = focusList.length > 0;
+  const showcaseAssembledFocus = isShowcase && !isExploded && hasFocus;
   const isReadOnly = isExploded || isShowcase;
   const ordered = isExploded ? orderExplodedParts(frontX, frontY) : orderParts(frontX, frontY);
   const boardDz = EXPLODED_OFFSETS.motherboard.dz;
@@ -165,18 +167,19 @@ function InternalHardware(props: HeroHardwareProps) {
         layer="floor"
         isExploded={isExploded}
         isClosing={isClosing}
-        isShowcaseDimmed={Boolean(showcaseFocus)}
+        isShowcaseDimmed={showcaseAssembledFocus}
         props={props}
       />
       {ordered.map((id) => {
         if (id === 'cables') return null;
-        const isDimmed = Boolean(showcaseFocus && showcaseFocus !== id);
-        const isHighlighted = Boolean(showcaseFocus && showcaseFocus === id);
+        const isFocused = hasFocus && focusList.includes(id);
+        const isDimmed = showcaseAssembledFocus && !isFocused;
+        const isHighlighted = isShowcase && isFocused;
         return (
           <Fragment key={id}>
             <g
               style={
-                isShowcase
+                isShowcase && !isExploded
                   ? { opacity: isDimmed ? 0.28 : 1, transition: 'opacity 250ms ease' }
                   : undefined
               }
@@ -186,7 +189,7 @@ function InternalHardware(props: HeroHardwareProps) {
                 slotCenter={getStep(id).slotCenter}
                 anchorOffsetZ={isExploded && BOARD_MOUNTED_IDS.has(id) ? boardDz : 0}
                 enabled={isExploded && installed.includes(id)}
-                isFocused={props.focusedPart === id}
+                isFocused={isFocused}
               >
                 <HardwareMount
                   {...props}
@@ -206,7 +209,7 @@ function InternalHardware(props: HeroHardwareProps) {
                 layer="board"
                 isExploded={isExploded}
                 isClosing={isClosing}
-                isShowcaseDimmed={Boolean(showcaseFocus)}
+                isShowcaseDimmed={showcaseAssembledFocus}
                 props={props}
               />
             )}
@@ -217,7 +220,7 @@ function InternalHardware(props: HeroHardwareProps) {
         layer="high"
         isExploded={isExploded}
         isClosing={isClosing}
-        isShowcaseDimmed={Boolean(showcaseFocus)}
+        isShowcaseDimmed={showcaseAssembledFocus}
         props={props}
       />
     </>
@@ -230,14 +233,16 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
   const isExploded = Boolean(props.isExploded);
   const isClosing = Boolean(props.isClosing);
   const isShowcase = Boolean(props.isShowcase);
-  const showcaseFocus = isShowcase ? (props.focusedPart ?? null) : null;
+  const focusList = props.focusedParts ?? [];
+  const hasFocus = focusList.length > 0;
   const isReadOnly = isExploded || isShowcase;
   const isClosed = closed && !isExploded && !isShowcase;
-  const wallDimStyle = isShowcase
-    ? { opacity: showcaseFocus ? 0.28 : 1, transition: 'opacity 250ms ease' }
-    : undefined;
+  const wallDimStyle =
+    isShowcase && !isExploded
+      ? { opacity: hasFocus ? 0.28 : 1, transition: 'opacity 250ms ease' }
+      : undefined;
   const caseDimStyle = isShowcase
-    ? { opacity: showcaseFocus ? 0.35 : 1, transition: 'opacity 250ms ease' }
+    ? { opacity: hasFocus ? 0.35 : 1, transition: 'opacity 250ms ease' }
     : undefined;
   const rear = (
     <CaseWall key="rear" facing={-frontX} isExploded={isExploded}>
@@ -246,7 +251,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
           config={EXPLODED_OFFSETS.rearfan}
           slotCenter={getStep('rearfan').slotCenter}
           enabled={isExploded && installed.includes('rearfan')}
-          isFocused={props.focusedPart === 'rearfan'}
+          isFocused={hasFocus && focusList.includes('rearfan')}
         >
           <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
             <HardwareMount {...props} id="rearfan" isReadOnly={isReadOnly} />
@@ -262,7 +267,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
           config={EXPLODED_OFFSETS.fans}
           slotCenter={getStep('fans').slotCenter}
           enabled={isExploded && installed.includes('fans')}
-          isFocused={props.focusedPart === 'fans'}
+          isFocused={hasFocus && focusList.includes('fans')}
         >
           <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
             <HardwareMount {...props} id="fans" isReadOnly={isReadOnly} />
@@ -278,7 +283,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
           config={EXPLODED_OFFSETS.topfans}
           slotCenter={getStep('topfans').slotCenter}
           enabled={isExploded && installed.includes('topfans')}
-          isFocused={props.focusedPart === 'topfans'}
+          isFocused={hasFocus && focusList.includes('topfans')}
         >
           <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
             <HardwareMount {...props} id="topfans" isReadOnly={isReadOnly} />
@@ -292,7 +297,7 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
       className={isExploded ? 'exploded-rig' : undefined}
       data-entered={props.skipExplodeEntrance ? 'true' : undefined}
       data-closing={isClosing ? 'true' : undefined}
-      data-has-focus={isExploded && props.focusedPart ? 'true' : undefined}
+      data-has-focus={isExploded && hasFocus ? 'true' : undefined}
     >
       <g style={caseDimStyle}>
         {isClosed ? (

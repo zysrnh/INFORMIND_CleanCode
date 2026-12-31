@@ -59,13 +59,17 @@ interface StageGeometry {
   aboutX: number;
   aboutY: number;
   aboutScale: number;
+  aboutExplodedX: number;
+  aboutExplodedY: number;
+  aboutExplodedScale: number;
   heightRatio: number;
 }
 
 interface DesktopHeroWorkflowStageProps {
   mode: RigStageMode;
   isExploreExploded?: boolean;
-  aboutFocusPart?: ExplodedPartId | null;
+  aboutExploded?: boolean;
+  aboutFocusParts?: readonly ExplodedPartId[];
   stageHostRef: RefObject<HTMLDivElement | null>;
   heroSlotRef: RefObject<HTMLDivElement | null>;
   aboutSlotRef: RefObject<HTMLDivElement | null>;
@@ -129,7 +133,7 @@ function computeStageGeometry(
   const exploreExplodedY =
     (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * exploreFitScale + mainOffsetY;
 
-  // Fit the assembled rig cleanly inside the right-hand .about-rig showcase slot.
+  // Fit the assembled or exploded rig cleanly inside the right-hand .about-rig showcase slot.
   const aboutSvgScale = aboutSlotMetrics
     ? Math.min(
         (aboutSlotMetrics.width * 0.78) / ORBIT.fitWidth,
@@ -144,6 +148,18 @@ function computeStageGeometry(
     aboutCy -
     height / 2 +
     (VIEWBOX_CENTER_Y - PLATFORM_CENTER.y + ORBIT.centerOffsetY) * aboutSvgScale;
+
+  const aboutExplodedSvgScale = aboutSlotMetrics
+    ? Math.min(
+        (aboutSlotMetrics.width * 0.88) / EXPLODED_BOUNDS.width,
+        (aboutSlotMetrics.height * 0.88) / EXPLODED_BOUNDS.height,
+      )
+    : scale * 0.48;
+  const aboutExplodedScale = aboutExplodedSvgScale / scale;
+  const aboutExplodedX =
+    aboutCx - width / 2 + (VIEWBOX_CENTER_X - EXPLODED_BOUNDS.centerX) * aboutExplodedSvgScale;
+  const aboutExplodedY =
+    aboutCy - height / 2 + (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * aboutExplodedSvgScale;
 
   return {
     scale,
@@ -163,6 +179,9 @@ function computeStageGeometry(
     aboutX,
     aboutY,
     aboutScale,
+    aboutExplodedX,
+    aboutExplodedY,
+    aboutExplodedScale,
     heightRatio,
   };
 }
@@ -170,7 +189,8 @@ function computeStageGeometry(
 export function DesktopHeroWorkflowStage({
   mode,
   isExploreExploded = false,
-  aboutFocusPart = null,
+  aboutExploded = true,
+  aboutFocusParts,
   stageHostRef,
   heroSlotRef,
   aboutSlotRef,
@@ -261,9 +281,21 @@ export function DesktopHeroWorkflowStage({
   const { attach } = orbit.zoom;
 
   const isAlurActive = mode === 'alur' && isOrbitInteractive;
+  const isAboutActive = mode === 'about' && phaseForOrbit === 'about';
+  const [aboutEnteredFromExploded, setAboutEnteredFromExploded] = useState(true);
+
   const explore = useExploreExplode({
     enabled: isExploreExploded,
     isAlurSettled: isAlurActive,
+    prefersReducedMotion,
+    rigRootRef,
+  });
+
+  const aboutExplode = useExploreExplode({
+    enabled: aboutExploded,
+    isAlurSettled: isAboutActive,
+    snapOnSettle: true,
+    skipEntranceOnSnap: aboutEnteredFromExploded,
     prefersReducedMotion,
     rigRootRef,
   });
@@ -291,9 +323,21 @@ export function DesktopHeroWorkflowStage({
     () => ({ x: geo.berandaX, y: geo.berandaY, scale: geo.berandaScale }),
     [geo.berandaScale, geo.berandaX, geo.berandaY],
   );
+  const useAboutExplodedPose = isAboutActive ? aboutExplode.useExplodedPose : aboutExploded;
   const aboutPose = useMemo(
-    () => ({ x: geo.aboutX, y: geo.aboutY, scale: geo.aboutScale }),
-    [geo.aboutScale, geo.aboutX, geo.aboutY],
+    () =>
+      useAboutExplodedPose
+        ? { x: geo.aboutExplodedX, y: geo.aboutExplodedY, scale: geo.aboutExplodedScale }
+        : { x: geo.aboutX, y: geo.aboutY, scale: geo.aboutScale },
+    [
+      geo.aboutExplodedScale,
+      geo.aboutExplodedX,
+      geo.aboutExplodedY,
+      geo.aboutScale,
+      geo.aboutX,
+      geo.aboutY,
+      useAboutExplodedPose,
+    ],
   );
   const alurPose = useMemo(() => {
     if (explore.useExplodedPose) {
@@ -330,6 +374,8 @@ export function DesktopHeroWorkflowStage({
   const transition = useHeroWorkflowTransition({
     mode,
     isExploreExploded: explore.rawPhase === 'exploded',
+    aboutWantsExploded: aboutExploded,
+    isAboutExploded: aboutExplode.rawPhase === 'exploded',
     berandaPose,
     alurPose,
     aboutPose,
@@ -340,6 +386,7 @@ export function DesktopHeroWorkflowStage({
     heroRotate,
     orbit,
     onPhaseChange: handlePhase,
+    onAboutArrivedExploded: setAboutEnteredFromExploded,
   });
 
   const [enteredCycle, setEnteredCycle] = useState(-1);
@@ -357,17 +404,34 @@ export function DesktopHeroWorkflowStage({
   const hasEntered =
     enteredCycle === transition.berandaCycle || transition.settledCycle === transition.berandaCycle;
   const isLeavingExplodedAlur =
-    mode === 'beranda' && transition.phase === 'alur' && explore.rawPhase === 'exploded';
-  const stageClosing = transition.isClosing || explore.isClosing;
-  const sceneExploded = transition.isExploded || explore.isExploded || isLeavingExplodedAlur;
+    mode !== 'alur' && transition.phase === 'alur' && explore.rawPhase === 'exploded';
+  const isLeavingExplodedAbout =
+    mode !== 'about' && transition.phase === 'about' && aboutExplode.rawPhase === 'exploded';
+  const stageClosing = transition.isClosing || explore.isClosing || aboutExplode.isClosing;
+  const sceneExploded =
+    transition.isExploded ||
+    explore.isExploded ||
+    aboutExplode.isExploded ||
+    isLeavingExplodedAlur ||
+    isLeavingExplodedAbout;
   const sceneSkipEntrance =
     transition.phase === 'alur'
       ? explore.hasEntered || explore.isClosing || isLeavingExplodedAlur
-      : transition.keepExplodedOnReturn || hasEntered;
+      : transition.phase === 'about'
+        ? aboutExplode.hasEntered || aboutExplode.isClosing || isLeavingExplodedAbout
+        : transition.keepExplodedOnReturn || hasEntered;
 
   const isShowcaseMode =
-    transition.phase === 'about' || (mode === 'about' && transition.phase === 'closing');
-  const activeFocusedPart = transition.phase === 'about' ? aboutFocusPart : focusedPart;
+    transition.phase === 'about' ||
+    (mode === 'about' && (transition.phase === 'closing' || transition.phase === 'returning'));
+  const activeFocusedParts: readonly ExplodedPartId[] | undefined =
+    transition.phase === 'about'
+      ? aboutExplode.isClosing || aboutExplode.phase === 'unplugging'
+        ? undefined
+        : aboutFocusParts
+      : focusedPart
+        ? [focusedPart]
+        : undefined;
 
   return (
     <motion.div
@@ -436,7 +500,7 @@ export function DesktopHeroWorkflowStage({
               isExploded={sceneExploded}
               isClosing={stageClosing}
               isShowcase={isShowcaseMode}
-              focusedPart={activeFocusedPart}
+              focusedParts={activeFocusedParts}
               skipExplodeEntrance={sceneSkipEntrance}
               angle={transition.activeAngle}
               elevation={transition.activeElevation}
