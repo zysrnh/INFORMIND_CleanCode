@@ -2,7 +2,7 @@
 import { useState, type RefObject } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ExplodedPartId } from '@/constants/assembly';
-import { ManualArtwork } from './ManualArtwork';
+import { ManualArtwork } from '@/components/landing/sections/shared/ManualArtwork';
 
 export interface AboutFeatureItem {
   title: string;

@@ -1,4 +1,4 @@
-import { PcbTraces } from './backdrop/PcbTraces';
+import { PcbTraces } from './PcbTraces';
 
 export function DeckBackdrop({ showOnMobile = false }: { showOnMobile?: boolean }) {
   return (

@@ -2,7 +2,7 @@
 
 import { MotionConfig } from 'framer-motion';
 import Link from 'next/link';
-import { DeckBackdrop } from '@/components/landing/DeckBackdrop';
+import { DeckBackdrop } from '@/components/landing/deck/DeckBackdrop';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { BuildCanvas, type BuildCanvasProps } from '@/components/simulator/canvas/BuildCanvas';
 import { BrandLogo } from '@/components/ui/BrandLogo';

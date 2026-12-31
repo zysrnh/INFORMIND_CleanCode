@@ -12,6 +12,11 @@ import {
 } from 'react';
 import { ORBIT } from '@/constants/orbit';
 import { HERO_MOTION } from '@/constants/theme';
+import {
+  animateStageGlide,
+  fadeOutWorkflowAccessories,
+  stopMotionGroup,
+} from './hero-transition-motion';
 import { shortestAngleDelta, type HeroAutoRotate } from './useHeroAutoRotate';
 import { OrbitContext, type useOrbit } from './useOrbit';
 
@@ -68,12 +73,6 @@ export interface HeroWorkflowTransitionState {
   rigX: MotionValue<number>;
   rigY: MotionValue<number>;
   rigScale: MotionValue<number>;
-}
-
-function stopMotionGroup(values: readonly MotionValue<number>[]): void {
-  values.forEach((mv) => {
-    mv.stop();
-  });
 }
 
 export function useHeroWorkflowTransition({
@@ -422,38 +421,18 @@ export function useHeroWorkflowTransition({
           setPhase('returning');
 
           if (!startIsExploded) {
-            const root = rigRootRef.current;
-            if (root) {
-              root.querySelectorAll<SVGElement>('[data-workflow-accessories]').forEach((el) => {
-                waapiRef.current.push(
-                  el.animate(
-                    [
-                      { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' },
-                      { opacity: 0, transform: 'translate3d(0px, -10px, 0px)' },
-                    ],
-                    { duration: 160, easing: 'ease-out', fill: 'forwards' },
-                  ),
-                );
-              });
-            }
+            waapiRef.current.push(...fadeOutWorkflowAccessories(rigRootRef.current));
           }
 
-          const glideTransition = {
+          const controls = animateStageGlide({
+            values: { rigX, rigY, rigScale, elevMv, previewScaleMv, returnAngleMv },
+            targetPose,
+            targetElev: ORBIT.elevation,
+            targetPreviewScale: 1,
+            currentAngle,
+            angleDelta: delta,
             duration: CROSS_GLIDE_DURATION_SEC,
-            ease: HERO_MOTION.smoothEase,
-          };
-          const controls = [
-            animate(rigX, targetPose.x, glideTransition),
-            animate(rigY, targetPose.y, glideTransition),
-            animate(rigScale, targetPose.scale, glideTransition),
-            animate(elevMv, ORBIT.elevation, glideTransition),
-            animate(previewScaleMv, 1, glideTransition),
-          ];
-          if (Math.abs(delta) > 0.5) {
-            controls.push(animate(returnAngleMv, currentAngle + delta, glideTransition));
-          } else {
-            returnAngleMv.set(0);
-          }
+          });
 
           await Promise.all(controls.map((c) => c.finished));
           if (tokenRef.current !== token) return;
@@ -479,22 +458,15 @@ export function useHeroWorkflowTransition({
           currentOrbit.zoom.change(0);
           setPhase('returning');
 
-          const crossTransition = {
+          const controls = animateStageGlide({
+            values: { rigX, rigY, rigScale, elevMv, previewScaleMv, returnAngleMv },
+            targetPose,
+            targetElev,
+            targetPreviewScale: targetScale,
+            currentAngle,
+            angleDelta: delta,
             duration: CROSS_GLIDE_DURATION_SEC,
-            ease: HERO_MOTION.smoothEase,
-          };
-          const controls = [
-            animate(rigX, targetPose.x, crossTransition),
-            animate(rigY, targetPose.y, crossTransition),
-            animate(rigScale, targetPose.scale, crossTransition),
-            animate(elevMv, targetElev, crossTransition),
-            animate(previewScaleMv, targetScale, crossTransition),
-          ];
-          if (Math.abs(delta) > 0.5) {
-            controls.push(animate(returnAngleMv, currentAngle + delta, crossTransition));
-          } else {
-            returnAngleMv.set(0);
-          }
+          });
 
           await Promise.all(controls.map((c) => c.finished));
           if (tokenRef.current !== token) return;
@@ -578,24 +550,7 @@ export function useHeroWorkflowTransition({
       setPhase('returning');
 
       if (!wasExploded) {
-        const root = rigRootRef.current;
-        if (root) {
-          root.querySelectorAll<SVGElement>('[data-workflow-accessories]').forEach((el) => {
-            waapiRef.current.push(
-              el.animate(
-                [
-                  { opacity: 1, transform: 'translate3d(0px, 0px, 0px)' },
-                  { opacity: 0, transform: 'translate3d(0px, -10px, 0px)' },
-                ],
-                {
-                  duration: 160,
-                  easing: 'ease-out',
-                  fill: 'forwards',
-                },
-              ),
-            );
-          });
-        }
+        waapiRef.current.push(...fadeOutWorkflowAccessories(rigRootRef.current));
       }
 
       const projTransition = {

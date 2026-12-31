@@ -13,7 +13,7 @@ import { HERO_MOTION } from '@/constants/theme';
 import { EXPLODED_VIEWBOX, ORBIT_VIEWBOX } from '@/engine/iso';
 import { usePreview } from '@/hooks/usePreview';
 import { useOrbit } from '@/hooks/useOrbit';
-import { ExplodePartCard } from './ExplodePartCard';
+import { ExplodePartCard } from '@/components/landing/stage/ExplodePartCard';
 
 interface MobileStageProps {
   mode: 'beranda' | 'alur';

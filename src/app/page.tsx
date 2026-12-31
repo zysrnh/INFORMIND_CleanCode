@@ -1,4 +1,4 @@
-import { LandingDeck } from '@/components/landing/LandingDeck';
+import { LandingDeck } from '@/components/landing/deck/LandingDeck';
 
 export default function HomePage() {
   return <LandingDeck />;

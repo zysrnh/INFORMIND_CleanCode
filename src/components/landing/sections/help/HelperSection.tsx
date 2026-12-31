@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import { LANDING_FAQS } from '@/constants/landing';
 import { SLOT_DEFINITIONS } from '@/constants/slots';
-import { ManualArtwork } from './ManualArtwork';
+import { ManualArtwork } from '@/components/landing/sections/shared/ManualArtwork';
 const NOTES = [
   ['Pusat koneksi', 'Dudukan casing', 'Sejajarkan port I/O dengan bukaan casing.'],
   ['Otak komputer', 'Soket CPU', 'Perhatikan penanda segitiga di sudut prosesor.'],

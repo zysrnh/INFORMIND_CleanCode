@@ -10,12 +10,15 @@ import type { SectionId } from '@/constants/landing';
 import { HERO_MOTION } from '@/constants/theme';
 import { useDeckNavigation } from '@/hooks/useDeckNavigation';
 import type { HeroStagePhase, RigStageMode } from '@/hooks/useHeroWorkflowTransition';
-import { ABOUT_FEATURES, AboutSection } from './AboutSection';
+import { ABOUT_FEATURES, AboutSection } from '@/components/landing/sections/about/AboutSection';
+import {
+  MobileHeroWorkflowStage,
+  WorkflowSection,
+} from '@/components/landing/sections/explore/WorkflowSection';
+import { HelperSection } from '@/components/landing/sections/help/HelperSection';
+import { DesktopHeroWorkflowStage } from '@/components/landing/stage/DesktopHeroWorkflowStage';
 import { DeckBackdrop } from './DeckBackdrop';
 import { DeckWipeOverlay, WIPE_DURATION_SEC } from './DeckWipeOverlay';
-import { DesktopHeroWorkflowStage } from './DesktopHeroWorkflowStage';
-import { HelperSection } from './HelperSection';
-import { MobileHeroWorkflowStage, WorkflowSection } from './WorkflowSection';
 
 const REDUCED_MOTION_DURATION = 0.14;
 const FADE_TRANSITION_DURATION = 0.26;
