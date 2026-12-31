@@ -15,7 +15,8 @@ import { HERO_MOTION } from '@/constants/theme';
 import { shortestAngleDelta, type HeroAutoRotate } from './useHeroAutoRotate';
 import { OrbitContext, type useOrbit } from './useOrbit';
 
-export type HeroStagePhase = 'beranda' | 'rotating' | 'closing' | 'alur' | 'returning';
+export type RigStageMode = 'beranda' | 'alur' | 'about';
+export type HeroStagePhase = 'beranda' | 'rotating' | 'closing' | 'alur' | 'about' | 'returning';
 
 export interface RigStagePose {
   x: number;
@@ -29,15 +30,17 @@ const ACCESSORY_FADE_DELAY_MS = 320;
 const ACCESSORY_FADE_DURATION_MS = 300;
 const ZOOM_OVERLAP_DELAY_SEC = 0.29;
 const ZOOM_GLIDE_DURATION_SEC = 0.56;
+const CROSS_GLIDE_DURATION_SEC = 0.48;
 const RETURN_PROJ_DURATION_SEC = 0.24;
 const RETURN_GLIDE_DURATION_SEC = 0.42;
 const PART_CLOSE_EASE = 'cubic-bezier(0.32, 0, 0.2, 1)';
 
 interface TransitionConfig {
-  mode: 'beranda' | 'alur';
+  mode: RigStageMode;
   isExploreExploded: boolean;
   berandaPose: RigStagePose;
   alurPose: RigStagePose;
+  aboutPose: RigStagePose;
   targetHomeElev: number;
   targetPreviewScale: number;
   prefersReducedMotion: boolean;
@@ -74,6 +77,7 @@ export function useHeroWorkflowTransition({
   isExploreExploded,
   berandaPose,
   alurPose,
+  aboutPose,
   targetHomeElev,
   targetPreviewScale,
   prefersReducedMotion,
@@ -89,12 +93,12 @@ export function useHeroWorkflowTransition({
   const [settledCycle, setSettledCycle] = useState(-1);
   const [stayExplodedOnReturn, setStayExplodedOnReturn] = useState(false);
 
-  const initialPose = mode === 'beranda' ? berandaPose : alurPose;
+  const initialPose = mode === 'beranda' ? berandaPose : mode === 'about' ? aboutPose : alurPose;
   const rigX = useMotionValue(initialPose.x);
   const rigY = useMotionValue(initialPose.y);
   const rigScale = useMotionValue(initialPose.scale);
-  const elevMv = useMotionValue<number>(mode === 'beranda' ? ORBIT.elevation : targetHomeElev);
-  const previewScaleMv = useMotionValue<number>(mode === 'beranda' ? 1 : targetPreviewScale);
+  const elevMv = useMotionValue<number>(mode === 'alur' ? targetHomeElev : ORBIT.elevation);
+  const previewScaleMv = useMotionValue<number>(mode === 'alur' ? targetPreviewScale : 1);
   const returnAngleMv = useMotionValue(0);
 
   const [elevValue, setElevValue] = useState<number>(elevMv.get());
@@ -107,11 +111,13 @@ export function useHeroWorkflowTransition({
 
   const tokenRef = useRef(0);
   const prevModeRef = useRef(mode);
+  const closingTargetRef = useRef<'alur' | 'about'>(mode === 'about' ? 'about' : 'alur');
   const isReturnGlidingRef = useRef(false);
   const waapiRef = useRef<Animation[]>([]);
   const latestRef = useRef({
     berandaPose,
     alurPose,
+    aboutPose,
     targetHomeElev,
     targetPreviewScale,
     orbit,
@@ -124,6 +130,7 @@ export function useHeroWorkflowTransition({
     latestRef.current = {
       berandaPose,
       alurPose,
+      aboutPose,
       targetHomeElev,
       targetPreviewScale,
       orbit,
@@ -147,18 +154,24 @@ export function useHeroWorkflowTransition({
   // Keep idle pose synchronized when container resizes or preview panel toggles.
   useLayoutEffect(() => {
     if (phase === 'beranda' || phase === 'rotating') {
-      if (isReturnGlidingRef.current) return;
+      if (isReturnGlidingRef.current) return undefined;
       rigX.set(berandaPose.x);
       rigY.set(berandaPose.y);
       rigScale.set(berandaPose.scale);
-      return;
+      return undefined;
+    }
+    if (phase === 'about') {
+      rigX.set(aboutPose.x);
+      rigY.set(aboutPose.y);
+      rigScale.set(aboutPose.scale);
+      return undefined;
     }
     if (phase === 'alur') {
       if (prefersReducedMotion) {
         rigX.set(alurPose.x);
         rigY.set(alurPose.y);
         rigScale.set(alurPose.scale);
-        return;
+        return undefined;
       }
       const controls = [
         animate(rigX, alurPose.x, { duration: 0.42, ease: HERO_MOTION.smoothEase }),
@@ -173,6 +186,9 @@ export function useHeroWorkflowTransition({
     }
     return undefined;
   }, [
+    aboutPose.scale,
+    aboutPose.x,
+    aboutPose.y,
     alurPose.scale,
     alurPose.x,
     alurPose.y,
@@ -201,11 +217,16 @@ export function useHeroWorkflowTransition({
     if (!root) return undefined;
 
     cancelWaapi();
+    const targetMode = closingTargetRef.current;
     const {
-      alurPose: targetPose,
+      alurPose: workflowPose,
+      aboutPose: showcasePose,
       targetHomeElev: homeElev,
       targetPreviewScale: previewTarget,
     } = latestRef.current;
+    const targetPose = targetMode === 'about' ? showcasePose : workflowPose;
+    const targetElev = targetMode === 'about' ? ORBIT.elevation : homeElev;
+    const targetScale = targetMode === 'about' ? 1 : previewTarget;
 
     const moving = Array.from(
       root.querySelectorAll<SVGElement>('.exploded-enter, .exploded-float, .exploded-lift'),
@@ -265,8 +286,8 @@ export function useHeroWorkflowTransition({
       animate(rigX, targetPose.x, zoomTransition),
       animate(rigY, targetPose.y, zoomTransition),
       animate(rigScale, targetPose.scale, zoomTransition),
-      animate(elevMv, homeElev, zoomTransition),
-      animate(previewScaleMv, previewTarget, zoomTransition),
+      animate(elevMv, targetElev, zoomTransition),
+      animate(previewScaleMv, targetScale, zoomTransition),
     ];
 
     void Promise.all([
@@ -274,8 +295,10 @@ export function useHeroWorkflowTransition({
       ...motionControls.map((c) => c.finished),
     ]).then(() => {
       if (tokenRef.current !== token) return;
-      syncOrbitHome(homeElev);
-      setPhase('alur');
+      if (targetMode === 'alur') {
+        syncOrbitHome(homeElev);
+      }
+      setPhase(targetMode);
     });
 
     return () => {
@@ -285,7 +308,7 @@ export function useHeroWorkflowTransition({
     };
   }, [cancelWaapi, elevMv, phase, previewScaleMv, rigRootRef, rigScale, rigX, rigY, syncOrbitHome]);
 
-  // Orchestrate mode switches ('beranda' <-> 'alur') with instant cancellation safety.
+  // Orchestrate mode switches ('beranda' <-> 'alur' <-> 'about') with instant cancellation safety.
   useEffect(() => {
     const prevMode = prevModeRef.current;
     prevModeRef.current = mode;
@@ -297,31 +320,82 @@ export function useHeroWorkflowTransition({
     heroRotate.cancel();
     stopMotionGroup([rigX, rigY, rigScale, elevMv, previewScaleMv, returnAngleMv]);
 
-    if (mode === 'alur') {
-      const runToAlur = async (): Promise<void> => {
+    if (mode === 'alur' || mode === 'about') {
+      const targetMode = mode;
+      const runToTarget = async (): Promise<void> => {
         setStayExplodedOnReturn(false);
         const {
           berandaPose: heroPose,
           alurPose: workflowPose,
+          aboutPose: showcasePose,
           targetHomeElev: homeElev,
           targetPreviewScale: previewTarget,
+          orbit: currentOrbit,
           phase: startPhase,
+          isExploreExploded: wasExploded,
         } = latestRef.current;
+        const targetPose = targetMode === 'about' ? showcasePose : workflowPose;
+        const targetElev = targetMode === 'about' ? ORBIT.elevation : homeElev;
+        const targetScale = targetMode === 'about' ? 1 : previewTarget;
 
         if (prefersReducedMotion) {
+          currentOrbit.zoom.change(0);
           heroRotate.snapToDefault();
-          syncOrbitHome(homeElev);
-          rigX.set(workflowPose.x);
-          rigY.set(workflowPose.y);
-          rigScale.set(workflowPose.scale);
-          elevMv.set(homeElev);
-          previewScaleMv.set(previewTarget);
+          if (targetMode === 'alur') syncOrbitHome(homeElev);
+          rigX.set(targetPose.x);
+          rigY.set(targetPose.y);
+          rigScale.set(targetPose.scale);
+          elevMv.set(targetElev);
+          previewScaleMv.set(targetScale);
           setFromBeranda(false);
-          setPhase('alur');
+          setPhase(targetMode);
           return;
         }
 
-        setFromBeranda(true);
+        const isCrossAssembled =
+          (startPhase === 'alur' && targetMode === 'about' && !wasExploded) ||
+          (startPhase === 'about' && targetMode === 'alur');
+
+        if (isCrossAssembled) {
+          setFromBeranda(false);
+          const currentAngle = startPhase === 'alur' ? currentOrbit.angle : 0;
+          const currentElev = startPhase === 'alur' ? currentOrbit.elevation : ORBIT.elevation;
+          const currentPreviewScale = startPhase === 'alur' ? previewTarget : 1;
+          const delta = shortestAngleDelta(currentAngle, 0);
+
+          returnAngleMv.set(currentAngle);
+          elevMv.set(currentElev);
+          previewScaleMv.set(currentPreviewScale);
+          currentOrbit.zoom.change(0);
+          setPhase('returning');
+
+          const crossTransition = {
+            duration: CROSS_GLIDE_DURATION_SEC,
+            ease: HERO_MOTION.smoothEase,
+          };
+          const controls = [
+            animate(rigX, targetPose.x, crossTransition),
+            animate(rigY, targetPose.y, crossTransition),
+            animate(rigScale, targetPose.scale, crossTransition),
+            animate(elevMv, targetElev, crossTransition),
+            animate(previewScaleMv, targetScale, crossTransition),
+          ];
+          if (Math.abs(delta) > 0.5) {
+            controls.push(animate(returnAngleMv, currentAngle + delta, crossTransition));
+          } else {
+            returnAngleMv.set(0);
+          }
+
+          await Promise.all(controls.map((c) => c.finished));
+          if (tokenRef.current !== token) return;
+          heroRotate.snapToDefault();
+          if (targetMode === 'alur') syncOrbitHome(homeElev);
+          setPhase(targetMode);
+          return;
+        }
+
+        closingTargetRef.current = targetMode;
+        setFromBeranda(startPhase === 'beranda' || startPhase === 'rotating');
         if (startPhase === 'beranda' || startPhase === 'rotating') {
           rigX.set(heroPose.x);
           rigY.set(heroPose.y);
@@ -345,7 +419,7 @@ export function useHeroWorkflowTransition({
         setPhase('closing');
       };
 
-      void Promise.resolve().then(runToAlur);
+      void Promise.resolve().then(runToTarget);
       return undefined;
     }
 
@@ -479,17 +553,23 @@ export function useHeroWorkflowTransition({
     phase === 'beranda' || phase === 'rotating' || phase === 'closing' || keepExplodedOnReturn;
   const isClosing = phase === 'closing';
   const activeAngle =
-    phase === 'alur' ? orbit.angle : phase === 'returning' ? returnAngleValue : heroRotate.angle;
+    phase === 'alur'
+      ? orbit.angle
+      : phase === 'about'
+        ? 0
+        : phase === 'returning'
+          ? returnAngleValue
+          : heroRotate.angle;
   const activeElevation =
     phase === 'alur'
       ? orbit.elevation
-      : phase === 'beranda' || phase === 'rotating'
+      : phase === 'beranda' || phase === 'rotating' || phase === 'about'
         ? ORBIT.elevation
         : elevValue;
   const activePreviewScale =
     phase === 'alur'
       ? targetPreviewScale
-      : phase === 'beranda' || phase === 'rotating'
+      : phase === 'beranda' || phase === 'rotating' || phase === 'about'
         ? 1
         : previewScaleValue;
 

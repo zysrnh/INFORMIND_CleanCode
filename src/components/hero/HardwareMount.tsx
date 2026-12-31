@@ -15,6 +15,7 @@ export interface HardwareInteraction {
 interface HardwareMountProps extends HardwareInteraction {
   id: MountId;
   isReadOnly?: boolean;
+  forceHighlight?: boolean;
 }
 function Rack({ id }: { id: MountId }) {
   if (id === 'rearfan') return <RearWall fitted={false} />;
@@ -47,11 +48,12 @@ export const HardwareMount = memo(function HardwareMount({
   hovered,
   isRotating,
   isReadOnly = false,
+  forceHighlight = false,
 }: HardwareMountProps) {
   const { installed, focus, closed, isAssembling, dragging } = useWorkbench();
   const isInstalled = installed.includes(id);
   if (id === 'cables') return null;
-  const isActive = dragging ? dragging === id : (hovered ?? focus) === id;
+  const isActive = forceHighlight || (dragging ? dragging === id : (hovered ?? focus) === id);
   const isCovered = (id === 'paste' || id === 'cpu') && installed.includes('cooler');
   if (!isInstalled && (closed || isAssembling || missingParent(id, installed)))
     return <Rack id={id} />;

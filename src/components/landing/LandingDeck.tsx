@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AssemblyProvider } from '@/components/hero/AssemblyProvider';
 import { HeroSection } from '@/components/hero/HeroSection';
 import { DeckBottomRail } from '@/components/layout/DeckBottomRail';
@@ -9,8 +9,8 @@ import { Navbar } from '@/components/layout/Navbar';
 import type { SectionId } from '@/constants/landing';
 import { HERO_MOTION } from '@/constants/theme';
 import { useDeckNavigation } from '@/hooks/useDeckNavigation';
-import type { HeroStagePhase } from '@/hooks/useHeroWorkflowTransition';
-import { AboutSection } from './AboutSection';
+import type { HeroStagePhase, RigStageMode } from '@/hooks/useHeroWorkflowTransition';
+import { ABOUT_FEATURES, AboutSection } from './AboutSection';
 import { DeckBackdrop } from './DeckBackdrop';
 import { DeckWipeOverlay, WIPE_DURATION_SEC } from './DeckWipeOverlay';
 import { DesktopHeroWorkflowStage } from './DesktopHeroWorkflowStage';
@@ -21,12 +21,26 @@ const REDUCED_MOTION_DURATION = 0.14;
 const FADE_TRANSITION_DURATION = 0.26;
 const HERO_TRANSITION_DURATION = 0.42;
 
-function renderSection(id: SectionId): ReactNode {
+interface SectionRenderContext {
+  aboutSlotRef?: RefObject<HTMLDivElement | null>;
+  hideAboutInlineRig?: boolean;
+  aboutFeatureIdx?: number;
+  onSelectAboutFeature?: (index: number) => void;
+}
+
+function renderSection(id: SectionId, ctx?: SectionRenderContext): ReactNode {
   switch (id) {
     case 'beranda':
       return null;
     case 'about':
-      return <AboutSection />;
+      return (
+        <AboutSection
+          rigSlotRef={ctx?.aboutSlotRef}
+          hideInlineRig={ctx?.hideAboutInlineRig}
+          selectedIndex={ctx?.aboutFeatureIdx}
+          onSelectIndex={ctx?.onSelectAboutFeature}
+        />
+      );
     case 'alur':
       return <WorkflowSection />;
     case 'helper':
@@ -69,13 +83,17 @@ export function LandingDeck() {
   const { slide, activeId, isDesktop, handleNavigate } = useDeckNavigation();
   const stageHostRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
+  const aboutSlotRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const [stagePhase, setStagePhase] = useState<HeroStagePhase>('beranda');
   const [explodedSlideId, setExplodedSlideId] = useState<number | null>(null);
+  const [aboutFeatureIdx, setAboutFeatureIdx] = useState(0);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const isHero = activeId === 'beranda';
   const isAlur = activeId === 'alur';
+  const isAbout = activeId === 'about';
+  const aboutFocusPart = isAbout ? (ABOUT_FEATURES[aboutFeatureIdx]?.part ?? null) : null;
   const exploreExploded = isAlur && explodedSlideId === slide.transitionId;
   const exploreToggle = isAlur ? (
     <ExplodeToggleButton
@@ -85,21 +103,34 @@ export function LandingDeck() {
       }}
     />
   ) : undefined;
-  const isHeroOrAlur = isHero || isAlur;
+  const isStageSection = (id: SectionId | null): boolean =>
+    id === 'beranda' || id === 'alur' || id === 'about';
+  const isSharedStageActive = isStageSection(activeId);
+  const stageMode: RigStageMode = isAlur ? 'alur' : isAbout ? 'about' : 'beranda';
   const isFromOrToHero = isHero || slide.previousId === 'beranda';
-  const isHeroWorkflowTransition =
+  const isSharedStageTransition =
+    isDesktop && isStageSection(slide.previousId) && isStageSection(activeId);
+  const isTargetPreClosing =
+    isDesktop && (isAlur || isAbout) && (stagePhase === 'beranda' || stagePhase === 'rotating');
+  const isStageSettling =
     isDesktop &&
-    ((slide.previousId === 'beranda' && activeId === 'alur') ||
-      (slide.previousId === 'alur' && activeId === 'beranda'));
-  const isAlurPreClosing =
-    isDesktop && isAlur && (stagePhase === 'beranda' || stagePhase === 'rotating');
-  const isAlurSettling = isDesktop && isAlur && (stagePhase === 'closing' || stagePhase === 'alur');
+    (isAlur || isAbout) &&
+    (stagePhase === 'closing' ||
+      stagePhase === 'alur' ||
+      stagePhase === 'about' ||
+      stagePhase === 'returning');
 
-  const showHeroOverlay = isHero || (isDesktop && isAlur && stagePhase !== 'alur');
+  const showHeroOverlay =
+    isHero ||
+    (isDesktop &&
+      (isAlur || isAbout) &&
+      slide.previousId === 'beranda' &&
+      stagePhase !== 'alur' &&
+      stagePhase !== 'about');
   const showDeckLayer = !isHero || (isDesktop && stagePhase === 'returning');
-  const showWorkflowNavbar = !isHero && (!isAlur || isAlurSettling);
+  const showWorkflowNavbar = !isHero && ((!isAlur && !isAbout) || isStageSettling);
   const navbarDelay =
-    isDesktop && isHeroWorkflowTransition && stagePhase === 'closing' && !prefersReducedMotion
+    isDesktop && isSharedStageTransition && stagePhase === 'closing' && !prefersReducedMotion
       ? 0.28
       : 0;
 
@@ -156,7 +187,7 @@ export function LandingDeck() {
                         <motion.div
                           key={activeId}
                           initial={
-                            prefersReducedMotion || isHeroWorkflowTransition
+                            prefersReducedMotion || isSharedStageTransition
                               ? { opacity: 0, zIndex: isAlur ? 10 : 20 }
                               : {
                                   clipPath:
@@ -167,30 +198,36 @@ export function LandingDeck() {
                                 }
                           }
                           animate={
-                            prefersReducedMotion || isHeroWorkflowTransition
+                            prefersReducedMotion || isSharedStageTransition
                               ? {
-                                  opacity: isAlurPreClosing ? 0 : 1,
+                                  opacity: isTargetPreClosing ? 0 : 1,
                                   zIndex: isAlur ? 10 : 20,
                                 }
                               : { clipPath: 'inset(0% 0% 0% 0%)', zIndex: isAlur ? 10 : 20 }
                           }
                           exit={
-                            prefersReducedMotion || isHeroWorkflowTransition
+                            prefersReducedMotion || isSharedStageTransition
                               ? { opacity: 0, zIndex: 0 }
                               : { opacity: 0.25, zIndex: 0 }
                           }
                           transition={{
                             duration: prefersReducedMotion
                               ? REDUCED_MOTION_DURATION
-                              : isHeroWorkflowTransition
+                              : isSharedStageTransition
                                 ? FADE_TRANSITION_DURATION
                                 : WIPE_DURATION_SEC,
-                            delay: isAlur && stagePhase === 'closing' ? navbarDelay : 0,
+                            delay:
+                              (isAlur || isAbout) && stagePhase === 'closing' ? navbarDelay : 0,
                             ease: HERO_MOTION.smoothEase,
                           }}
                           className="absolute inset-0 h-full w-full"
                         >
-                          {renderSection(activeId)}
+                          {renderSection(activeId, {
+                            aboutSlotRef,
+                            hideAboutInlineRig: true,
+                            aboutFeatureIdx,
+                            onSelectAboutFeature: setAboutFeatureIdx,
+                          })}
                         </motion.div>
                       </AnimatePresence>
                     </main>
@@ -201,7 +238,9 @@ export function LandingDeck() {
                 {showHeroOverlay && (
                   <motion.div
                     initial={
-                      isHero && slide.previousId === 'alur' && !prefersReducedMotion
+                      isHero &&
+                      (slide.previousId === 'alur' || slide.previousId === 'about') &&
+                      !prefersReducedMotion
                         ? { opacity: 0 }
                         : false
                     }
@@ -209,24 +248,34 @@ export function LandingDeck() {
                     transition={{
                       duration: prefersReducedMotion ? 0 : 0.34,
                       delay:
-                        isHero && slide.previousId === 'alur' && !prefersReducedMotion ? 0.14 : 0,
+                        isHero &&
+                        (slide.previousId === 'alur' || slide.previousId === 'about') &&
+                        !prefersReducedMotion
+                          ? 0.14
+                          : 0,
                       ease: HERO_MOTION.smoothEase,
                     }}
                     className="pointer-events-none absolute inset-0 z-10 h-full w-full"
                   >
-                    <HeroSection heroSlotRef={heroSlotRef} hideInlineScene isReceding={isAlur} />
+                    <HeroSection
+                      heroSlotRef={heroSlotRef}
+                      hideInlineScene
+                      isReceding={isAlur || isAbout}
+                    />
                   </motion.div>
                 )}
 
-                {/* Single persistent mounted desktop PC stage shared seamlessly across Beranda & Cara Kerja */}
+                {/* Single persistent mounted desktop PC stage shared seamlessly across Beranda, Tentang & Eksplorasi */}
                 <AnimatePresence>
-                  {isHeroOrAlur && (
+                  {isSharedStageActive && (
                     <DesktopHeroWorkflowStage
                       key="shared-desktop-rig-stage"
-                      mode={isAlur ? 'alur' : 'beranda'}
+                      mode={stageMode}
                       isExploreExploded={exploreExploded}
+                      aboutFocusPart={aboutFocusPart}
                       stageHostRef={stageHostRef}
                       heroSlotRef={heroSlotRef}
+                      aboutSlotRef={aboutSlotRef}
                       mainRef={mainRef}
                       prefersReducedMotion={prefersReducedMotion}
                       onPhaseChange={setStagePhase}
@@ -309,12 +358,16 @@ export function LandingDeck() {
               </AnimatePresence>
             )}
 
-            {isDesktop && !prefersReducedMotion && slide.transitionId > 0 && !isFromOrToHero && (
-              <DeckWipeOverlay
-                slideKey={`wipe-${String(slide.transitionId)}`}
-                direction={slide.direction}
-              />
-            )}
+            {isDesktop &&
+              !prefersReducedMotion &&
+              slide.transitionId > 0 &&
+              !isFromOrToHero &&
+              !isSharedStageTransition && (
+                <DeckWipeOverlay
+                  slideKey={`wipe-${String(slide.transitionId)}`}
+                  direction={slide.direction}
+                />
+              )}
           </div>
 
           <DeckBottomRail activeId={activeId} onNavigate={handleNavigate} />

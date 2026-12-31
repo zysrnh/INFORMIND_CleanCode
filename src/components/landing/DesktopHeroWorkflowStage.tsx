@@ -9,7 +9,11 @@ import { HERO_MOTION } from '@/constants/theme';
 import { EXPLODED_BOUNDS, PLATFORM_CENTER, computeExplodedFit } from '@/engine/iso';
 import { useExploreExplode } from '@/hooks/useExploreExplode';
 import { useHeroAutoRotate } from '@/hooks/useHeroAutoRotate';
-import { useHeroWorkflowTransition, type HeroStagePhase } from '@/hooks/useHeroWorkflowTransition';
+import {
+  useHeroWorkflowTransition,
+  type HeroStagePhase,
+  type RigStageMode,
+} from '@/hooks/useHeroWorkflowTransition';
 import { useOrbit } from '@/hooks/useOrbit';
 import { usePreview } from '@/hooks/usePreview';
 import { ExplodePartCard } from './ExplodePartCard';
@@ -52,14 +56,19 @@ interface StageGeometry {
   exploreExplodedX: number;
   exploreExplodedY: number;
   exploreExplodedScale: number;
+  aboutX: number;
+  aboutY: number;
+  aboutScale: number;
   heightRatio: number;
 }
 
 interface DesktopHeroWorkflowStageProps {
-  mode: 'beranda' | 'alur';
+  mode: RigStageMode;
   isExploreExploded?: boolean;
+  aboutFocusPart?: ExplodedPartId | null;
   stageHostRef: RefObject<HTMLDivElement | null>;
   heroSlotRef: RefObject<HTMLDivElement | null>;
+  aboutSlotRef: RefObject<HTMLDivElement | null>;
   mainRef: RefObject<HTMLElement | null>;
   prefersReducedMotion: boolean;
   onPhaseChange?: (phase: HeroStagePhase) => void;
@@ -69,6 +78,7 @@ function computeStageGeometry(
   stageSize: BoxSize,
   mainTopPx: number,
   slotMetrics: SlotMetrics | null,
+  aboutSlotMetrics: SlotMetrics | null,
 ): StageGeometry {
   const { width, height } = stageSize;
   const mainHeight = Math.max(240, height - mainTopPx);
@@ -119,6 +129,22 @@ function computeStageGeometry(
   const exploreExplodedY =
     (VIEWBOX_CENTER_Y - EXPLODED_BOUNDS.centerY) * exploreFitScale + mainOffsetY;
 
+  // Fit the assembled rig cleanly inside the right-hand .about-rig showcase slot.
+  const aboutSvgScale = aboutSlotMetrics
+    ? Math.min(
+        (aboutSlotMetrics.width * 0.96) / ORBIT.fitWidth,
+        (aboutSlotMetrics.height * 0.96) / ORBIT.fitHeight,
+      )
+    : scale * 0.62;
+  const aboutScale = aboutSvgScale / scale;
+  const aboutCx = aboutSlotMetrics ? aboutSlotMetrics.cx : width * 0.67;
+  const aboutCy = aboutSlotMetrics ? aboutSlotMetrics.cy : height * 0.36;
+  const aboutX = aboutCx - width / 2 + (VIEWBOX_CENTER_X - PLATFORM_CENTER.x) * aboutSvgScale;
+  const aboutY =
+    aboutCy -
+    height / 2 +
+    (VIEWBOX_CENTER_Y - PLATFORM_CENTER.y + ORBIT.centerOffsetY) * aboutSvgScale;
+
   return {
     scale,
     baseSvgW,
@@ -134,6 +160,9 @@ function computeStageGeometry(
     exploreExplodedX,
     exploreExplodedY,
     exploreExplodedScale,
+    aboutX,
+    aboutY,
+    aboutScale,
     heightRatio,
   };
 }
@@ -141,8 +170,10 @@ function computeStageGeometry(
 export function DesktopHeroWorkflowStage({
   mode,
   isExploreExploded = false,
+  aboutFocusPart = null,
   stageHostRef,
   heroSlotRef,
+  aboutSlotRef,
   mainRef,
   prefersReducedMotion,
   onPhaseChange,
@@ -150,6 +181,7 @@ export function DesktopHeroWorkflowStage({
   const [stageSize, setStageSize] = useState<BoxSize>({ width: 1476, height: 879 });
   const [mainTopPx, setMainTopPx] = useState(DEFAULT_NAVBAR_TOP_PX);
   const [slotMetrics, setSlotMetrics] = useState<SlotMetrics | null>(null);
+  const [aboutSlotMetrics, setAboutSlotMetrics] = useState<SlotMetrics | null>(null);
   const rigRootRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -181,6 +213,19 @@ export function DesktopHeroWorkflowStage({
           });
         }
       }
+
+      const aboutEl = aboutSlotRef.current;
+      if (aboutEl) {
+        const aboutRect = aboutEl.getBoundingClientRect();
+        if (aboutRect.width > 0 && aboutRect.height > 0) {
+          setAboutSlotMetrics({
+            cx: aboutRect.left - hostRect.left + aboutRect.width / 2,
+            cy: aboutRect.top - hostRect.top + aboutRect.height / 2,
+            width: aboutRect.width,
+            height: aboutRect.height,
+          });
+        }
+      }
     };
 
     measure();
@@ -193,16 +238,17 @@ export function DesktopHeroWorkflowStage({
         observer.observe(heroSlotRef.current.firstElementChild);
       }
     }
+    if (aboutSlotRef.current) observer.observe(aboutSlotRef.current);
     if (mainRef.current) observer.observe(mainRef.current);
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [heroSlotRef, mainRef, mode, stageHostRef]);
+  }, [aboutSlotRef, heroSlotRef, mainRef, mode, stageHostRef]);
 
   const geo = useMemo(
-    () => computeStageGeometry(stageSize, mainTopPx, slotMetrics),
-    [mainTopPx, slotMetrics, stageSize],
+    () => computeStageGeometry(stageSize, mainTopPx, slotMetrics, aboutSlotMetrics),
+    [aboutSlotMetrics, mainTopPx, slotMetrics, stageSize],
   );
 
   const { preview, selection, inspect } = usePreview();
@@ -245,6 +291,10 @@ export function DesktopHeroWorkflowStage({
     () => ({ x: geo.berandaX, y: geo.berandaY, scale: geo.berandaScale }),
     [geo.berandaScale, geo.berandaX, geo.berandaY],
   );
+  const aboutPose = useMemo(
+    () => ({ x: geo.aboutX, y: geo.aboutY, scale: geo.aboutScale }),
+    [geo.aboutScale, geo.aboutX, geo.aboutY],
+  );
   const alurPose = useMemo(() => {
     if (explore.useExplodedPose) {
       return {
@@ -282,6 +332,7 @@ export function DesktopHeroWorkflowStage({
     isExploreExploded: explore.rawPhase === 'exploded',
     berandaPose,
     alurPose,
+    aboutPose,
     targetHomeElev,
     targetPreviewScale,
     prefersReducedMotion,
@@ -313,6 +364,10 @@ export function DesktopHeroWorkflowStage({
     transition.phase === 'alur'
       ? explore.hasEntered || explore.isClosing || isLeavingExplodedAlur
       : transition.keepExplodedOnReturn || hasEntered;
+
+  const isShowcaseMode =
+    transition.phase === 'about' || (mode === 'about' && transition.phase === 'closing');
+  const activeFocusedPart = transition.phase === 'about' ? aboutFocusPart : focusedPart;
 
   return (
     <motion.div
@@ -380,7 +435,8 @@ export function DesktopHeroWorkflowStage({
               isOrbitView
               isExploded={sceneExploded}
               isClosing={stageClosing}
-              focusedPart={focusedPart}
+              isShowcase={isShowcaseMode}
+              focusedPart={activeFocusedPart}
               skipExplodeEntrance={sceneSkipEntrance}
               angle={transition.activeAngle}
               elevation={transition.activeElevation}

@@ -76,6 +76,7 @@ interface HeroSceneProps {
   isOrbitView?: boolean;
   isExploded?: boolean;
   isClosing?: boolean;
+  isShowcase?: boolean;
   focusedPart?: ExplodedPartId | null;
   skipExplodeEntrance?: boolean;
   previewScale?: number;
@@ -89,6 +90,7 @@ export function HeroScene({
   isOrbitView = false,
   isExploded = false,
   isClosing = false,
+  isShowcase = false,
   focusedPart = null,
   skipExplodeEntrance = false,
   previewScale = 1,
@@ -120,10 +122,13 @@ export function HeroScene({
             isRotating={isRotating}
             isExploded={isExploded}
             isClosing={isClosing}
+            isShowcase={isShowcase}
             focusedPart={focusedPart}
             skipExplodeEntrance={skipExplodeEntrance}
           />
-          {!preview && !isExploded && <PartTooltip {...visiblePart} isOrbitView={isOrbitView} />}
+          {!preview && !isExploded && !isShowcase && (
+            <PartTooltip {...visiblePart} isOrbitView={isOrbitView} />
+          )}
         </g>
       </ProjectionProvider>
     </svg>

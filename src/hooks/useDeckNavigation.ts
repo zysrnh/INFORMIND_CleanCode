@@ -132,6 +132,11 @@ export function useDeckNavigation(): DeckNavigationState {
   useEffect(() => {
     const handleWindowWheel = (event: WheelEvent): void => {
       if (event.ctrlKey) return;
+      // Reading and opening help content must never advance the deck accidentally.
+      if (activeId === 'helper' || activeId === 'about') {
+        wheelDeltaRef.current = 0;
+        return;
+      }
 
       const now = Date.now();
       if (now - lastWheelTriggerRef.current < WHEEL_COOLDOWN_MS) {
@@ -169,7 +174,7 @@ export function useDeckNavigation(): DeckNavigationState {
     return () => {
       window.removeEventListener('wheel', handleWindowWheel);
     };
-  }, [stepSlide]);
+  }, [activeId, stepSlide]);
 
   useEffect(() => {
     if (!isDesktop) return undefined;

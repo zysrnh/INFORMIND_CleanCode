@@ -94,6 +94,7 @@ interface HeroHardwareProps extends HardwareInteraction {
   activeCable?: CableId;
   isExploded?: boolean;
   isClosing?: boolean;
+  isShowcase?: boolean;
   focusedPart?: ExplodedPartId | null;
   skipExplodeEntrance?: boolean;
 }
@@ -120,11 +121,13 @@ function WiringLayer({
   layer,
   isExploded,
   isClosing,
+  isShowcaseDimmed,
   props,
 }: {
   layer: 'floor' | 'board' | 'high';
   isExploded: boolean;
   isClosing: boolean;
+  isShowcaseDimmed: boolean;
   props: HeroHardwareProps;
 }) {
   if (isExploded && !isClosing) return null;
@@ -132,7 +135,13 @@ function WiringLayer({
     <g
       data-workflow-accessories=""
       data-cable-layer={layer}
-      style={isClosing ? { opacity: 0 } : undefined}
+      style={
+        isClosing
+          ? { opacity: 0 }
+          : isShowcaseDimmed
+            ? { opacity: 0.25, transition: 'opacity 250ms ease' }
+            : { transition: 'opacity 250ms ease' }
+      }
     >
       <Wiring layer={layer} {...props} />
     </g>
@@ -144,42 +153,73 @@ function InternalHardware(props: HeroHardwareProps) {
   const { installed } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
   const isClosing = Boolean(props.isClosing);
+  const isShowcase = Boolean(props.isShowcase);
+  const showcaseFocus = isShowcase ? (props.focusedPart ?? null) : null;
+  const isReadOnly = isExploded || isShowcase;
   const ordered = isExploded ? orderExplodedParts(frontX, frontY) : orderParts(frontX, frontY);
   const boardDz = EXPLODED_OFFSETS.motherboard.dz;
 
   return (
     <>
-      <WiringLayer layer="floor" isExploded={isExploded} isClosing={isClosing} props={props} />
+      <WiringLayer
+        layer="floor"
+        isExploded={isExploded}
+        isClosing={isClosing}
+        isShowcaseDimmed={Boolean(showcaseFocus)}
+        props={props}
+      />
       {ordered.map((id) => {
         if (id === 'cables') return null;
+        const isDimmed = Boolean(showcaseFocus && showcaseFocus !== id);
+        const isHighlighted = Boolean(showcaseFocus && showcaseFocus === id);
         return (
           <Fragment key={id}>
-            <ExplodedPart
-              config={EXPLODED_OFFSETS[id]}
-              slotCenter={getStep(id).slotCenter}
-              anchorOffsetZ={isExploded && BOARD_MOUNTED_IDS.has(id) ? boardDz : 0}
-              enabled={isExploded && installed.includes(id)}
-              isFocused={props.focusedPart === id}
+            <g
+              style={
+                isShowcase
+                  ? { opacity: isDimmed ? 0.28 : 1, transition: 'opacity 250ms ease' }
+                  : undefined
+              }
             >
-              <HardwareMount {...props} id={id} isReadOnly={isExploded} />
-              {id === 'motherboard' && installed.includes('motherboard') && (
-                <g data-install="motherboard">
-                  <BoardHeatsinks foreground />
-                </g>
-              )}
-            </ExplodedPart>
+              <ExplodedPart
+                config={EXPLODED_OFFSETS[id]}
+                slotCenter={getStep(id).slotCenter}
+                anchorOffsetZ={isExploded && BOARD_MOUNTED_IDS.has(id) ? boardDz : 0}
+                enabled={isExploded && installed.includes(id)}
+                isFocused={props.focusedPart === id}
+              >
+                <HardwareMount
+                  {...props}
+                  id={id}
+                  isReadOnly={isReadOnly}
+                  forceHighlight={isHighlighted}
+                />
+                {id === 'motherboard' && installed.includes('motherboard') && (
+                  <g data-install="motherboard">
+                    <BoardHeatsinks foreground />
+                  </g>
+                )}
+              </ExplodedPart>
+            </g>
             {id === 'motherboard' && (
               <WiringLayer
                 layer="board"
                 isExploded={isExploded}
                 isClosing={isClosing}
+                isShowcaseDimmed={Boolean(showcaseFocus)}
                 props={props}
               />
             )}
           </Fragment>
         );
       })}
-      <WiringLayer layer="high" isExploded={isExploded} isClosing={isClosing} props={props} />
+      <WiringLayer
+        layer="high"
+        isExploded={isExploded}
+        isClosing={isClosing}
+        isShowcaseDimmed={Boolean(showcaseFocus)}
+        props={props}
+      />
     </>
   );
 }
@@ -189,47 +229,62 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
   const { closed, installed, connected, power } = useWorkbench();
   const isExploded = Boolean(props.isExploded);
   const isClosing = Boolean(props.isClosing);
-  const isClosed = closed && !isExploded;
+  const isShowcase = Boolean(props.isShowcase);
+  const showcaseFocus = isShowcase ? (props.focusedPart ?? null) : null;
+  const isReadOnly = isExploded || isShowcase;
+  const isClosed = closed && !isExploded && !isShowcase;
+  const wallDimStyle = isShowcase
+    ? { opacity: showcaseFocus ? 0.28 : 1, transition: 'opacity 250ms ease' }
+    : undefined;
+  const caseDimStyle = isShowcase
+    ? { opacity: showcaseFocus ? 0.35 : 1, transition: 'opacity 250ms ease' }
+    : undefined;
   const rear = (
     <CaseWall key="rear" facing={-frontX} isExploded={isExploded}>
-      <ExplodedPart
-        config={EXPLODED_OFFSETS.rearfan}
-        slotCenter={getStep('rearfan').slotCenter}
-        enabled={isExploded && installed.includes('rearfan')}
-        isFocused={props.focusedPart === 'rearfan'}
-      >
-        <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
-          <HardwareMount {...props} id="rearfan" isReadOnly={isExploded} />
-        </RigPowerContext.Provider>
-      </ExplodedPart>
+      <g style={wallDimStyle}>
+        <ExplodedPart
+          config={EXPLODED_OFFSETS.rearfan}
+          slotCenter={getStep('rearfan').slotCenter}
+          enabled={isExploded && installed.includes('rearfan')}
+          isFocused={props.focusedPart === 'rearfan'}
+        >
+          <RigPowerContext.Provider value={power && connected.includes('rear_pwm')}>
+            <HardwareMount {...props} id="rearfan" isReadOnly={isReadOnly} />
+          </RigPowerContext.Provider>
+        </ExplodedPart>
+      </g>
     </CaseWall>
   );
   const front = (
     <CaseWall key="front" facing={frontX} isExploded={isExploded}>
-      <ExplodedPart
-        config={EXPLODED_OFFSETS.fans}
-        slotCenter={getStep('fans').slotCenter}
-        enabled={isExploded && installed.includes('fans')}
-        isFocused={props.focusedPart === 'fans'}
-      >
-        <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
-          <HardwareMount {...props} id="fans" isReadOnly={isExploded} />
-        </RigPowerContext.Provider>
-      </ExplodedPart>
+      <g style={wallDimStyle}>
+        <ExplodedPart
+          config={EXPLODED_OFFSETS.fans}
+          slotCenter={getStep('fans').slotCenter}
+          enabled={isExploded && installed.includes('fans')}
+          isFocused={props.focusedPart === 'fans'}
+        >
+          <RigPowerContext.Provider value={power && connected.includes('front_fans')}>
+            <HardwareMount {...props} id="fans" isReadOnly={isReadOnly} />
+          </RigPowerContext.Provider>
+        </ExplodedPart>
+      </g>
     </CaseWall>
   );
   const roof = (
     <CaseWall key="roof" facing={-frontY} isExploded={isExploded}>
-      <ExplodedPart
-        config={EXPLODED_OFFSETS.topfans}
-        slotCenter={getStep('topfans').slotCenter}
-        enabled={isExploded && installed.includes('topfans')}
-        isFocused={props.focusedPart === 'topfans'}
-      >
-        <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
-          <HardwareMount {...props} id="topfans" isReadOnly={isExploded} />
-        </RigPowerContext.Provider>
-      </ExplodedPart>
+      <g style={wallDimStyle}>
+        <ExplodedPart
+          config={EXPLODED_OFFSETS.topfans}
+          slotCenter={getStep('topfans').slotCenter}
+          enabled={isExploded && installed.includes('topfans')}
+          isFocused={props.focusedPart === 'topfans'}
+        >
+          <RigPowerContext.Provider value={power && connected.includes('roof_pwm')}>
+            <HardwareMount {...props} id="topfans" isReadOnly={isReadOnly} />
+          </RigPowerContext.Provider>
+        </ExplodedPart>
+      </g>
     </CaseWall>
   );
   return (
@@ -237,25 +292,27 @@ export const HeroHardware = memo(function HeroHardware(props: HeroHardwareProps)
       className={isExploded ? 'exploded-rig' : undefined}
       data-entered={props.skipExplodeEntrance ? 'true' : undefined}
       data-closing={isClosing ? 'true' : undefined}
-      data-has-focus={props.focusedPart ? 'true' : undefined}
+      data-has-focus={isExploded && props.focusedPart ? 'true' : undefined}
     >
-      {isClosed ? (
-        <CaseModel fadeInLowerWall={isClosing} />
-      ) : (
-        <CasePanel
-          isRotating={props.isRotating}
-          isReadOnly={isExploded}
-          isExploded={isExploded}
-          isClosing={isClosing}
-        />
-      )}
+      <g style={caseDimStyle}>
+        {isClosed ? (
+          <CaseModel fadeInLowerWall={isClosing} />
+        ) : (
+          <CasePanel
+            isRotating={props.isRotating}
+            isReadOnly={isReadOnly}
+            isExploded={isExploded}
+            isClosing={isClosing}
+          />
+        )}
+      </g>
       {frontX >= 0 ? rear : front}
       {frontY >= 0 && roof}
       <InternalHardware {...props} />
       {frontY < 0 && roof}
       {frontX >= 0 ? front : rear}
-      {!isExploded && <CableSlots {...props} />}
-      <DropTarget />
+      {!isExploded && !isShowcase && <CableSlots {...props} />}
+      {!isShowcase && <DropTarget />}
       {isClosed && (
         <CasePanel isRotating={props.isRotating} isExploded={isExploded} isClosing={isClosing} />
       )}

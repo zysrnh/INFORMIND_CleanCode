@@ -1,134 +1,149 @@
 'use client';
+import { useState, type RefObject } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import type { ExplodedPartId } from '@/constants/assembly';
+import { ManualArtwork } from './ManualArtwork';
 
-interface PointItem {
-  code?: string;
+export interface AboutFeatureItem {
   title: string;
+  label: string;
   detail: string;
+  part?: ExplodedPartId;
 }
 
-const WHY_EDURIG: readonly PointItem[] = [
+export const ABOUT_FEATURES: readonly [AboutFeatureItem, ...AboutFeatureItem[]] = [
   {
-    title: 'Bebas Biaya Hardware',
-    detail: 'Praktikum berulang tanpa beli komponen asli yang mahal.',
+    title: 'Rakit secara visual',
+    label: 'KANVAS 2.5D',
+    detail: 'Kenali posisi komponen dan susun rakitan lewat kanvas isometrik interaktif.',
+    part: undefined,
   },
   {
-    title: 'Tanpa Risiko Rusak',
-    detail: 'Bebas takut pin CPU bengkok, salah slot RAM, atau salah daya.',
+    title: 'Temukan pasangan yang pas',
+    label: 'KOMPATIBILITAS',
+    detail: 'Periksa kecocokan soket CPU dan motherboard, serta tipe memori DDR4 / DDR5.',
+    part: 'motherboard',
   },
   {
-    title: 'Ringan di Browser',
-    detail: 'Visual SVG 2.5D tajam tanpa butuh GPU 3D berat atau instalasi.',
-  },
-];
-
-const CORE_CAPABILITIES: readonly PointItem[] = [
-  {
-    code: '01',
-    title: 'Kanvas Isometric 2.5D',
-    detail: 'Pasang komponen berlapis secara interaktif.',
+    title: 'Pahami kebutuhan dayanya',
+    label: 'ESTIMASI DAYA',
+    detail: 'Bandingkan total TDP komponen dengan kapasitas watt PSU dalam rakitan.',
+    part: 'psu',
   },
   {
-    code: '02',
-    title: 'Cek Kompatibilitas',
-    detail: 'Validasi soket CPU (AM4/AM5/LGA1700) & tipe RAM (DDR4/DDR5).',
-  },
-  {
-    code: '03',
-    title: 'Estimasi Daya PSU',
-    detail: 'Hitung otomatis total TDP terhadap kapasitas watt PSU.',
-  },
-  {
-    code: '04',
-    title: 'Simulasi POST & Misi',
-    detail: 'Uji nyala, diagnosa error, dan skenario latihan terpandu.',
+    title: 'Uji sebelum yakin',
+    label: 'POST & MISI',
+    detail: 'Uji nyala virtual, kenali penyebab error, dan belajar melalui skenario terpandu.',
+    part: 'cpu',
   },
 ];
 
-const TARGET_USERS: readonly string[] = [
-  'Pelajar SMK (TKJ / RPL)',
-  'Mahasiswa & Pemula',
-  'Guru / Instruktur',
-];
+interface AboutSectionProps {
+  rigSlotRef?: RefObject<HTMLDivElement | null>;
+  hideInlineRig?: boolean;
+  selectedIndex?: number;
+  onSelectIndex?: (index: number) => void;
+}
 
-export function AboutSection() {
+export function AboutSection({
+  rigSlotRef,
+  hideInlineRig = false,
+  selectedIndex,
+  onSelectIndex,
+}: AboutSectionProps) {
+  const [internalSelected, setInternalSelected] = useState(0);
+  const selected = selectedIndex ?? internalSelected;
+  const setSelected = onSelectIndex ?? setInternalSelected;
+  const reduced = useReducedMotion();
+  const feature = ABOUT_FEATURES[selected] ?? ABOUT_FEATURES[0];
   return (
-    <section
+    <motion.section
+      initial={reduced || hideInlineRig ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
       id="about"
       aria-label="Tentang EduRig"
-      className="landing-section bg-soft-dots bg-surface py-6 sm:py-10 lg:py-4"
+      className="landing-section manual-page about-lab"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:px-7 lg:gap-7 lg:px-8">
-        {/* Header */}
-        <div className="border-b border-border pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-text sm:text-4xl">
-              Tentang EduRig
-            </h2>
-            <span className="rounded-md border border-border bg-surface-alt px-3 py-1 font-mono text-xs font-bold text-accent">
-              Pick Your Gear, Snap it Right, Check The Power, Watch It Light
-            </span>
-          </div>
-          <p className="mt-2.5 max-w-3xl text-base leading-relaxed text-text-secondary">
-            Simulator perakitan PC virtual Isometric 2.5D berbasis web untuk praktikum hardware STEM
-            yang aman dan ringan.
+      <div className="about-main">
+        <div className="about-manifesto">
+          <h2>
+            Berani
+            <br />
+            <span>salah.</span>
+            <br />
+            Jadi bisa<span className="about-period">.</span>
+          </h2>
+          <p>
+            Belajar merakit PC dimulai dari berani mencoba. EduRig membawa meja praktikum hardware
+            ke browser kamu.
           </p>
         </div>
-
-        {/* Main 2-Column Content */}
-        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Why EduRig */}
-          <div className="lg:col-span-5">
-            <h3 className="font-mono text-xs font-bold tracking-wider text-accent uppercase">
-              Kenapa EduRig?
-            </h3>
-            <ul className="mt-3 flex flex-col gap-3">
-              {WHY_EDURIG.map((item) => (
-                <li
-                  key={item.title}
-                  className="rounded-lg border-2 border-border bg-bg px-4 py-3 shadow-[var(--shadow-sm)]"
-                >
-                  <p className="text-base font-bold text-text">{item.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-text-secondary">{item.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Core Features */}
-          <div className="lg:col-span-7">
-            <h3 className="font-mono text-xs font-bold tracking-wider text-accent uppercase">
-              Fitur Utama
-            </h3>
-            <ol className="mt-3 grid gap-3 sm:grid-cols-2">
-              {CORE_CAPABILITIES.map((item) => (
-                <li
-                  key={item.code}
-                  className="flex flex-col rounded-lg border-2 border-border bg-bg p-4 shadow-[var(--shadow-sm)]"
-                >
-                  <span className="font-mono text-xs font-bold text-accent">{item.code}</span>
-                  <p className="mt-1.5 text-base font-bold text-text">{item.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-text-secondary">{item.detail}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-
-        {/* Target Users Strip */}
-        <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-4">
-          <span className="font-mono text-xs font-bold tracking-wider text-text-muted uppercase">
-            Target Pengguna:
-          </span>
-          {TARGET_USERS.map((user) => (
-            <span
-              key={user}
-              className="rounded-md border border-border bg-surface-alt px-3 py-1 text-sm font-semibold text-text"
+        <div className="about-exhibit">
+          {hideInlineRig ? (
+            <div
+              ref={rigSlotRef}
+              className="about-rig"
+              role="img"
+              aria-label={`Rakitan PC — ${feature.label}`}
+            />
+          ) : (
+            <motion.div
+              ref={rigSlotRef}
+              className="about-rig"
+              key={feature.label}
+              initial={reduced ? false : { opacity: 0.65, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              {user}
-            </span>
-          ))}
+              <ManualArtwork focus={feature.part} label={`Rakitan PC — ${feature.label}`} />
+            </motion.div>
+          )}
+          <div className="about-feature-tabs" role="group" aria-label="Sorot fitur EduRig">
+            {ABOUT_FEATURES.map((item, index) => (
+              <button
+                type="button"
+                key={item.label}
+                aria-pressed={index === selected}
+                onClick={() => {
+                  setSelected(index);
+                }}
+                className="nb-focus"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="about-feature-caption" aria-live="polite">
+            <motion.div
+              key={feature.title}
+              initial={reduced ? false : { opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <h3>{feature.title}</h3>
+              <p>{feature.detail}</p>
+            </motion.div>
+          </div>
         </div>
       </div>
-    </section>
+      <div className="about-principles">
+        <div>
+          <h3>Tanpa beli hardware.</h3>
+          <p>Latihan berulang dengan komponen virtual.</p>
+        </div>
+        <div>
+          <h3>Aman untuk salah.</h3>
+          <p>Pelajari kesalahan tanpa merusak komponen fisik.</p>
+        </div>
+        <div>
+          <h3>Langsung di browser.</h3>
+          <p>Visual SVG 2.5D, tanpa instalasi aplikasi.</p>
+        </div>
+      </div>
+      <footer className="about-audience">
+        <p>Pelajar SMK · Mahasiswa & pemula · Guru & instruktur</p>
+      </footer>
+    </motion.section>
   );
 }

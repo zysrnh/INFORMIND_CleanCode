@@ -1,104 +1,101 @@
 'use client';
-
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { LANDING_FAQS, SECTION_COPY } from '@/constants/landing';
+import { LANDING_FAQS } from '@/constants/landing';
 import { SLOT_DEFINITIONS } from '@/constants/slots';
-import { HERO_MOTION } from '@/constants/theme';
-
+import { ManualArtwork } from './ManualArtwork';
+const NOTES = [
+  ['Pusat koneksi', 'Dudukan casing', 'Sejajarkan port I/O dengan bukaan casing.'],
+  ['Otak komputer', 'Soket CPU', 'Perhatikan penanda segitiga di sudut prosesor.'],
+  ['Memori sementara', 'Slot DIMM', 'Takik pada RAM harus sejajar dengan pengunci slot.'],
+  ['Ruang penyimpanan', 'Slot M.2', 'Ujung modul ditahan oleh baut pengunci.'],
+  ['Pengolah grafis', 'Slot PCIe x16', 'Pastikan kait slot mengunci kartu dengan rata.'],
+  ['Sumber daya', 'Kompartemen PSU', 'Kabel daya menghubungkan PSU ke komponen.'],
+] as const;
 export function HelperSection() {
-  const [openFaqId, setOpenFaqId] = useState<string>(LANDING_FAQS[0]?.id ?? '');
-  const prefersReducedMotion = Boolean(useReducedMotion());
-
+  const [selected, setSelected] = useState(0);
+  const reduced = useReducedMotion();
+  const slot = SLOT_DEFINITIONS[selected] ?? SLOT_DEFINITIONS[0];
+  const note = NOTES[selected] ?? NOTES[0];
+  if (!slot) return null;
   return (
-    <section
+    <motion.section
       id="helper"
       aria-label="Bantuan EduRig"
-      className="landing-section bg-soft-dots bg-surface py-8 sm:py-12 lg:py-4"
+      className="landing-section manual-page"
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
     >
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-7 lg:px-8">
-        <SectionHeader
-          title={SECTION_COPY.helper.title}
-          description={SECTION_COPY.helper.description}
-        />
-
-        <div className="mt-5 grid gap-6 lg:mt-5 lg:grid-cols-12 lg:gap-6">
-          <div className="lg:col-span-7">
-            <h3 className="font-mono text-xs font-bold tracking-wider text-accent uppercase">
-              {SECTION_COPY.helper.slotHeading}
-            </h3>
-            <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:gap-2.5">
-              {SLOT_DEFINITIONS.map((slot) => (
-                <li
-                  key={slot.category}
-                  className="rounded-lg border-2 border-border bg-bg p-3.5 shadow-[var(--shadow-sm)] lg:p-3"
-                >
-                  <span className="inline-flex rounded border border-border bg-surface-alt px-2 py-0.5 font-mono text-[11px] font-bold text-accent">
-                    0{String(slot.stepOrder)}
-                  </span>
-                  <p className="mt-2 text-sm font-bold text-text">{slot.label}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                    {slot.instruction}
-                  </p>
-                </li>
-              ))}
-            </ol>
+      <header className="manual-heading">
+        <div>
+          <h2>
+            Kenali bagian.
+            <br />
+            <span>Pahami pasangnya.</span>
+          </h2>
+        </div>
+        <p className="manual-intro">Pilih bagian untuk melihat lebih dekat.</p>
+      </header>
+      <div className="manual-workbench">
+        <nav className="manual-index" aria-label="Pilih komponen">
+          {SLOT_DEFINITIONS.map((item, index) => (
+            <button
+              type="button"
+              key={item.category}
+              aria-pressed={selected === index}
+              onClick={() => {
+                setSelected(index);
+              }}
+              className="nb-focus manual-index-item"
+            >
+              <span>0{item.stepOrder}</span>
+              <strong>{item.label}</strong>
+              <span aria-hidden="true">↗</span>
+            </button>
+          ))}
+        </nav>
+        <div className="manual-specimen" aria-live="polite">
+          <motion.div
+            key={slot.category}
+            initial={reduced ? false : { opacity: 0, y: 20, scale: 0.9, rotate: -4 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="manual-object"
+          >
+            <ManualArtwork
+              part={slot.category === 'storage' ? 'ssd' : slot.category}
+              label={`Ilustrasi ${slot.label}`}
+            />
+          </motion.div>
+          <div className="manual-callout">
+            <span aria-hidden="true">↳</span>
+            <div>
+              <strong>{note[1]}</strong>
+              <p>{note[2]}</p>
+            </div>
           </div>
-
-          <div className="lg:col-span-5">
-            <h3 className="font-mono text-xs font-bold tracking-wider text-accent uppercase">
-              {SECTION_COPY.helper.faqHeading}
-            </h3>
-            <div className="mt-3 space-y-2.5">
-              {LANDING_FAQS.map((faq) => {
-                const isOpen = openFaqId === faq.id;
-                return (
-                  <div
-                    key={faq.id}
-                    className="overflow-hidden rounded-lg border-2 border-border bg-bg shadow-[var(--shadow-sm)]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpenFaqId(isOpen ? '' : faq.id);
-                      }}
-                      aria-expanded={isOpen}
-                      className={`nb-focus flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors duration-200 ${
-                        isOpen ? 'bg-surface-alt' : 'bg-surface hover:bg-surface-alt/60'
-                      }`}
-                    >
-                      <span className="text-sm font-bold text-text">{faq.question}</span>
-                      <span
-                        className={`flex size-6 shrink-0 items-center justify-center rounded border border-border font-mono text-sm font-bold ${
-                          isOpen ? 'bg-accent text-on-accent' : 'bg-bg text-text'
-                        }`}
-                      >
-                        {isOpen ? '−' : '+'}
-                      </span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: HERO_MOTION.smoothEase }}
-                          className="overflow-hidden border-t border-border bg-bg"
-                        >
-                          <div className="px-4 py-3 text-xs leading-relaxed text-text-secondary sm:text-sm">
-                            {faq.answer}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
+          <div className="manual-instruction">
+            <span className="manual-step">0{slot.stepOrder}</span>
+            <div>
+              <h3>{slot.label}</h3>
+              <p>{slot.instruction}</p>
             </div>
           </div>
         </div>
+        <aside className="manual-faq">
+          <h3>Masih bingung?</h3>
+          {LANDING_FAQS.map((faq) => (
+            <details key={faq.id} name="manual-faq">
+              <summary className="nb-focus">
+                {faq.question}
+                <span aria-hidden="true">+</span>
+              </summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </aside>
       </div>
-    </section>
+    </motion.section>
   );
 }
